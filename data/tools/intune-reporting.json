@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 27,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "The Dell BIOS reporting script largely handles telemetry and BIOS status reporting with minimal obfuscation. A separate script fabricates and assigns Graph permissions to a service principal, which is a powerful action that needs strict governance. Address data minimization for telemetry, secure secret storage, and implement auditing/least privilege controls for programmatic Graph permission assignments.",
+    "aiSummary": "The Intune Reporting components primarily perform telemetry collection and management actions against Microsoft Graph/AAD. The Dell BIOS reporting script collects extensive host details and ships them to a Log Analytics workspace as telemetry. This is a legitimate admin function but requires strong data governance: ensure data minimization, encryption in transit, access controls, and documented retention. The credentials for Log Analytics and Azure AD Graph integration are currently represented as placeholders (empty strings) and must not be hard-coded; instead, securely inject via a vault or Intune secure store. The permission-assignment script can grant application permissions to a MSI via Graph app roles, which is powerful; enforce least privilege and maintain audit trails. Migration to Microsoft Graph API (instead of AzureAD) is recommended for long-term compatibility. A minor code quality issue: a potential variable naming mismatch (ModelGUID vs modelGUID) could break BIOS model retrieval in edge cases; review and fix.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

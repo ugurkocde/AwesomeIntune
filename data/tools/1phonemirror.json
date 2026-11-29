@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 9,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "Overall assessment: The codebase is a legitimate build/packaging utility for Intune distribution. It does not exhibit credential theft, data exfiltration, or malicious runtime behavior. However, it relies on external tooling (NuGet/WiX via dotnet, GitHub for vcpkg) at build time, which introduces supply-chain risk. Recommendations: pin dependencies to known-good versions, verify integrity (hashes), consider internal artifact registries or signed tooling, and ensure signing credentials are protected and not logged.",
+    "aiSummary": "Overall assessment: The codebase is a deployment/packaging pipeline for 1PhoneMirror with Intune packaging support. No obfuscated payloads or direct malicious patterns detected. Security concerns center on potential credential exposure in logs during signing, supply-chain risk from unpinned remote dependency fetches, and the need to protect signing credentials from exposure. Recommend pinning tool/library versions, validating integrity of downloaded components, and sanitizing logs to avoid leaking sensitive signing information.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -54,8 +54,8 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 38,
-    "forks": 5,
+    "stars": 45,
+    "forks": 6,
     "license": "GPL-3.0",
     "lastUpdated": "2026-09-30T15:00:38Z",
     "archived": false

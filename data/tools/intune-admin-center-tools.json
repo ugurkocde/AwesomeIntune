@@ -43,10 +43,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 10,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "Foundational security concerns center on credential handling and data exfiltration. The extension captures and stores Microsoft Graph Authorization headers (token harvesting risk) and sends analytics data to an external service (data exfiltration risk). There are placeholders for secrets but no active hardcoded credentials beyond placeholders. No obfuscated code or remote script execution patterns detected. Mitigations include removing/renaming token capture or securing storage and access, restricting analytics data, and ensuring tokens/data are minimally exposed with explicit opt-in and proper telemetry handling.",
+    "aiSummary": "The Intune Admin Center Tools code includes legitimate analytics and Graph API usage, but contains a high-risk credential handling pattern: intercepting and persisting Graph Authorization tokens in background.js. The analytics workflow is opt-in (with different defaults for beta vs prod) but still represents potential data exfiltration. No remote code execution or malware patterns detected. Key mitigations: remove or secure the token capture flow, restrict access to msGraphToken, add explicit user consent notices for telemetry, and manage secrets via secure build-time injection.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

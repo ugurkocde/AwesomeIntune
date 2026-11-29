@@ -57,13 +57,13 @@
     "screenshots/intune-prep-tool/screenshot-5.webp"
   ],
   "securityCheck": {
-    "passed": 5,
+    "passed": 6,
     "total": 6,
     "filesScanned": 5,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
-    "status": "failed",
-    "aiSummary": "The IntunePrepTool automates Graph app registrations, but contains notable security risks: plaintext persistence of OAuth client secrets (addAppRegPlainText.ps1), local credential storage in Windows Credential Manager (addAppReg.ps1), and remote artifact download/execution (MicrosoftDesktopApp.ps1). Additionally, there is a potential runtime issue in addAppReg.ps1 due to an undefined variable ($appID vs $appId) that could cause failures. Recommendations: remove plaintext secret exports, use secure vaults for secrets, constrain or remove local secret storage, implement integrity checks for remote downloads, and fix the variable name bug to ensure reliable operation.",
+    "status": "passed",
+    "aiSummary": "Overall assessment: The IntunePrepTool codebase includes legitimate Graph/Intune automation patterns, but also notable security concerns. Key issues are credential handling risk (secret material stored in plaintext or in credential vault without clear access controls) and remote code execution risk (downloading and executing payloads without integrity checks in MicrosoftDesktopApp.ps1). A code quality issue is present in addAppReg.ps1 due to an erroneous nested catch block. Recommendations: avoid storing secrets in plaintext or exposing them via CSVs; use a secure vault with access controls (e.g., Azure Key Vault) and minimize plaintext secret exposure; add integrity verification (hashes/signatures) for downloaded components and consider using signed installers; fix the catch block structure to ensure reliable error handling. Graph/Intune usage itself is appropriate for admin tooling.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -81,8 +81,7 @@
         "passed": true
       },
       "noHardcodedSecrets": {
-        "passed": false,
-        "reason": "OAuth client secret (generated at runtime) is persisted in plaintext to a CSV file located at C:\\Users\\<user>\\.IntunePrepTool\\<customername>.csv via the clientsecret field. This exposes sensitive credentials on disk and risks leakage if the machine is compromised or accessed by unauthorized users. Best practice is to avoid persisting secrets in plaintext; instead, store secrets in a secure vault (e.g., Azure Key Vault) or use a secure, access-controlled credential store."
+        "passed": true
       }
     },
     "notes": []

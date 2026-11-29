@@ -56,10 +56,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 3,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "Overall assessment: The code appears to be a legitimate Intune-managed admin wrapper intended to run a domain-authenticated helper (Run As Domain User). There are no remote downloads, no credential harvesting, and no data exfiltration detected. However, credential handling via /netonly and the use of ExecutionPolicy Bypass present potential security posture concerns. Recommend strict auditing, signed components, minimal privilege for the executing user, and verification of all copied binaries and scripts.",
+    "aiSummary": "The code appears to be a legitimate Intune/Windows domain-user run helper with local persistence and logging. Key security considerations are the use of ExecutionPolicy bypass for the local PowerShell script, the persistence mechanism via a Start Menu shortcut, and transcript-based logging that could expose sensitive information. No remote code downloads, no obvious credential harvesting, and no hardcoded secrets were found. Recommend: sign and restrict the PowerShell execution policy, secure and minimize transcript logging, validate and trust ShellRunas.exe source, ensure uninstall/removal is reliable, and review logging/telemetry policies to avoid leaking sensitive data.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

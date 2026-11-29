@@ -24,20 +24,20 @@
   "type": "other",
   "dateAdded": "2026-07-14",
   "securityCheck": {
-    "passed": 4,
+    "passed": 5,
     "total": 6,
     "filesScanned": 13,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "failed",
-    "aiSummary": "The Intune Linux baseline includes standard Defender onboarding and system hardening steps, but there are notable security concerns around remote installer execution without integrity checks and handling of onboarding payloads that may contain sensitive tokens. Recommended mitigations include signature verification for installers, minimizing disk persistence of onboarding payloads, and ensuring secure, possibly in-memory handling of onboarding data.",
+    "aiSummary": "The codebase primarily contains legitimate Intune/Linux admin discovery and configuration scripts. The notable security concern is the Defender onboarding script, which downloads and runs a remote installer without signature verification, creating a high-severity remote code execution risk. Other scripts perform expected management tasks (compliance checks, firewall, telemetry adjustments, Edge policies, scheduled tasks) and do not exhibit obfuscated payloads, credential theft, data exfiltration, or hardcoded secrets.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
       },
       "noRemoteExecution": {
         "passed": false,
-        "reason": "Downloads and executes a remote installer (mde_installer.sh) from a Microsoft URL without any integrity verification (no signature or checksum validation). This presents a supply chain / MITM risk and may execute untrusted code."
+        "reason": "Onboarding flow downloads and executes an external installer (mde_installer.sh) from a remote URL (https://raw.githubusercontent.com/microsoft/mdatp-xplat/master/linux/installation/mde_installer.sh) without cryptographic signature verification or any code-signing check. This introduces a remote code execution / supply-chain risk if the installer content is tampered with, replaced, or controlled by an attacker."
       },
       "noCredentialTheft": {
         "passed": true
@@ -46,8 +46,7 @@
         "passed": true
       },
       "noMaliciousPatterns": {
-        "passed": false,
-        "reason": "Integrity verification is not performed for the downloaded installer. Absence of signature/checksum validation enables potential tampering risk. Recommend implementing a cryptographic signature check or comparing a trusted manifest prior to execution."
+        "passed": true
       },
       "noHardcodedSecrets": {
         "passed": true
@@ -57,9 +56,9 @@
   },
   "repoStats": {
     "stars": 21,
-    "forks": 4,
+    "forks": 3,
     "license": "MIT",
-    "lastUpdated": "2026-08-05T11:44:28Z",
+    "lastUpdated": "2026-11-03T13:37:03Z",
     "archived": false
   },
   "authors": [

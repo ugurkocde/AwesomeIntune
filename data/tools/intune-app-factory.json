@@ -54,10 +54,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 22,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "The provided code snippets resemble standard Intune App Deployment Toolkit usage with no remote code downloads, credential harvesting, or data exfiltration detected. Minor security considerations include process-scoped execution policy bypass and the presence of templated placeholder values that should not contain secrets. No hard-coded credentials are evident in these samples. Recommendations: sign scripts, minimize execution policy bypass, review uninstall flows for strict scoping and auditing, and ensure placeholders are replaced with safe values before deployment.",
+    "aiSummary": "The codebase follows standard Intune App Deployment Toolkit patterns and does not show explicit remote code execution, credential harvesting, data exfiltration, or embedded secrets. However, the use of Set-ExecutionPolicy -ByPass and runtime loading of toolkit modules introduces security risk around deployment integrity. templated placeholders are not secret by themselves but require proper handling. Recommend enforcing module integrity checks/signing and limiting ByPass usage to trusted contexts.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -82,7 +82,7 @@
   },
   "repoStats": {
     "stars": 67,
-    "forks": 16,
+    "forks": 17,
     "license": "MIT",
     "lastUpdated": "2024-09-10T22:42:31Z",
     "archived": false

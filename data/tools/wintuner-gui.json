@@ -24,20 +24,19 @@
   "type": "other",
   "dateAdded": "2026-03-20",
   "securityCheck": {
-    "passed": 5,
+    "passed": 6,
     "total": 6,
-    "filesScanned": 16,
-    "lastChecked": "2026-10-25",
+    "filesScanned": 20,
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
-    "status": "failed",
-    "aiSummary": "Overall, the code appears suitable for an Intune-driven management tool with Graph API interactions and proper DPAPI use. The primary concern is potential remote code execution risk from externally-supplied scriptblocks used in update/deploy workflows; mitigate by validating or sandboxing scriptblocks and avoiding passing raw scriptblocks from untrusted sources. No hardcoded credentials or obvious credential theft patterns detected. No obfuscated code detected.",
+    "status": "passed",
+    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
       },
       "noRemoteExecution": {
-        "passed": false,
-        "reason": "ScriptBlock parameters ($BuildPackage, $ValidateArtifact, $DeployPackage) are invoked via the & operator. If untrusted user input or external modules supply these scriptblocks, this enables arbitrary code execution on the host. Recommend restricting scriptblock sources, validating content, or refactoring to avoid external scriptblocks."
+        "passed": true
       },
       "noCredentialTheft": {
         "passed": true
@@ -55,10 +54,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 47,
+    "stars": 50,
     "forks": 1,
     "license": "MIT",
-    "lastUpdated": "2026-09-28T14:58:56Z",
+    "lastUpdated": "2026-11-02T11:53:28Z",
     "archived": false
   },
   "authors": [

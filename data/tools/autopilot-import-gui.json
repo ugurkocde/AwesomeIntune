@@ -57,10 +57,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 1,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No code provided for analysis. Please supply the PowerShell/Intune tool source to assess for obfuscation, remote code execution, credential theft patterns, data exfiltration, malicious behavior, or hardcoded secrets.",
+    "aiSummary": "No code provided for analysis. Please paste the Windows Autopilot Import GUI script to assess for security concerns.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -85,7 +85,7 @@
   },
   "repoStats": {
     "stars": 25,
-    "forks": 2,
+    "forks": 3,
     "license": "MIT",
     "lastUpdated": "2023-08-03T08:15:21Z",
     "archived": false

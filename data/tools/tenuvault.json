@@ -68,10 +68,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
+    "aiSummary": "No direct remote code execution, credential theft, or hardcoded secrets detected. The codebase includes CI/release tooling that uses TLS interception for licensing checks (potential data exposure risk if misconfigured) and environmental tokens for GitHub API access (risk mitigated by cautious logging). Overall, tooling appears aligned with Intune/Graph-related release management but warrants clear separation of CI-only components from production builds and strict secret handling.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -95,10 +95,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 4,
-    "forks": 1,
+    "stars": 8,
+    "forks": 2,
     "license": "NOASSERTION",
-    "lastUpdated": "2026-10-23T14:25:58Z",
+    "lastUpdated": "2026-11-28T17:34:02Z",
     "archived": false
   }
 }

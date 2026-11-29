@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
+    "aiSummary": "Overall assessment: The codebase for DUDE Manager (Azure Functions) shows a clean structure with local module loading and no obvious obfuscated payloads or remote script execution. Primary security considerations revolve around authentication/authorization, credential handling, and ensuring module integrity. There are no hardcoded secrets in the visible code, but admin/master key usage and token caching warrant careful secure handling (prefer managed identities, secure app settings, and signed modules). Review log practices to avoid leaking sensitive information and enforce strict access controls for both manual and timer executions.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

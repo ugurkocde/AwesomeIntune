@@ -68,7 +68,7 @@
     "passed": 0,
     "total": 6,
     "filesScanned": 0,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "not_applicable",
     "aiSummary": null,
@@ -96,7 +96,7 @@
   },
   "repoStats": {
     "stars": 49,
-    "forks": 5,
+    "forks": 6,
     "license": "MIT",
     "lastUpdated": "2026-02-12T06:20:42Z",
     "archived": false

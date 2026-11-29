@@ -27,10 +27,10 @@
     "passed": 5,
     "total": 6,
     "filesScanned": 2,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "failed",
-    "aiSummary": "Credential handling risk: The script collects and stores the user password in plaintext for FileVault key rotation. While the functionality is legitimate for an admin tool, it requires strict handling, minimal exposure, secure deletion, and proper auditing to avoid credential leakage.",
+    "aiSummary": "The FileVault rotation flow is functional for admin use but handles credentials insecurely by briefly storing the user password in plaintext both in memory and as a temporary XML plist on disk. No obfuscated code, remote downloads, data exfiltration, or hardcoded secrets detected. The risk is localized to credential handling during the rotation process.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -40,7 +40,7 @@
       },
       "noCredentialTheft": {
         "passed": false,
-        "reason": "Credential handling: The script prompts the actual user for their account password via GUI and writes it to a temporary plist (PASSWORD) which is then consumed by fdesetup -inputplist to rotate the FileVault recovery key. The password is stored in plaintext in the temp plist (and briefly in memory) and later deleted; however, this creates a potential credential exposure surface if the file is leaked, the host is compromised, or logs capture the output. This approach is risky because plaintext credentials are materialized on disk during the operation. Mitigations include minimizing plaintext storage, using a more secure authentication flow if available, securely deleting traces after use, and auditing access to the plist and fdesetup usage."
+        "reason": "The script prompts the actual user for their login password via GUI and stores it in plaintext in a temporary plist file (Username and Password) which is fed into fdesetup for FileVault key rotation. The password is also kept in a shell variable (USER_PASSWORD). Although the temporary plist is created with 600 permissions, it resides on disk briefly and could be exposed via memory dumps or cleanup issues. This constitutes credential handling exposure in a legitimate admin operation."
       },
       "noDataExfiltration": {
         "passed": true

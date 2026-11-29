@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 1,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
+    "aiSummary": "No code was provided for analysis. To perform a security code review for FixMyADMX, please paste the PowerShell/Intune tool code snippet (including any base64 blocks, embedded scripts, and API calls). The reviewer will assess obfuscation, remote code execution, credential theft, data exfiltration, malicious patterns, and hardcoded secrets as per the criteria.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -54,7 +54,7 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 32,
+    "stars": 33,
     "forks": 3,
     "license": "MIT",
     "lastUpdated": "2026-06-30T15:52:15Z",

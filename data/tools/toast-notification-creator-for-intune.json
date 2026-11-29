@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 1,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "The code primarily functions as a toast notification creator for Intune with no remote code download, credential theft, or data exfiltration. However, there are input-handling concerns when generating scripts and an exposure risk via user-supplied URL in toast actions. Implement input validation/escaping and URL whitelisting to reduce risk.",
+    "aiSummary": "Overall assessment: The Toast Notification Creator for Intune appears to be a legitimate administrative tool designed to generate toast notifications and remediation scripts. It does not download or execute remote code, nor does it exfiltrate data or contain hardcoded secrets. The primary security concern is input handling: unescaped user-supplied content is embedded into XML and generated scripts, which can lead to malformed XML or injection-like issues. Mitigations include proper escaping/encoding of Title, Message, and URL values, input validation, and safer templating when exporting remediation scripts. Also consider user education about ActionButtonUrl pointing to external sites to mitigate phishing risks.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -58,7 +58,7 @@
     "forks": 0,
     "license": "MIT",
     "lastUpdated": "2026-01-13T22:10:27Z",
-    "archived": false
+    "archived": true
   },
   "authors": [
     {

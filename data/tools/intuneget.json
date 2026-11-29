@@ -54,10 +54,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "Overall, the codebase largely uses legitimate admin tooling, but contains security concerns primarily around outbound data to an external AI service and the use of a highly privileged Supabase service_role key. Address data governance for external AI usage, rotate/restrict credentials, and consider a more controlled data path or on-prem AI integration.",
+    "aiSummary": "The codebase includes an external AI-based categorization workflow which is common for admin tooling but introduces data governance and secret-management considerations. No obfuscation or remote code execution patterns detected. Validate data minimization, secure handling of API keys, and consider audit/logging controls for sensitive enterprise data.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -81,10 +81,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 140,
-    "forks": 43,
+    "stars": 148,
+    "forks": 42,
     "license": "NOASSERTION",
-    "lastUpdated": "2026-10-25T02:25:36Z",
+    "lastUpdated": "2026-11-29T00:38:45Z",
     "archived": false
   }
 }

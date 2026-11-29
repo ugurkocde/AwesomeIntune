@@ -26,11 +26,11 @@
   "securityCheck": {
     "passed": 6,
     "total": 6,
-    "filesScanned": 27,
-    "lastChecked": "2026-10-26",
+    "filesScanned": 33,
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "The AppUI-Launcher.ps1 code implements per-user UI interactions for app updates with scheduled tasks and VBScript launchers to run child PowerShell scripts. Notable security concerns include: policy-bypass execution and hidden process launching, which could be abused for stealth execution; ensure strict access controls, script signing, auditing of created scheduled tasks, and minimize use of bypass. No remote code fetch, no credential theft, and no hardcoded secrets observed here.",
+    "aiSummary": "Overall assessment: The code primarily acts as an Intune/Graph-friendly UI launcher with standard admin workflow. The main security concern is the hidden launcher pattern that uses VBScript and ExecutionPolicy Bypass to run PowerShell in the user context, which could be abused for stealth execution. No evidence of remote script download, credential theft, or data exfiltration is present in this snippet. Recommend adding explicit signing, minimizing bypass usage, and validating configuration inputs.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -54,10 +54,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 0,
+    "stars": 1,
     "forks": 0,
     "license": "MIT",
-    "lastUpdated": "2026-10-26T10:04:53Z",
+    "lastUpdated": "2026-10-28T12:35:07Z",
     "archived": false
   },
   "authors": [

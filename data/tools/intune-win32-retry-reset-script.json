@@ -24,13 +24,13 @@
   "type": "other",
   "dateAdded": "2026-01-12",
   "securityCheck": {
-    "passed": 6,
+    "passed": 5,
     "total": 6,
     "filesScanned": 1,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
-    "status": "passed",
-    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
+    "status": "failed",
+    "aiSummary": "Overall, the script is a targeted admin tool for cleaning Intune MG Extension registry traces with logging and change-control prompts. However it carries high-risk destructive behavior (registry key deletion and service restart). Primary concerns are potential misconfiguration due to the placeholder AppId and the irreversible nature of registry deletions. No obfuscated code, no credential harvesting, no data exfiltration, and no remote code execution detected.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -45,7 +45,8 @@
         "passed": true
       },
       "noMaliciousPatterns": {
-        "passed": true
+        "passed": false,
+        "reason": "The script performs deep deletion of registry keys under HKLM\\Software\\Microsoft\\IntuneManagementExtension based on AppId/GRS hash, followed by a service restart. While it is intended for admin use and includes ShouldProcess/WhatIf-like behavior, this is a potentially destructive operation that could destabilize the Intune Management Extension if misconfigured or misused."
       },
       "noHardcodedSecrets": {
         "passed": true
@@ -54,7 +55,7 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 16,
+    "stars": 17,
     "forks": 1,
     "license": null,
     "lastUpdated": "2026-01-09T10:31:33Z",

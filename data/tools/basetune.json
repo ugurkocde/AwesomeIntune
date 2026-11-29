@@ -24,13 +24,13 @@
   "type": "powershell-script",
   "dateAdded": "2026-09-21",
   "securityCheck": {
-    "passed": 6,
+    "passed": 0,
     "total": 6,
-    "filesScanned": 27,
-    "lastChecked": "2026-10-25",
+    "filesScanned": 0,
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
-    "status": "passed",
-    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
+    "status": "scan_error",
+    "aiSummary": null,
     "checks": {
       "noObfuscatedCode": {
         "passed": true

@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 1,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "The code is a legitimate Intune Graph API automation runbook. No malicious patterns detected. Primary security considerations center on secure handling of Azure Automation variables (client_secret), careful use of Graph beta endpoints (stability/permissions), and ensuring mail notifications do not leak sensitive data or reach unintended recipients.",
+    "aiSummary": "Overall, the script is a legitimate Intune runbook with proper authentication and Graph API usage. Notable observations: no obfuscation or remote code execution; credentials are sourced from Azure Automation variables (not hardcoded). Data exposure risk exists via the email notification containing policy details; ensure recipient mailing is restricted. The use of beta Graph endpoints should be accounted for in production; consider moving to v1.0. Logging of operational details could leak sensitive information; consider redaction or structured logging. Ensure permissions and auditing are configured for the automation account.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

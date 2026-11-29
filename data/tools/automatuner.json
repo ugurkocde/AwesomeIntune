@@ -46,10 +46,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 3,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No obfuscated code or credential theft detected. The primary security concern is runtime installation of modules from external repositories, which requires supply-chain risk mitigations (version pinning, signature verification, trusted sources). The script is a legitimate admin bootstrapper for Intune-related tooling, but ensure governance around module sources and logging.",
+    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

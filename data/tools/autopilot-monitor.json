@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No remote code execution, no hardcoded secrets, and no active data exfiltration beyond normal CI flows were detected. The main concerns relate to token handling in Get-StorageAuthHeaders.ps1 (potential leakage outside CI) and the use of SYSTEM-level scheduled tasks in Invoke-BootstrapSystemPass.ps1 (risk if CI runners are compromised). Overall, patterns align with legitimate Intune/Graph/CI workflows, but secret handling in non-CI contexts and runner security should be reinforced.",
+    "aiSummary": "No active malicious activity detected. The scripts align with legitimate admin tooling for Intune/Graph/Azure Storage usage. The primary security concerns are potential token leakage from Get-StorageAuthHeaders.ps1 if logs capture the token, and ensuring endpoint configuration remains secured and rotatable without embedding secrets in code.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -54,10 +54,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 85,
+    "stars": 100,
     "forks": 5,
     "license": "AGPL-3.0",
-    "lastUpdated": "2026-10-23T10:18:22Z",
+    "lastUpdated": "2026-11-27T12:32:00Z",
     "archived": false
   },
   "authors": [

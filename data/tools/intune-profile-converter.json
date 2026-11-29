@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 1,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No remote code execution, data exfiltration, or hardcoded secrets detected. The main concern is credential access via in-session token extraction to call Graph APIs. This is a moderate risk and should be addressed by using official token retrieval methods and ensuring proper auditing of token usage. Data retrieved is stored locally but not exfiltrated externally.",
+    "aiSummary": "No evidence of remote code execution, hardcoded secrets, or data exfiltration to external endpoints. The script adheres to normal Graph API usage for an Intune management context. The main security concern is the token extraction pattern from an existing Graph session, which, while common for admin tools, could be misused if the script is tampered with or logs/memory are compromised. Recommendations: (1) Avoid exposing or reusing tokens when possible; use dedicated, scoped authentication flows or managed identities; (2) minimize token handling in memory and avoid logging sensitive data; (3) consider using v1.0 Graph endpoints unless beta features are strictly required and documented.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -54,7 +54,7 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 20,
+    "stars": 21,
     "forks": 0,
     "license": "MIT",
     "lastUpdated": "2026-03-13T11:57:37Z",

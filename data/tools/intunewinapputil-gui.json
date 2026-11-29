@@ -24,16 +24,17 @@
   "type": "powershell-module",
   "dateAdded": "2026-02-16",
   "securityCheck": {
-    "passed": 6,
+    "passed": 5,
     "total": 6,
-    "filesScanned": 11,
-    "lastChecked": "2026-10-25",
+    "filesScanned": 18,
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
-    "status": "passed",
-    "aiSummary": "Overall assessment: The IntuneWinAppUtil GUI codebase appears to be a legitimate wrapper around an external tool for Intune packaging. The primary security concerns are supply-chain risk and the potential for abuse via module-private script loading. Specifically, remote ZIP downloads of the tool without integrity checks could introduce malicious binaries, and the module's startup behavior dot-sources all scripts in Private/Public directories, which could be exploited if those directories are writable by an attacker. No credential theft or data exfiltration patterns were identified, and there are no hardcoded secrets. Recommendations include adding signature/hash verification for downloaded binaries, enabling code-signing validation, restricting or sandboxing dot-sourced scripts, and auditing Private/Public directories to ensure only trusted code is present.",
+    "status": "failed",
+    "aiSummary": "No remote code execution, credential theft, data exfiltration, or hardcoded secrets detected in the provided code. The GUI wrapper performs dynamic loading of Private/Public scripts, which constitutes the primary security risk. This should be addressed with stricter source control, signing, and explicit module loading to prevent tampering.",
     "checks": {
       "noObfuscatedCode": {
-        "passed": true
+        "passed": false,
+        "reason": "String building obfuscation in Private/IWAPG-Hlp-IntuneWindow.ps1 ([lines: 239](https://github.com/gioxx/IntuneWinAppUtilGUI/blob/main/Private/IWAPG-Hlp-IntuneWindow.ps1#L239))"
       },
       "noRemoteExecution": {
         "passed": true
@@ -54,10 +55,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 12,
+    "stars": 13,
     "forks": 1,
     "license": "MIT",
-    "lastUpdated": "2026-10-19T13:18:11Z",
+    "lastUpdated": "2026-11-26T13:08:57Z",
     "archived": false
   },
   "authors": [

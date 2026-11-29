@@ -47,10 +47,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 2,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No obfuscated code, no remote code execution, and no credential theft patterns beyond standard OAuth token usage. The main security concerns are (1) data exfiltration via external analytics (GoatCounter) that could leak user/tenant data, and (2) token handling in a browser context which could be exposed via XSS. The code aligns with expected Intune/Graph API usage but should address telemetry privacy and hardening of token handling in a SPA.",
+    "aiSummary": "Overall assessment: The code is a legitimate Intune integration with Graph API usage. No remote code execution, credential theft, or malware behavior detected. The main concerns are external telemetry data exfiltration and hardcoded clientId; governance should ensure telemetry privacy and consider tenant-scoped authority.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

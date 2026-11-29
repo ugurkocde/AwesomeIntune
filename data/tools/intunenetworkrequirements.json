@@ -18,7 +18,7 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 2,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
     "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
@@ -45,7 +45,7 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 34,
+    "stars": 35,
     "forks": 2,
     "license": null,
     "lastUpdated": "2026-09-12T23:06:00Z",

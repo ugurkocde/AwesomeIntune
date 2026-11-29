@@ -53,14 +53,14 @@
     "passed": 5,
     "total": 6,
     "filesScanned": 7,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "failed",
-    "aiSummary": "The Intuneomator codebase shows legitimate automation patterns but contains notable security considerations. Key issues: (1) eval usage to parse label data introduces local code execution risk dependent on label integrity; (2) storing a complex build-script snippet as a string for project modification may obscure behavior and hinder auditing; (3) hardcoding a signing identity constitutes a credential-like exposure risk. Recommendations: replace eval with strict, explicit parsing of label contents; avoid embedding large scripts as strings in code paths; move signing identities/certificates to secure CI/CD secret stores or environment-managed credentials with proper access controls; add input validation and code reviews for all dynamic label data to prevent injection attacks.",
+    "aiSummary": "Two notable security concerns were identified: (1) the use of eval to load label definitions in process_label.sh, which can enable code execution if label data is compromised; and (2) dynamic modification of the Xcode project to inject a build-phase script in integrate-daemon-sync.sh, which could be exploited to alter build behavior or execute unintended code in the CI/CD pipeline. Both areas warrant stricter validation, safer parsing, and build integrity controls to reduce supply-chain risk.",
     "checks": {
       "noObfuscatedCode": {
         "passed": false,
-        "reason": "Usage of eval to load label values: eval 'case \"$label\" in '\"$labelFile\"'; esac' reads the entire label file content into shell variables. This creates a local code execution risk if a label file is tampered with or crafted to inject shell commands. It relies on the integrity of external label data and can be exploited to run arbitrary commands during label processing."
+        "reason": "Dynamic evaluation of label contents using eval to execute a 'case' block derived from label file. If label data is tampered by an attacker or come from untrusted sources, this can lead to arbitrary code execution during label parsing. Recommendation: avoid eval for parsing label content; use a safe, well-defined schema (e.g., JSON/YAML) or strictly controlled shell parsing with explicit variable assignments."
       },
       "noRemoteExecution": {
         "passed": true
@@ -81,7 +81,7 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 80,
+    "stars": 81,
     "forks": 3,
     "license": "MIT",
     "lastUpdated": "2026-08-24T12:43:48Z",

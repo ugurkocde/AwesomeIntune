@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 1,
-    "lastChecked": "2026-10-26",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "The code is a standard Intune/Graph admin script with expected authentication flows. No obfuscated code, remote script execution, credential harvesting, or hardcoded secrets detected. The primary risk is logging of rich device identifiers and timestamps to local files; mitigate by restricting log access, masking sensitive fields, or offering an adjustable logging policy.",
+    "aiSummary": "Two notable security considerations: 1) runtime module installation from external sources introduces supply-chain risk; mitigate by pinning module versions, using trusted/private repositories, and validating signatures. 2) verbose local logging of admin and device data can leak sensitive information; mitigate via data minimization, redaction, secure log storage, and access controls.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

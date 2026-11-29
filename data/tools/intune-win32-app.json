@@ -49,10 +49,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "The codebase largely represents a legitimate Intune Win32 app management tool; however, there are several security-relevant concerns: (1) external binary download and execution (AzCopy) in remote file transfer logic, (2) a hardcoded app-registration identifier, (3) a module manifest syntax bug, and (4) a potential zip extraction vulnerability when unpacking .intunewin archives. Address these issues by enforcing binary integrity checks, removing hardcoded secrets or clearly documenting overrides, fixing manifest syntax, and strengthening archive extraction security.",
+    "aiSummary": "Overall assessment: The IntuneWin32App codebase appears to primarily implement legitimate Intune/Graph interactions for Windows App packaging. There is no obfuscated code, no hard-coded secrets beyond a non-sensitive default AppID, and no evidence of credential harvesting or remote code execution. The main concerns are potential data exfiltration risk via the Azure Blob upload flow if misused, Beta Graph API usage risks, a potential bug in an error-handling block, and input-validation limitations. Recommend tightening parameterization for the AppID, validate the StorageUri usage with least-privilege access controls and auditing, and fix the code quality issue in Expand-IntuneWin32AppCompressedFile. Also consider avoiding Beta endpoints in production and using stable APIs where possible.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -76,8 +76,8 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 516,
-    "forks": 119,
+    "stars": 519,
+    "forks": 121,
     "license": "MIT",
     "lastUpdated": "2026-01-25T16:46:56Z",
     "archived": false

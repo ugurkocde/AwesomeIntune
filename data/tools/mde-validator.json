@@ -56,10 +56,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "Two potential security concerns identified: 1) dynamic dot-sourcing of scripts from Private/Public directories (code injection risk); 2) exporting detailed validation results to Excel (data exposure risk) if output is not properly protected. No evidence of remote script download, credential theft, data exfiltration over network, reverse shells, or hardcoded secrets in the provided code. Recommendations include code signing, path/permission hardening, and applying redaction/encryption policies for exported reports.",
+    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -83,7 +83,7 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 55,
+    "stars": 56,
     "forks": 4,
     "license": "MIT",
     "lastUpdated": "2026-10-08T08:57:50Z",

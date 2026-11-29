@@ -48,10 +48,10 @@
     "passed": 5,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "failed",
-    "aiSummary": "The code primarily implements backup/restore to OneDrive and asset inventory. Potential issues include stealth execution patterns via invisible VBScript wrappers and bulk data movement to cloud storage which may require governance and encryption controls. No credential harvesting or hardcoded secrets detected; no remote code execution present.",
+    "aiSummary": "The provided code primarily implements backup/restore workflows to cloud storage with stealth execution patterns and broad data collection. Security concerns center on data exfiltration risk due to extensive user data being copied to cloud storage, and the presence of hidden VBScript execution wrappers which could indicate stealth activity. There are some potential maintainability issues in the restore script (typos/variable usage) that could impact reliability. No credential harvesting or hardcoded secrets were detected in the analyzed segments. This tool would benefit from explicit user consent prompts, encryption for data in transit at minimum, clear governance around what is backed up, and visible logging for administrator oversight.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -76,8 +76,8 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 754,
-    "forks": 262,
+    "stars": 760,
+    "forks": 263,
     "license": "GPL-3.0",
     "lastUpdated": "2026-10-07T17:50:30Z",
     "archived": false

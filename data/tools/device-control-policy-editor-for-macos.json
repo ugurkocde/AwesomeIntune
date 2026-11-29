@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 34,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
+    "aiSummary": "No security issues detected. Code appears safe for an Intune/macOS policy editor frontend. No obfuscated payloads, remote code execution, credential harvesting, data exfiltration, malicious patterns, or hardcoded secrets are evident in this snippet. Ensure secure backend integration (Graph API/Intune) and review other modules (Import/Export, API calls, token handling) for best practices.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

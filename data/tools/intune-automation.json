@@ -53,10 +53,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "Overall assessment: The code is a legitimate admin/maintenance script for Intune Automation with a standard CI/CD/notification workflow. Security posture is reasonable with respect to obfuscation, remote code execution, credential handling, data exfiltration, and hardcoded secrets. Key recommendations include ensuring secure storage/rotation of API keys via a secret store or managed identity, minimizing any potential PII exposure in logs, and continuing to validate inputs and access control on the API calls (Supabase/Resend) used by the tool.",
+    "aiSummary": "No obfuscated code or remote code execution detected. The script is a legitimate admin utility for Intune automation with external service integrations. Primary security considerations: secure management of API keys in environment variables, safeguarding subscriber data, escaping HTML in generated emails, and ensuring robust URL construction across platforms.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -80,10 +80,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 142,
-    "forks": 24,
+    "stars": 146,
+    "forks": 25,
     "license": "MIT",
-    "lastUpdated": "2026-10-25T02:16:47Z",
+    "lastUpdated": "2026-11-29T02:10:53Z",
     "archived": false
   }
 }

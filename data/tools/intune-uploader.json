@@ -41,10 +41,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 9,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
+    "aiSummary": "No evidence of obfuscated code, remote code execution, credential theft, data exfiltration, or attacker-controlled activity. The code relies on standard Microsoft Graph API usage and environment-based credentials to manage Intune apps. The issues identified are benign logic/flow problems in two modules (IconGetter and AppPromoter) that could affect reliability but do not constitute security breaches. Recommended fixes: correct the app_path check after DMG mounting and remove the redundant match_version call for clarity.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -69,9 +69,9 @@
   },
   "repoStats": {
     "stars": 83,
-    "forks": 13,
+    "forks": 14,
     "license": "Apache-2.0",
-    "lastUpdated": "2026-10-05T07:31:21Z",
+    "lastUpdated": "2026-11-18T10:06:04Z",
     "archived": false
   }
 }

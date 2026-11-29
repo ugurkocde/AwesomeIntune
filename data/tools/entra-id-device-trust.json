@@ -44,10 +44,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 16,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No explicit malware patterns detected. The code implements a certificate-based device trust attestation workflow and uses Microsoft Graph API as expected for Intune-related tooling. Primary concerns center on protecting private signing keys, ensuring secure transmission of attestation data, and safeguarding authentication tokens.",
+    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

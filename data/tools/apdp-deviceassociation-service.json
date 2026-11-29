@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 2,
-    "lastChecked": "2026-10-26",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No malicious patterns were detected. The code is aligned with legitimate Intune/Graph automation practices (managed identity, Graph API usage, Teams notifications). There are legitimate security considerations: data sent to Teams can expose inventory details; sensitive data is logged; ensure webhook endpoints are trusted and data minimization is applied. No hardcoded secrets observed beyond a configurable webhook placeholder that should be secured. Recommend tightening logging, validating webhook payload formats, and restricting external endpoints to reduce data exposure risk.",
+    "aiSummary": "The APDP device association script integrates with Microsoft Graph (using managed identity) and Teams notifications as expected for Intune/Graph workflows. Security concerns are limited but include logging of sensitive webhook payloads and a potentially destructive hardware hash deletion path. Recommend reducing verbose logging of webhook data, validating and auditing hardware hash deletions, and ensuring webhook endpoints are securely provisioned at deployment time.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

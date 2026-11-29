@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 2,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No evidence of obfuscated code, remote code execution, credential harvesting, data exfiltration, or hardcoded secrets. The main risk identified is a casing inconsistency in DeploymentMode checks that can lead to misconfiguration of Autopilot deployment profiles. Recommend standardizing to canonical values or using case-insensitive comparisons and validating inputs sourced from Profiles.csv.",
+    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -55,7 +55,7 @@
   },
   "repoStats": {
     "stars": 8,
-    "forks": 1,
+    "forks": 0,
     "license": null,
     "lastUpdated": "2025-04-07T19:33:17Z",
     "archived": false

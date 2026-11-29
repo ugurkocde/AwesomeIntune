@@ -53,13 +53,13 @@
     "screenshots/intune-make-enrollment-user-admin/screenshot-3.webp"
   ],
   "securityCheck": {
-    "passed": 6,
+    "passed": 5,
     "total": 6,
     "filesScanned": 3,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
-    "status": "passed",
-    "aiSummary": "The codebase primarily implements legitimate Intune enrollment admin tooling with locale-aware admin group detection and local group management. The most significant concern is the explicit privilege escalation pathway: the install flow automatically adds the current user to the local Administrators group, which requires strict policy governance, auditing, and explicit user consent in managed environments. Additional concerns include potential inconsistencies in group membership checks and localized group name handling, as well as local logging of actions. No remote code execution, credential harvesting, data exfiltration, or hard-coded secrets are present.",
+    "status": "failed",
+    "aiSummary": "The codebase primarily performs enrollment validation and membership checks. The INSTALL-Client-LocalAdmin.ps1 script includes a deliberate privilege-escalation step by adding the invoking user to the local Administrators group, which is a recognized risk surface even for management tooling. No obfuscated code, remote script downloads, credential theft, data exfiltration, or hardcoded secrets were detected. The rest of the scripts implement checks (locale-aware admin group naming) and validations to ensure proper enrollment context.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -74,7 +74,8 @@
         "passed": true
       },
       "noMaliciousPatterns": {
-        "passed": true
+        "passed": false,
+        "reason": "Script adds the current user to the local Administrators group by resolving the user's SID and calling Add-LocalGroupMember. This constitutes privilege escalation on the device. While aligned with enrollment workflow, it creates a potential abuse risk if the Intune extension is compromised, misconfigured, or deployed to users without proper governance. Recommend enforcing least privilege, explicit consent prompts, and robust auditing/MDM controls around who can deploy or modify this script."
       },
       "noHardcodedSecrets": {
         "passed": true

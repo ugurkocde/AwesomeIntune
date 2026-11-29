@@ -42,20 +42,19 @@
     "screenshots/deployment-editor/screenshot-1.webp"
   ],
   "securityCheck": {
-    "passed": 4,
+    "passed": 6,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
-    "status": "failed",
-    "aiSummary": "The Deployment Editor includes legitimate Intune Graph integration and packaging workflows, but presents several security concerns: (1) remote code execution risk from dynamic Invoke-Expression usage to materialize adtSession data from PSADT files; (2) execution policy bypass via Set-ExecutionPolicy ByPass; (3) plaintext exposure risk for credentials during Graph authentication by converting SecureString to plaintext; (4) reliance on placeholder defaults that could indicate misconfiguration; (5) potential information disclosure from exporting internal PSADT command metadata locally. Mitigations include eliminating dynamic Evaluate-Expression on untrusted inputs, removing execution policy bypass, avoiding plaintext credential handling, validating non-default configuration values, and restricting metadata exposure.",
+    "status": "passed",
+    "aiSummary": "The Deployment Editor components reviewed are largely legitimate admin tooling for packaging and uploading PSADT apps to Microsoft Intune. Key security concerns include: (1) plaintext credential handling in memory when connecting to Graph API, (2) potential code injection/RCE via Invoke-Expression on metadata extracted from PSADT files, and (3) policy-evasion risk from Set-ExecutionPolicy ByPass in MSI extraction script. No obfuscated code or external downloads observed. Recommend tightening credential handling (avoid converting SecureString to plaintext, use secure auth flows), removing or sanitizing any dynamic code execution paths, and removing execution policy bypasses or constraining them to controlled environments.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
       },
       "noRemoteExecution": {
-        "passed": false,
-        "reason": "Use of Invoke-Expression to evaluate the adtSession value derived from the PSADT deployment file. This dynamic evaluation can execute arbitrary code if the PSADT script is tampered or crafted."
+        "passed": true
       },
       "noCredentialTheft": {
         "passed": true
@@ -64,8 +63,7 @@
         "passed": true
       },
       "noMaliciousPatterns": {
-        "passed": false,
-        "reason": "Set-ExecutionPolicy ByPass -Scope CurrentUser. This overrides user policy and is a known technique to bypass restrictions, potentially abused by attackers."
+        "passed": true
       },
       "noHardcodedSecrets": {
         "passed": true
@@ -74,10 +72,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 157,
+    "stars": 167,
     "forks": 16,
     "license": "GPL-3.0",
-    "lastUpdated": "2026-04-12T10:06:43Z",
+    "lastUpdated": "2026-11-16T19:44:08Z",
     "archived": false
   }
 }

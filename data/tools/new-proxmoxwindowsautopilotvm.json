@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 9,
-    "lastChecked": "2026-10-26",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "Security review highlights hardcoded secret usage (client secret) and use of a Beta Graph API endpoint. Additionally, operational logs may expose internal identifiers (tenant IDs and emails). Recommendations: migrate secret handling to secure storage or managed identity, avoid Beta endpoints for production tasks, and tighten logging to redact sensitive information.",
+    "aiSummary": "The codebase adheres to standard admin tooling patterns (Graph API usage, managed identity). However, it contains hardcoded secrets in a client secret authentication script and relies on a beta Graph API for sign-in data. Recommend migrating secrets to secure storage, avoiding plaintext secrets, and preferring stable Graph endpoints to improve security posture and maintainability.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

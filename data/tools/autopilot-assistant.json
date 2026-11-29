@@ -26,11 +26,11 @@
   "securityCheck": {
     "passed": 6,
     "total": 6,
-    "filesScanned": 1,
-    "lastChecked": "2026-10-25",
+    "filesScanned": 2,
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "Code not provided for analysis. Please supply the Autopilot Assistant code (PowerShell/Intune related).",
+    "aiSummary": "No code provided for analysis. Please supply the code for Autopilot Assistant to review for security issues (obfuscation, remote code execution, credential theft, data exfiltration, malicious patterns, hardcoded secrets).",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -56,8 +56,8 @@
   "repoStats": {
     "stars": 8,
     "forks": 0,
-    "license": null,
-    "lastUpdated": "2026-08-24T18:56:59Z",
+    "license": "MIT",
+    "lastUpdated": "2026-11-22T10:25:58Z",
     "archived": false
   },
   "authors": [

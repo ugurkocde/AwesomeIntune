@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 8,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "Overall assessment: The Apple Compliance Version Updater diagnostic script appears safe for use within Intune/Graph workflows. It uses standard authentication flows (managed identity or service principal), avoids hardcoded credentials, and does not perform any intentional data exfiltration or malicious activity. Minor considerations include ensuring secret handling and logs do not inadvertently reveal credentials, and validating RBAC for access to automation variables and logging.",
+    "aiSummary": "No critical security issues identified. The script uses standard Intune/Graph authentication patterns (managed identity or service principal) and performs diagnostic API calls without downloading or executing remote code. Be aware of potential sensitive data exposure in logs (partial IDs, secret length, and error bodies). To reduce risk, mask sensitive values in logs, avoid printing error responses, and store secrets in a secure vault or leverage managed identities with minimal permissions.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

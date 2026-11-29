@@ -49,10 +49,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 36,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "The Intune Toolkit code appears to be a legitimate admin tool with Graph integration and UI loading. No remote code downloads or credential harvesting detected in this snippet. However, there is potential data exposure through local logging of tenant/user data, and a supply-chain risk due to extensive dot-sourcing of local scripts. Address by tightening log handling, redacting sensitive data, signing scripts, and implementing integrity checks.",
+    "aiSummary": "The Intune Toolkit code appears to be a legitimate admin utility that loads UI, hosts a Graph-based workflow, and delegates logic to modular scripts. No hardcoded secrets or remote-downloaded payloads are evident. The main security concerns are (1) potential exposure of PII through logging, (2) risk from untrusted local scripts being dot-sourced, and (3) token/credential exposure in context handling. Recommendations include sanitizing logs, signing and validating local scripts, implementing integrity checks, enforcing strict access controls on the Scripts directory, and reviewing Graph authentication handling to minimize token exposure.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -76,7 +76,7 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 354,
+    "stars": 351,
     "forks": 51,
     "license": "MIT",
     "lastUpdated": "2026-07-25T13:00:23Z",

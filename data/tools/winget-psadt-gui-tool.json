@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 18,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "The WinGet-PSADT-GUI-Tool code appears to be a legitimate Intune/PSADT tooling component. The primary concerns are: (1) the use of -EncodedCommand in Invoke-WindowsPowerShellCommand (potential obfuscation; require auditing and potentially avoid); (2) heavy dot-sourcing of many modules at startup (increases attack surface; enforce code signing and integrity checks). No direct remote code execution, credential theft, or data exfiltration is detected in these snippets.",
+    "aiSummary": "No evidence of remote script downloads, credential harvesting, data exfiltration, malicious persistence, or hardcoded secrets in the shown code. The primary concern is the encoded-command path used for executing PowerShell, which could be leveraged to conceal activity. Recommendations include auditing all call sites to this function, enabling detailed logging of encoded commands, and limiting or avoiding -EncodedCommand usage where feasible. The codebase appears to align with expected Intune/Microsoft Graph tooling patterns (module loading, packaging, and GUI components) when considering legitimate admin tooling.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

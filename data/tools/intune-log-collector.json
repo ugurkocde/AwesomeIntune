@@ -45,13 +45,13 @@
     "screenshots/intune-log-collector/screenshot-1.webp"
   ],
   "securityCheck": {
-    "passed": 6,
+    "passed": 5,
     "total": 6,
     "filesScanned": 12,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
-    "status": "passed",
-    "aiSummary": "The Intune Log Collector components rely on Azure-managed identities and storage access to fetch and expose data via HTTP. Security concerns center on data exposure through blob content retrieval and SAS token issuance. While authentication and authorization flows appear legitimate, returning blob contents and SAS tokens to callers can enable unintended data access if access controls, token lifetimes, or logging are not tightly restricted. Improve data minimization, redact sensitive identifiers in logs, and consider limiting blob/SAS access to strictly required scopes and durations. No malicious patterns (RCE, credential theft via code, or hardcoded secrets) are evident beyond standard secret management considerations.",
+    "status": "failed",
+    "aiSummary": "Overall assessment: The Intune Log Collector code paths show legitimate functionality for authenticated access to Azure storage and Graph APIs. However, there are notable security concerns primarily around data exfiltration and secret exposure: (1) returning a SAS token with write permissions to the logs container, which can be misused; (2) returning blob contents to clients, which may leak sensitive data; (3) potential path traversal risks when BlobName is not sanitized; (4) storage account access key usage for SAS token generation, which should be minimized or replaced with more secure approaches; and (5) potential leakage of sensitive fields in verbose logging. Remediation should include tighter scoping and expiry for SAS tokens, input sanitization, content sanitization, stronger access control, prefer managed identities over direct key usage, and ensure sensitive information is redacted in all logs.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -63,7 +63,8 @@
         "passed": true
       },
       "noDataExfiltration": {
-        "passed": true
+        "passed": false,
+        "reason": "Generates a SAS token for the logs container with read/write permissions (policy: UploadLogs) and returns it to the caller. This enables the client to upload data to or modify the logs container for the token's lifetime. If the token is misused or exposed, it can lead to data exfiltration or tampering. Recommend scope-limiting, shorter expiry, unique per-usage tokens, and avoiding exposing tokens to untrusted callers."
       },
       "noMaliciousPatterns": {
         "passed": true

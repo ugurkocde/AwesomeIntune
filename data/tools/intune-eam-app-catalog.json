@@ -26,11 +26,11 @@
   "securityCheck": {
     "passed": 6,
     "total": 6,
-    "filesScanned": 2,
-    "lastChecked": "2026-10-25",
+    "filesScanned": 3,
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
+    "aiSummary": "No code provided for analysis. Please supply the Intune EAM App Catalog related script or module for review. If sharing is restricted, provide a sanitized version highlighting obfuscated patterns, network calls, credentials handling, and any API usage.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -57,7 +57,7 @@
     "stars": 4,
     "forks": 0,
     "license": "MIT",
-    "lastUpdated": "2026-10-24T15:44:36Z",
+    "lastUpdated": "2026-11-28T19:53:38Z",
     "archived": false
   },
   "authors": [

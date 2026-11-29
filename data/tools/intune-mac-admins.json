@@ -82,13 +82,13 @@
     "screenshots/intune-mac-admins/screenshot-1.webp"
   ],
   "securityCheck": {
-    "passed": 6,
+    "passed": 5,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
-    "status": "passed",
-    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
+    "status": "failed",
+    "aiSummary": "The codebase primarily appears safe with standard admin tooling and non-obfuscated logic. No obfuscated payloads, no remote code execution, no credential theft patterns, and no hardcoded secrets detected. A notable security concern is the PR automation using an admin bypass, which can bypass reviews and checks if credentials are compromised. Address by enforcing proper review workflows and tightening authentication scopes.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -103,7 +103,8 @@
         "passed": true
       },
       "noMaliciousPatterns": {
-        "passed": true
+        "passed": false,
+        "reason": "Automation uses GitHub CLI 'gh pr merge --admin' to bypass code reviews and checks. This introduces elevated privileges for merges; if the automation token or environment is compromised, it could merge unreviewed changes and circumvent required governance. Recommendation: remove the --admin flag, enforce PR reviews and automated checks, and limit token scopes to least privilege."
       },
       "noHardcodedSecrets": {
         "passed": true
@@ -113,9 +114,9 @@
   },
   "repoStats": {
     "stars": 118,
-    "forks": 43,
+    "forks": 44,
     "license": "MIT",
-    "lastUpdated": "2026-10-12T07:38:33Z",
+    "lastUpdated": "2026-11-23T07:10:20Z",
     "archived": false
   }
 }

@@ -55,11 +55,11 @@
   "securityCheck": {
     "passed": 6,
     "total": 6,
-    "filesScanned": 16,
-    "lastChecked": "2026-10-25",
+    "filesScanned": 20,
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "Overall, the codebase appears to be detection/remediation scripts for Intune baselines with standard admin tooling. No malicious patterns detected. Two minor concerns: a hardcoded activation key fragment in one script and an unusual registry value name in another. Address these to strengthen security posture and maintainability.",
+    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -83,10 +83,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 102,
-    "forks": 23,
+    "stars": 104,
+    "forks": 22,
     "license": "MIT",
-    "lastUpdated": "2026-09-15T13:13:38Z",
+    "lastUpdated": "2026-10-30T07:32:10Z",
     "archived": false
   }
 }

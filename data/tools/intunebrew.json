@@ -57,10 +57,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "Overall, no evidence of obfuscated code, remote code execution, credential theft, or hardcoded secrets. The primary security consideration is data exfiltration risk from the categorize-apps.js OpenAI integration, followed by a potential but low-risk repository modification pattern in add_new_app.py. No direct malicious patterns detected; these are administrative automation concerns that should be mitigated with data handling policies and input validation.",
+    "aiSummary": "The IntuneBrew codebase contains a data exfiltration risk and a potential code integrity risk. The categorize-apps.js script transmits metadata to an external AI service, which may violate data handling policies if not properly redacted or safeguarded. The add_new_app.py script can rewrite core repository scripts based on issue input, introducing potential supply-chain or integrity risks if inputs are untrusted. No hardcoded secrets or credential theft were detected, and there were no direct remote code execution patterns observed. Recommendations: (1) audit and minimize data sent to external services; (2) implement redaction or local processing for categorization; (3) add strict validation and code-signing/CI controls for any automated edits to critical scripts.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -84,10 +84,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 280,
+    "stars": 281,
     "forks": 48,
     "license": "MIT",
-    "lastUpdated": "2026-10-25T02:11:28Z",
+    "lastUpdated": "2026-11-29T02:07:29Z",
     "archived": false
   }
 }

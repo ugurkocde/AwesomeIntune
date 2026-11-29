@@ -45,10 +45,10 @@
     "passed": 5,
     "total": 6,
     "filesScanned": 16,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "failed",
-    "aiSummary": "Overall, the codebase uses standard Intune/PowerShell drive-mapping patterns and does not include direct credential theft or remote code execution from external URLs. However, the test PS1 contains persistence (scheduled task) and window-hiding techniques that can be misused for stealthy execution, and transcript logging that could leak sensitive data. Production-grade tooling should replace the stealth-windows launcher with transparent, auditable startup mechanisms and enforce strict logging controls. Validate file upload handling for security and ensure no execution occurs from uploaded content.",
+    "aiSummary": "The Intune Drive Mapping Generator demonstrates legitimate management capabilities but includes suspicious patterns in the bundled PowerShell script (hidden execution, logon persistence) and logs that could expose environment data. Server-side code appears cautious about not executing uploaded scripts, but input validation and logging practices should be tightened to avoid potential abuse or leakage. No hardcoded secrets or external remote code execution are present in the server code.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -64,7 +64,7 @@
       },
       "noMaliciousPatterns": {
         "passed": false,
-        "reason": "When executed with SYSTEM privileges the script creates a scheduled task to run on user logon, including a VBScript wrapper to hide the PowerShell window and invoke PowerShell with -ExecutionPolicy ByPass. This persistence pattern resembles malware techniques and should be guarded in production builds."
+        "reason": "PowerShell script contains stealth/persistence patterns: Start-Transcript, a VBScript wrapper to hide the PowerShell window, and creation of a scheduled task to run on user logon. This combination is commonly used for covert persistence and can be abused if not properly controlled or consented."
       },
       "noHardcodedSecrets": {
         "passed": true

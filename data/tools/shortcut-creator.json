@@ -45,10 +45,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "The codebase appears to be legitimate Intune/Graph-based admin tooling with two notable concerns. The Rename-Device-on-Shutdown workflow (Install.ps1 and Rename-Device-on-Shutdown.ps1) introduces a potential persistence/renaming mechanism that could disrupt management policies or cause naming conflicts if misused or misconfigured. Governance, configurability, and explicit restart handling are recommended. Other components perform standard device-category synchronization via Microsoft Graph and generate local reports; no evident credential theft, remote code execution, or hardcoded secrets detected.",
+    "aiSummary": "No obfuscated code, remote code execution, credential theft, or hardcoded secrets detected. Graph API usage and Intune management patterns align with expected admin tooling. A potential persistence mechanism via the scheduled task in the Rename automation should be reviewed for policy compliance. Data collection in the Intune categorization script should be protected (restrict access to the generated CSV). Overall the code appears to safe for an Intune management context when properly authorized.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

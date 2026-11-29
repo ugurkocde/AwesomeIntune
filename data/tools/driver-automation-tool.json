@@ -27,10 +27,10 @@
     "passed": 5,
     "total": 6,
     "filesScanned": 39,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "failed",
-    "aiSummary": "Code content not provided. Unable to perform security analysis on the Driver Automation Tool without the source code or script payload to review.",
+    "aiSummary": "No code provided for analysis. Please supply the Driver Automation Tool script or source code (PowerShell/Intune integration) to perform a security review for obfuscation, remote execution, credential theft, data exfiltration, malicious patterns, and hardcoded secrets.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -46,7 +46,7 @@
       },
       "noMaliciousPatterns": {
         "passed": false,
-        "reason": "Socket-based backdoor in Driver Automation Tool/Scripts/Test-ModernDriverManagement.ps1 ([lines: 450](https://github.com/maurice-daly/DriverAutomationTool/blob/master/Driver Automation Tool/Scripts/Test-ModernDriverManagement.ps1#L450))"
+        "reason": "Socket-based backdoor in Driver Automation Tool/Scripts/Test-ModernDriverManagement.ps1 ([lines: 452](https://github.com/maurice-daly/DriverAutomationTool/blob/master/Driver Automation Tool/Scripts/Test-ModernDriverManagement.ps1#L452))"
       },
       "noHardcodedSecrets": {
         "passed": true
@@ -55,10 +55,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 592,
-    "forks": 140,
+    "stars": 595,
+    "forks": 137,
     "license": "NOASSERTION",
-    "lastUpdated": "2026-10-22T20:42:21Z",
+    "lastUpdated": "2026-11-27T18:27:59Z",
     "archived": false
   },
   "authors": [

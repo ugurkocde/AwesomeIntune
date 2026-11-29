@@ -57,10 +57,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "Identified select security considerations in token handling and supply-chain risk. Primary concerns are (1) plaintext token handling via ConvertTo-SecureString for Graph access tokens, (2) a hardcoded default ClientId, and (3) reliance on PSGallery for module installation/publishing which ties to supply chain risk. No obfuscated code, no explicit data exfiltration, and no evident malicious patterns (reverse shells, credential theft beyond token handling, etc.) are observed in the provided snippets. Address the token handling pattern, reconsider hard-coded defaults, and tighten module sourcing to reduce risk in production deployments.",
+    "aiSummary": "No obfuscation, no remote script execution, and no credential harvesting or data exfiltration patterns detected beyond standard token handling. The only notable concerns are a hardcoded clientId default and an in-memory token handling approach for Graph authentication. These should be reviewed for safer parameterization and memory hygiene.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -84,10 +84,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 150,
-    "forks": 14,
+    "stars": 152,
+    "forks": 15,
     "license": "MIT",
-    "lastUpdated": "2026-10-04T03:27:42Z",
+    "lastUpdated": "2026-11-10T04:24:33Z",
     "archived": false
   }
 }

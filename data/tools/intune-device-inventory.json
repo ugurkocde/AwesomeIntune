@@ -53,14 +53,14 @@
     "passed": 5,
     "total": 6,
     "filesScanned": 37,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "failed",
-    "aiSummary": null,
+    "aiSummary": "Two clear high-severity concerns: (1) heavily obfuscated module content that could conceal malicious logic, and (2) a script enabling privilege assignment to a managed identity which, if misused, could grant broad device-management permissions. Additional medium-risk items include plaintext-secret handling for Graph authentication and broad Graph scopes, plus potential exposure of sensitive device/Certificate data via detection scripts. No explicit hardcoded secrets or external data exfiltration spotted, but enforce code signing, input validation, least-privilege principles, and robust auditing.",
     "checks": {
       "noObfuscatedCode": {
         "passed": false,
-        "reason": "Module manifest appears corrupted with non-ASCII characters and what looks like binary data. This can indicate encoding issues, tampering, or obfuscation. Such artifacts hinder proper validation, signing, and integrity checks, and could mask malicious content."
+        "reason": "Module manifest appears heavily obfuscated/encoded with non-printable characters and mixed binary-like content. This pattern is unusual for auditable, secure PowerShell modules and could hide malicious payloads or unauthorized code. Requires integrity verification, code signing, and potentially replacing with a clean, readable version."
       },
       "noRemoteExecution": {
         "passed": true

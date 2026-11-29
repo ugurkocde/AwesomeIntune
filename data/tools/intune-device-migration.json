@@ -24,13 +24,13 @@
   "type": "powershell-module",
   "dateAdded": "2026-04-22",
   "securityCheck": {
-    "passed": 6,
+    "passed": 5,
     "total": 6,
     "filesScanned": 5,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
-    "status": "passed",
-    "aiSummary": "The Intune Device Migration code primarily uses Microsoft Graph API for device tagging, user assignment, and Autopilot registration. However, there are high-risk elements: (1) potential BitLocker decryption via config (DECRYPT), (2) aggressive cleanup removing scheduled tasks and user accounts which could impede security monitoring, and (3) credentials exposure risk from storing client secrets in config.json. Transcript logging may leak sensitive data. Graph usage appears legitimate with proper authentication/permissions, but secret management, auditable change controls, and careful handling of encryption-related actions are strongly recommended.",
+    "status": "failed",
+    "aiSummary": "The codebase appears to be a legitimate Intune/Graph-based device migration tool with standard authentication flows and device management operations. Key security concerns include plaintext secrets in config.json (credential exposure risk), aggressive cleanup actions (disabling/unregistering tasks and removing a local user) that could be abused or disrupt security baselines, and logging of sensitive identifiers in transcripts. Recommend: secure credential storage (certificate-based or managed identities), thorough audit logging and RBAC controls for cleanup steps, and hardened logging practices to redact sensitive IDs.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -48,14 +48,15 @@
         "passed": true
       },
       "noHardcodedSecrets": {
-        "passed": true
+        "passed": false,
+        "reason": "Plaintext credentials (clientSecret, clientID, tenantName) are read from a JSON configuration file (config.json) and used to obtain OAuth tokens for Microsoft Graph. If config.json is exposed, misused, or not adequately protected, credentials could be compromised. Recommendation: move away from plaintext secrets in config files; use managed identities, certificate-based authentication, or a secure secret store with strict access controls."
       }
     },
     "notes": []
   },
   "repoStats": {
-    "stars": 30,
-    "forks": 6,
+    "stars": 33,
+    "forks": 8,
     "license": "GPL-3.0",
     "lastUpdated": "2025-11-12T14:59:28Z",
     "archived": false

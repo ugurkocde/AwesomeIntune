@@ -62,10 +62,10 @@
     "passed": 5,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-10-25",
+    "lastChecked": "2026-11-29",
     "forceApproved": false,
     "status": "failed",
-    "aiSummary": "Code block not provided. Unable to assess security risks. Please submit the InSight Intune tool code for review.",
+    "aiSummary": "No code provided for analysis. Please paste the code snippet or file to review for security issues related to obfuscation, remote execution, credential theft, data exfiltration, malicious patterns, and hardcoded secrets.",
     "checks": {
       "noObfuscatedCode": {
         "passed": false,
