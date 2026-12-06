@@ -9,9 +9,10 @@ import {
   unsubscribeLinks,
 } from "./lib/subscriber-email.mjs";
 
-export function getAnnouncementRecipients(supabase) {
+export function getAnnouncementRecipients(supabase, subscriberId) {
   return getConfirmedSubscribers(supabase, "tool_alerts", {
     launch: true,
+    subscriberId,
   });
 }
 

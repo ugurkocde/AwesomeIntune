@@ -8,6 +8,7 @@ export interface NewsletterIssue {
   headline: string;
   brand: "Intune Weekly" | "Awesome Intune";
   pdf: string;
+  pdf_sha256?: string;
   cover: string;
   pdf_url?: string;
   linkedin_url?: string;

@@ -39,7 +39,7 @@ export function unsubscribeLinks(token, list, origin) {
 export async function getConfirmedSubscribers(
   supabase,
   list,
-  { launch = false } = {},
+  { launch = false, subscriberId } = {},
 ) {
   const pageSize = 1000;
   const subscribers = [];
@@ -54,6 +54,7 @@ export async function getConfirmedSubscribers(
 
     if (launch)
       query.eq("newsletter", false).eq("newsletter_launch_eligible", true);
+    if (subscriberId !== undefined) query.eq("id", subscriberId);
     const { data, error } = await query.range(from, from + pageSize - 1);
     if (error) throw new Error(`Failed to fetch subscribers: ${error.message}`);
 

@@ -57,8 +57,9 @@ export async function runNewsletterDelivery({
   send,
   getRecipients,
   render,
+  clients = createEmailClients(send),
 }) {
-  const { supabase, resend } = createEmailClients(send);
+  const { supabase, resend } = clients;
   const [recipients, deliveries, claims] = await Promise.all([
     getRecipients(supabase),
     getDeliveries(supabase, [deliveryId]),
@@ -96,19 +97,22 @@ export async function runNewsletterDelivery({
       );
     if (claim.data !== true) continue;
 
-    const { error, uncertain } = await sendWithRetry(resend, payload, {
-      idempotencyKey: key,
-    });
-    if (error) {
-      failed++;
-      console.error(
-        `Delivery ${key.slice(0, 12)} failed: ${error.name ?? "unknown error"}`,
-      );
-      if (uncertain) {
+    const { error, uncertain, skipped } = await sendWithRetry(
+      resend,
+      payload,
+      { idempotencyKey: key },
+      {
+        canSend: async () =>
+          (await getRecipients(supabase, subscriber.id)).length > 0,
+      },
+    );
+    if (error || skipped) {
+      if (error)
         console.error(
-          "Verify delivery with Resend before clearing the pending claim.",
+          `Delivery ${key.slice(0, 12)} failed: ${error.name ?? "unknown error"}`,
         );
-      } else {
+      if (error || uncertain) failed++;
+      if (!uncertain) {
         const released = await supabase
           .from("newsletter_send_claims")
           .delete()
@@ -119,7 +123,12 @@ export async function runNewsletterDelivery({
           throw new Error(
             `Could not release newsletter claim: ${released.error.message}`,
           );
+      } else {
+        console.error(
+          `Verify delivery ${key.slice(0, 12)} with Resend before clearing the pending claim.`,
+        );
       }
+      if (skipped) continue;
     } else {
       const result = await supabase.rpc("record_newsletter_send", args);
       if (result.error) {

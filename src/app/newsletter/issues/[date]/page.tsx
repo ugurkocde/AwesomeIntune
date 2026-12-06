@@ -7,6 +7,7 @@ import {
   NEWSLETTER_NAME,
   NEWSLETTER_ORIGIN,
 } from "~/lib/newsletter";
+import { newsletterRevision } from "~/lib/newsletter-revision.mjs";
 import { formatIssueDate, getNewsletterIssues } from "~/lib/newsletter.server";
 import { IssueLinks } from "../../IssueLinks";
 
@@ -36,6 +37,7 @@ export async function generateMetadata({
     title,
     description: issue.headline,
     alternates: { canonical: url },
+    other: { "newsletter-revision": newsletterRevision(issue) },
     openGraph: {
       type: "article",
       title,

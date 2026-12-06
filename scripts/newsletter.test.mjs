@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { newsletterRevision } from "../src/lib/newsletter-revision.mjs";
 import {
   getAnnouncementRecipients,
   renderAnnouncement,
@@ -13,6 +14,7 @@ import {
 import {
   planNewsletterDeliveries,
   recipientKey,
+  runNewsletterDelivery,
 } from "./lib/newsletter-delivery.mjs";
 import {
   getNewsletterRecipients,
@@ -192,6 +194,128 @@ test("excludes delivered and uncertain recipients and handles repeated addresses
   );
 });
 
+for (const campaign of [
+  {
+    label: "weekly issue",
+    deliveryId: "newsletter:2026-12-08",
+    getRecipients: getNewsletterRecipients,
+    recipientId: "newsletter",
+    consentField: "newsletter",
+  },
+  {
+    label: "launch announcement",
+    deliveryId: "campaign:newsletter-launch",
+    getRecipients: getAnnouncementRecipients,
+    recipientId: "tools",
+    consentField: "tool_alerts",
+  },
+]) {
+  for (const [label, failure, keepClaim] of [
+    ["before the first attempt", null, false],
+    ["during rate-limit backoff", { statusCode: 429 }, false],
+    ["after an uncertain attempt", { statusCode: 503 }, true],
+  ]) {
+    test(`${campaign.label} skips recipients who opt out ${label}`, async () => {
+      const { deliveryId, getRecipients, recipientId, consentField } = campaign;
+      const recipient = { ...audience.find(({ id }) => id === recipientId) };
+      const other = { ...recipient, id: "other", email: "other@example.test" };
+      const subscribers = mockSubscribers([recipient, other]);
+      const key = recipientKey(deliveryId, recipient.email);
+      const claims = new Map();
+      const optOut = () => {
+        recipient[consentField] = false;
+      };
+
+      const supabase = {
+        from(table) {
+          if (table === "subscribers") return subscribers.from(table);
+          if (table === "notification_deliveries") {
+            return {
+              select() {
+                return this;
+              },
+              in(column, values) {
+                assert.equal(column, "tool_id");
+                assert.deepEqual(values, [deliveryId]);
+                return this;
+              },
+              order() {
+                return this;
+              },
+              async range() {
+                return {
+                  data: [{ tool_id: deliveryId, subscriber_id: other.id }],
+                  error: null,
+                };
+              },
+            };
+          }
+          assert.equal(table, "newsletter_send_claims");
+          return {
+            select() {
+              return this;
+            },
+            order() {
+              return this;
+            },
+            async range() {
+              return { data: [], error: null };
+            },
+            delete() {
+              return this;
+            },
+            eq(column, value) {
+              assert.equal(
+                value,
+                { delivery_id: deliveryId, recipient_key: key }[column],
+              );
+              return this;
+            },
+            async is(column, value) {
+              assert.equal(column, "sent_at");
+              assert.equal(value, null);
+              assert.equal(claims.get(key), null);
+              claims.delete(key);
+              return { error: null };
+            },
+          };
+        },
+        async rpc(name, args) {
+          assert.equal(name, "claim_newsletter_send");
+          assert.deepEqual(args, {
+            p_delivery_id: deliveryId,
+            p_recipient_key: key,
+            p_subscriber_id: recipientId,
+          });
+          claims.set(key, null);
+          if (!failure) optOut();
+          return { data: true, error: null };
+        },
+      };
+
+      const send = test.mock.fn(async (payload, options) => {
+        assert.deepEqual(payload, { to: recipient.email });
+        assert.deepEqual(options, { idempotencyKey: key });
+        setTimeout(optOut, 0);
+        return { error: failure };
+      });
+      const run = runNewsletterDelivery({
+        deliveryId,
+        send: true,
+        getRecipients,
+        render: ({ email }) => ({ to: email }),
+        clients: { supabase, resend: { emails: { send } } },
+      });
+
+      if (keepClaim)
+        await assert.rejects(run, /1 delivery attempt.*need verification/);
+      else await run;
+      assert.equal(send.mock.callCount(), failure ? 1 : 0);
+      assert.equal(claims.get(key), keepClaim ? null : undefined);
+    });
+  }
+}
+
 test("email links use list-specific unsubscribe and the signup page", async () => {
   const subscriber = {
     ...audience[0],
@@ -242,30 +366,55 @@ test("email links use list-specific unsubscribe and the signup page", async () =
 
 const pendingIssue = {
   date: "2026-12-08",
+  headline: "This week in Intune",
   pdf: "editions/2026-12-08/awesome-intune-newsletter.pdf",
+  pdf_sha256: "b".repeat(64),
 };
 const issuePageUrl = "https://newsletter.awesomeintune.com/issues/2026-12-08";
 const issuePdfUrl =
   "https://newsletter.awesomeintune.com/editions/2026-12-08/awesome-intune-newsletter.pdf";
 
-test("waits until both public issue links return HTTP 200", async () => {
-  const statuses = [
-    200,
-    404,
+function issueHtml(issue) {
+  return `<meta name="newsletter-revision" content="${newsletterRevision(issue)}"/>`;
+}
+
+test("the revision includes the PDF path, PDF digest, and optional timeline", () => {
+  const revision = newsletterRevision(pendingIssue);
+  assert.equal(newsletterRevision(structuredClone(pendingIssue)), revision);
+  for (const change of [
+    { pdf: "editions/2026-12-08/replacement.pdf" },
+    { pdf_sha256: "a".repeat(64) },
+    { timeline_items: [] },
+    { timeline_items: [{ date: "2026-12-09", title: "A deadline" }] },
+  ]) {
+    assert.notEqual(
+      newsletterRevision({ ...pendingIssue, ...change }),
+      revision,
+    );
+  }
+});
+
+test("waits for the intended issue revision and an available PDF", async () => {
+  const priorIssue = { ...pendingIssue, pdf_sha256: "a".repeat(64) };
+  const responses = [
+    new Response(issueHtml(priorIssue)),
+    new Response(null),
     new Error("temporary network error"),
-    200,
-    200,
-    200,
+    new Response(null),
+    new Response(issueHtml(pendingIssue)),
+    new Response(null, { status: 404 }),
+    new Response(issueHtml(pendingIssue)),
+    new Response(null),
   ];
   const fetch = test.mock.fn(async () => {
-    const status = statuses.shift();
-    if (status instanceof Error) throw status;
-    return { status };
+    const response = responses.shift();
+    if (response instanceof Error) throw response;
+    return response;
   });
 
   await waitForPublishedIssue(pendingIssue, {
     fetch,
-    attempts: 3,
+    attempts: 4,
     intervalMs: 0,
   });
 
@@ -275,10 +424,20 @@ test("waits until both public issue links return HTTP 200", async () => {
       options.method,
       options.redirect,
     ]),
-    Array.from({ length: 3 }, () => [
-      [issuePageUrl, "HEAD", "manual"],
+    Array.from({ length: 4 }, () => [
+      [issuePageUrl, "GET", "manual"],
       [issuePdfUrl, "HEAD", "manual"],
     ]).flat(),
+  );
+});
+
+test("fails when the issue page and PDF return 200 without a revision marker", async () => {
+  await assert.rejects(
+    waitForPublishedIssue(pendingIssue, {
+      fetch: async () => new Response("Existing issue"),
+      attempts: 1,
+    }),
+    /expected newsletter revision [a-f0-9]{64}/,
   );
 });
 

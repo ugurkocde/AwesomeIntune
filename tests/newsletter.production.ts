@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import editions from "../data/newsletter/editions.json" with { type: "json" };
+import { newsletterRevision } from "../src/lib/newsletter-revision.mjs";
 
 const newsletterHost = "newsletter.awesomeintune.com";
 const mainHost = "www.awesomeintune.com";
@@ -18,7 +19,13 @@ test("serves newsletter pages and assets through a production loopback bind", as
       .headers()
       ["content-security-policy"]?.match(/'nonce-([^']+)'/)?.[1];
     expect(nonce).toBeTruthy();
-    expect(await response.text()).toContain(`nonce="${nonce}"`);
+    const body = await response.text();
+    expect(body).toContain(`nonce="${nonce}"`);
+    if (path === `/issues/${issue.date}`) {
+      expect(body).toContain(
+        `<meta name="newsletter-revision" content="${newsletterRevision(issue)}"`,
+      );
+    }
     nonces.add(nonce!);
   }
   expect(nonces.size).toBe(2);

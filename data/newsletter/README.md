@@ -5,6 +5,7 @@ format and preserve the original issue fields. Each entry also includes
 `brand` (`Intune Weekly` for archived issues or `Awesome Intune` for new issues),
 `pdf` and `cover`. The two asset paths are relative to `public/newsletter/`.
 New issues use `editions/<date>/awesome-intune-newsletter.pdf` for the PDF.
+The engine includes `pdf_sha256` so a PDF-only edit changes the issue revision.
 The issue and its assets are exposed at `/issues/<date>` and
 `/editions/<date>/<file>` on `newsletter.awesomeintune.com`.
 
@@ -26,15 +27,18 @@ list empty to show the sponsorship contact link.
    to the newsletter. Run it with `--send` only after approval.
 4. Preview an issue with `node scripts/send-newsletter.mjs --date YYYY-MM-DD`
    or the Send Awesome Intune Newsletter workflow. Use `--send` or the
-   workflow's `send` input after the issue URL and PDF are live.
+   workflow's `send` input to wait for the intended issue revision and PDF
+   to be live before sending.
 
 The app uses its existing `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`,
 `RESEND_API_KEY`, `NEXT_PUBLIC_SITE_URL`,
 `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, and `TURNSTILE_SECRET_KEY`. Signup requires
 a verified Turnstile response when the site key is configured. The newsletter
-hostname is built in. For local development, start Next with `--hostname localhost` and open
-`newsletter.localhost` on the same port. Use `NEWSLETTER_HOST` to configure
-a different hostname that resolves to the app.
+hostname is built in. For local development, start Next with
+`--hostname localhost` and open `newsletter.localhost` on the same port.
+To configure a different hostname that resolves to the app, set
+`NEWSLETTER_HOST` before `next build`. Next embeds the value in its rewrite
+manifest, so changing the hostname requires a rebuild.
 
 The scheduled tool alerts workflow passes `--send` explicitly. A local run of
 `node scripts/notify-subscribers.mjs` only previews its plan.

@@ -2,6 +2,7 @@ import { access, readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
+import { newsletterRevision } from "../src/lib/newsletter-revision.mjs";
 import { runNewsletterDelivery } from "./lib/newsletter-delivery.mjs";
 import { renderNewsletterEmail } from "./lib/newsletter-email.mjs";
 import {
@@ -10,8 +11,8 @@ import {
   unsubscribeLinks,
 } from "./lib/subscriber-email.mjs";
 
-export function getNewsletterRecipients(supabase) {
-  return getConfirmedSubscribers(supabase, "newsletter");
+export function getNewsletterRecipients(supabase, subscriberId) {
+  return getConfirmedSubscribers(supabase, "newsletter", { subscriberId });
 }
 
 function issueLinks(issue) {
@@ -29,22 +30,29 @@ export async function waitForPublishedIssue(
     intervalMs = 30_000,
   } = {},
 ) {
-  const links = issueLinks(issue);
+  const [[, pageUrl], [, pdfUrl]] = issueLinks(issue);
+  const revision = newsletterRevision(issue);
+  const revisionTag = `<meta name="newsletter-revision" content="${revision}"`;
   let failures = [];
 
   for (let attempt = 0; attempt < attempts; attempt++) {
     const started = performance.now();
     const signal = AbortSignal.timeout(10_000);
     const results = await Promise.all(
-      links.map(async ([, url]) => {
+      [pageUrl, pdfUrl].map(async (url) => {
         try {
-          const { status } = await fetchUrl(url, {
-            method: "HEAD",
+          const isPage = url === pageUrl;
+          const response = await fetchUrl(url, {
+            method: isPage ? "GET" : "HEAD",
             redirect: "manual",
             cache: "no-store",
             signal,
           });
-          return status === 200 ? null : `${url} (HTTP ${status})`;
+          if (response.status !== 200)
+            return `${url} (HTTP ${response.status})`;
+          if (isPage && !(await response.text()).includes(revisionTag))
+            return `${url} (expected newsletter revision ${revision})`;
+          return null;
         } catch (error) {
           return `${url} (${error.message})`;
         }
