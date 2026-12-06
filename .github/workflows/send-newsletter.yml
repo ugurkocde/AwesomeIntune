@@ -1,0 +1,53 @@
+name: Send Awesome Intune Newsletter
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: Issue date (YYYY-MM-DD)
+        required: true
+        type: string
+      send:
+        description: Send email to confirmed newsletter subscribers
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: send-newsletter
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Prepare or send the newsletter
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SITE_URL: ${{ secrets.SITE_URL }}
+          ISSUE_DATE: ${{ inputs.date }}
+          SEND_REQUESTED: ${{ inputs.send }}
+        run: |
+          args=(--date "$ISSUE_DATE")
+          if [[ "$SEND_REQUESTED" == "true" ]]; then
+            args+=(--send)
+          fi
+          node scripts/send-newsletter.mjs "${args[@]}"
