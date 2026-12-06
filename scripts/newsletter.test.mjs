@@ -10,7 +10,11 @@ import {
   planNewsletterDeliveries,
   recipientKey,
 } from "./lib/newsletter-delivery.mjs";
-import { getNewsletterRecipients, renderIssue } from "./send-newsletter.mjs";
+import {
+  getNewsletterRecipients,
+  renderIssue,
+  waitForPublishedIssue,
+} from "./send-newsletter.mjs";
 
 const audience = [
   {
@@ -144,4 +148,59 @@ test("email links use list-specific unsubscribe and the signup page", async () =
   assert.ok(weekly.text.includes(`/issues/${issue.date}`));
   assert.ok(weekly.html.includes(issue.radar_items[0].url));
   assert.equal(weekly.attachments, undefined);
+});
+
+const pendingIssue = {
+  date: "2026-12-08",
+  pdf: "editions/2026-12-08/awesome-intune-newsletter.pdf",
+};
+const issuePageUrl = "https://newsletter.awesomeintune.com/issues/2026-12-08";
+const issuePdfUrl =
+  "https://newsletter.awesomeintune.com/editions/2026-12-08/awesome-intune-newsletter.pdf";
+
+test("waits until both public issue links return HTTP 200", async () => {
+  const statuses = [
+    200,
+    404,
+    new Error("temporary network error"),
+    200,
+    200,
+    200,
+  ];
+  const fetch = test.mock.fn(async () => {
+    const status = statuses.shift();
+    if (status instanceof Error) throw status;
+    return { status };
+  });
+
+  await waitForPublishedIssue(pendingIssue, {
+    fetch,
+    attempts: 3,
+    intervalMs: 0,
+  });
+
+  assert.deepEqual(
+    fetch.mock.calls.map(({ arguments: [url, options] }) => [
+      url,
+      options.method,
+      options.redirect,
+    ]),
+    Array.from({ length: 3 }, () => [
+      [issuePageUrl, "HEAD", "manual"],
+      [issuePdfUrl, "HEAD", "manual"],
+    ]).flat(),
+  );
+});
+
+test("fails after the last check if an issue link is unavailable", async () => {
+  const fetch = test.mock.fn(async (url) => ({
+    status: url === issuePageUrl ? 204 : 302,
+  }));
+  await assert.rejects(
+    waitForPublishedIssue(pendingIssue, { fetch, attempts: 2, intervalMs: 0 }),
+    {
+      message: `Issue ${pendingIssue.date} is still unavailable after 2 checks: ${issuePageUrl} (HTTP 204), ${issuePdfUrl} (HTTP 302)`,
+    },
+  );
+  assert.equal(fetch.mock.callCount(), 4);
 });

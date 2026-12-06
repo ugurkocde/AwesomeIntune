@@ -1,4 +1,5 @@
 import { access, readFile } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
 import { runNewsletterDelivery } from "./lib/newsletter-delivery.mjs";
@@ -11,6 +12,55 @@ import {
 
 export function getNewsletterRecipients(supabase) {
   return getConfirmedSubscribers(supabase, "newsletter");
+}
+
+function issueLinks(issue) {
+  return [
+    ["Read the issue", `${NEWSLETTER_URL}/issues/${issue.date}`],
+    ["Download PDF", `${NEWSLETTER_URL}/${issue.pdf}`],
+  ];
+}
+
+export async function waitForPublishedIssue(
+  issue,
+  {
+    fetch: fetchUrl = globalThis.fetch,
+    attempts = 30,
+    intervalMs = 30_000,
+  } = {},
+) {
+  const links = issueLinks(issue);
+  let failures = [];
+
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const started = performance.now();
+    const signal = AbortSignal.timeout(10_000);
+    const results = await Promise.all(
+      links.map(async ([, url]) => {
+        try {
+          const { status } = await fetchUrl(url, {
+            method: "HEAD",
+            redirect: "manual",
+            cache: "no-store",
+            signal,
+          });
+          return status === 200 ? null : `${url} (HTTP ${status})`;
+        } catch (error) {
+          return `${url} (${error.message})`;
+        }
+      }),
+    );
+    failures = results.filter(Boolean);
+    if (failures.length === 0) return;
+
+    if (attempt + 1 < attempts) {
+      await delay(Math.max(0, intervalMs - (performance.now() - started)));
+    }
+  }
+
+  throw new Error(
+    `Issue ${issue.date} is still unavailable after ${attempts} checks: ${failures.join(", ")}`,
+  );
 }
 
 export function renderIssue(subscriber, issue) {
@@ -26,10 +76,7 @@ export function renderIssue(subscriber, issue) {
     subscriber,
     subject: issue.headline,
     paragraphs: [issue.date_range],
-    links: [
-      ["Read the issue", `${NEWSLETTER_URL}/issues/${issue.date}`],
-      ["Download PDF", `${NEWSLETTER_URL}/${issue.pdf}`],
-    ],
+    links: issueLinks(issue),
     radar,
     unsubscribe: unsubscribeLinks(
       subscriber.unsubscribe_token,
@@ -66,9 +113,15 @@ async function main() {
   }
   await access(new URL(`../public/newsletter/${issue.pdf}`, import.meta.url));
 
+  const send = values.send === true;
+  if (send) {
+    console.log(`Checking public availability for issue ${issue.date}.`);
+    await waitForPublishedIssue(issue);
+  }
+
   await runNewsletterDelivery({
     deliveryId: `newsletter:${issue.date}`,
-    send: values.send === true,
+    send,
     getRecipients: getNewsletterRecipients,
     render: (subscriber) => renderIssue(subscriber, issue),
   });
