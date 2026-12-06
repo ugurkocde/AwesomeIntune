@@ -17,10 +17,8 @@ list empty to show the sponsorship contact link.
 1. Attach `newsletter.awesomeintune.com` to the existing Vercel project and
    configure its DNS record. Add the newsletter hostname to the Cloudflare
    Turnstile widget alongside the directory hostnames.
-2. Apply the baseline, list consent, and newsletter send claims migrations
-   before deploying the app and updated tool notification workflow. The
-   baseline sorts before the existing delivery tracking migration, so include
-   the older unapplied baseline when applying migration history.
+2. Follow the [production database cutover](#production-database-cutover)
+   before deploying the app and updated tool notification workflow.
 3. Preview the launch announcement with
    `node scripts/announce-newsletter.mjs --dry-run`. The script selects
    confirmed tool subscribers present at cutover who have yet to subscribe
@@ -53,6 +51,49 @@ was never accepted. Keep completed claims to preserve deduplication if a
 recipient unsubscribes and later signs up again. Existing links without a
 list target tool alerts. The unsubscribe page offers all lists as a separate
 option.
+
+## Production database cutover
+
+1. Confirm the linked Supabase project is production and capture its current
+   migration history with `supabase migration list --remote`. Production
+   already has the schema changes from these migrations on `main`. Skip their
+   SQL during the cutover.
+
+   - `20260909200301_community_metrics.sql` is already recorded in the ledger.
+   - `20260919093000_api_rate_limit.sql` created the rate-limit table and
+     function. Its version is missing from the ledger.
+   - `20260919120000_notification_deliveries.sql` created per-recipient delivery
+     tracking. Its version is missing from the ledger.
+
+2. Run only the following SQL files from `supabase/migrations/` using the
+   production SQL editor, in this order. Run each file in its own transaction
+   and confirm it committed before continuing. On a partial retry, resume from
+   the first file whose changes did not commit.
+
+   1. `20260919115900_subscriber_tables_baseline.sql`
+   2. `20261206124623_subscriber_list_consent.sql`
+   3. `20261206124624_newsletter_send_claims.sql`
+
+3. Verify that the three files took effect and that the rate-limit and delivery
+   tracking objects match their existing migrations. Record the five missing
+   versions in the linked production ledger. The repair commands record the
+   versions without executing their SQL. If resuming after a partial repair,
+   run only the commands for versions still missing from the ledger.
+
+   ```sh
+   supabase migration repair 20260919093000 --status applied --remote
+   supabase migration repair 20260919115900 --status applied --remote
+   supabase migration repair 20260919120000 --status applied --remote
+   supabase migration repair 20261206124623 --status applied --remote
+   supabase migration repair 20261206124624 --status applied --remote
+   ```
+
+4. Run `supabase migration list --remote` again and check that all six versions
+   above appear on both sides. If the ledger also contains older versions with
+   no matching local files, recover and review the original migrations under
+   their existing versions to reconcile the history. Before any generic
+   `supabase db push`, run `supabase db push --remote --dry-run` and confirm that
+   the histories match and the preview proposes only the expected new work.
 
 ## Local verification
 
