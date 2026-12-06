@@ -1,0 +1,1884 @@
+[
+  {
+    "date": "2026-08-11",
+    "edition_no": 16,
+    "date_range": "August 4 - 10, 2026",
+    "headline": "MemberOf retirement, macOS 27 DLP prep, passwordless MFA changes, and an Autopilot blocker demand attention.",
+    "brand": "Intune Weekly",
+    "pdf": "editions/2026-08-11/intune-weekly.pdf",
+    "cover": "editions/2026-08-11/cover.png",
+    "radar_items": [
+      {
+        "title": "MemberOf rules stop updating November 3",
+        "why": "Dynamic groups left on MemberOf will freeze at their last known membership, which can leave Intune assignments, Conditional Access, and licensing stale.",
+        "source_label": "Microsoft - Message Center",
+        "url": "https://mc.merill.net/message/MC1448379"
+      },
+      {
+        "title": "macOS 27 changes Endpoint DLP behavior",
+        "why": "Users can disable Accessibility permission despite MDM, so update the DLP client and watch for extra browser blocks before the September rollout completes.",
+        "source_label": "Microsoft - Message Center",
+        "url": "https://mc.merill.net/message/MC1448378"
+      },
+      {
+        "title": "Passwordless MFA onboarding gets easier",
+        "why": "Passkeys can become the first MFA method, while Windows Hello for Business and macOS Platform SSO will satisfy more challenges without another credential.",
+        "source_label": "Microsoft - Message Center",
+        "url": "https://mc.merill.net/message/MC1450134"
+      },
+      {
+        "title": "Managed Installer can stall Autopilot ESP",
+        "why": "Broad Managed Installer targeting can block Win32 app downloads during provisioning, including classic Autopilot flows reported by multiple admins.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1vfguwo/autopilot_esp_mandatory_apps_failing_completely/"
+      },
+      {
+        "title": "OneDrive Photos gets admin controls",
+        "why": "An August control governs personal account sign-in, and September adds an independent uninstall path that leaves OneDrive sync intact.",
+        "source_label": "Microsoft - Roadmap",
+        "url": "https://mc.merill.net/message/RM568931"
+      }
+    ],
+    "timeline_items": [
+      {
+        "date": "2026-08-17",
+        "precision": "day",
+        "title": "Microsoft 365 Apps SAEC and MEC will unify",
+        "url": "https://mc.merill.net/message/MC1274325",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-24",
+        "precision": "day",
+        "title": "Update to Intune Data Warehouse infrastructure",
+        "url": "https://mc.merill.net/message/MC1188216",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-30",
+        "precision": "day",
+        "title": "Defender for Endpoint iOS update notifications retire",
+        "url": "https://mc.merill.net/message/MC1381122",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-09-06",
+        "precision": "day",
+        "title": "Edge unload event default changes",
+        "url": "https://mc.merill.net/message/MC1449170",
+        "label": "Action Required",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-09-20",
+        "precision": "day",
+        "title": "Teams frontline mobile onboarding guide retirement",
+        "url": "https://mc.merill.net/message/MC1430529",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-10-01",
+        "precision": "month",
+        "title": "Windows Hello and macOS Platform SSO become standalone MFA factors",
+        "url": "https://mc.merill.net/message/MC1450134",
+        "label": "Rolling Out",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-10-24",
+        "precision": "day",
+        "title": "Intune moves to support macOS 15 and later",
+        "url": "https://mc.merill.net/message/MC1403402",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-11-03",
+        "precision": "day",
+        "title": "MemberOf rule operator retirement",
+        "url": "https://mc.merill.net/message/MC1448379",
+        "label": "Action Required",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-11-07",
+        "precision": "day",
+        "title": "SSPR requires registered authentication methods",
+        "url": "https://mc.merill.net/message/MC1325414",
+        "label": "Action Required",
+        "source": "Message Center"
+      }
+    ]
+  },
+  {
+    "date": "2026-08-04",
+    "edition_no": 15,
+    "date_range": "July 28 - August 3, 2026",
+    "headline": "KB5101684 required, DHA failures spike, 26H2 approaches, and MDE Controlled Config enters preview.",
+    "brand": "Intune Weekly",
+    "pdf": "editions/2026-08-04/intune-weekly.pdf",
+    "cover": "editions/2026-08-04/cover.png",
+    "radar_items": [
+      {
+        "title": "KB5101684 required to fully remediate IT1431577",
+        "why": "The Intune service-side mitigation alone leaves affected Windows devices partially exposed until KB5101684 is deployed as a cumulative update.",
+        "source_label": "Microsoft - Message Center",
+        "url": "https://mc.merill.net/message/MC1441767"
+      },
+      {
+        "title": "Device Health Attestation failures since July 22",
+        "why": "Windows 11 devices are going non-compliant for BitLocker, Secure Boot, and Code Integrity due to TPM attestation certificate retrieval failures, and a Service Health notification with mitigation guidance is live in the Intune admin center.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1v932f8/compliance_policies_device_health_attestation/"
+      },
+      {
+        "title": "Windows 11 26H2 compatibility validation window open",
+        "why": "26H2 is already in Insider builds and will reach general availability soon, so validating app catalogs and Autopilot profiles against preview builds now prevents last-minute breakage at release.",
+        "source_label": "Blog - Windows IT Pro",
+        "url": "https://techcommunity.microsoft.com/t5/windows-it-pro-blog/get-ready-for-windows-11-version-26h2/ba-p/4529367"
+      },
+      {
+        "title": "MDE Controlled Configuration preview overrides GPO and scripts",
+        "why": "Enabling Controlled Configuration makes Intune and Defender security policies authoritative over Group Policy and PowerShell for AV, ASR, and local admin merge settings, so any environment with overlapping management channels needs a pilot test before broad rollout.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/DefenderATP/comments/1vbniyz/controlled_configuration_for_microsoft_defender/"
+      },
+      {
+        "title": "OneDrive Photos app pushed silently to Windows 11 Enterprise",
+        "why": "Microsoft deployed the beta OneDrive Photos app to Enterprise devices without advance notice, and admins need to check whether it has appeared in their fleet and remove it if security baselines or acceptable-use policy require it.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1van1vt/microsoft_is_rolling_out_onedrive_photos_app_to/"
+      }
+    ],
+    "timeline_items": [
+      {
+        "date": "2026-08-17",
+        "precision": "day",
+        "title": "Upcoming change: Microsoft 365 Apps SAEC and MEC will unify",
+        "url": "https://mc.merill.net/message/MC1274325",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-24",
+        "precision": "day",
+        "title": "Plan for Change: Update to Intune Data Warehouse infrastructure",
+        "url": "https://mc.merill.net/message/MC1188216",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-27",
+        "precision": "day",
+        "title": "Change to taskbar pinning behavior for M365 Copilot and companion apps",
+        "url": "https://mc.merill.net/message/MC1418558",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-30",
+        "precision": "day",
+        "title": "Microsoft Defender XDR: Retirement of in-app OS update notifications in Defender for Endpoint (iOS)",
+        "url": "https://mc.merill.net/message/MC1381122",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-31",
+        "precision": "day",
+        "title": "Reminder: \"Require approved client app\" control in Microsoft Entra Conditional Access will be retired in June 2026",
+        "url": "https://mc.merill.net/message/MC1220751",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-09-01",
+        "precision": "day",
+        "title": "2026 Microsoft 365 Packaging Update",
+        "url": "https://mc.merill.net/message/MC1304290",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-09-20",
+        "precision": "day",
+        "title": "Teams frontline mobile onboarding guide retirement",
+        "url": "https://mc.merill.net/message/MC1430529",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-10-24",
+        "precision": "day",
+        "title": "Plan for Change: Intune moving to support macOS 15 and higher later this year",
+        "url": "https://mc.merill.net/message/MC1403402",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-10-30",
+        "precision": "day",
+        "title": "Microsoft 365 Copilot: Capture voice notes in the Microsoft 365 Copilot mobile app",
+        "url": "https://mc.merill.net/message/MC1437679",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      }
+    ]
+  },
+  {
+    "date": "2026-07-28",
+    "edition_no": 14,
+    "date_range": "July 21 - 27, 2026",
+    "headline": "July Patch Tuesday brings four critical RCEs, a CA change breaks MAM flows, and Apple fixes Platform SSO.",
+    "brand": "Intune Weekly",
+    "pdf": "editions/2026-07-28/intune-weekly.pdf",
+    "cover": "editions/2026-07-28/cover.png",
+    "radar_items": [
+      {
+        "title": "July Patch Tuesday: Four Critical RCEs Affect Managed Windows Fleets",
+        "why": "CVEs covering Windows Secure Kernel Mode EoP, AD DS RCE, MSMQ RCE, and an Edge Copilot RCE on iOS and Android require you to confirm cumulative update ingestion and Edge version 150.0.4078.96 or later across your fleet this week.",
+        "source_label": "Microsoft - MSRC",
+        "url": "https://msrc.microsoft.com/update-guide"
+      },
+      {
+        "title": "CA Enforcement Change Breaks MAM Flows with App Exclusions",
+        "why": "Microsoft's upcoming Conditional Access change evaluates downstream resources instead of excluded client apps, breaking iOS MAM redirect flows, and scoping affected CA policies to Office 365 rather than All Cloud Apps resolves it without weakening enforcement.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1v537lm/mam_and_new_conditional_access_behaviour/"
+      },
+      {
+        "title": "Passkey Auto-Enrollment Override Arrives September 1 for SMS and Voice Users",
+        "why": "Any user enabled for SMS or voice MFA will be automatically enabled for passkeys on September 1 and will begin receiving registration prompts, overriding intentional passkey exclusions unless you update your Authentication Methods Policy before the deadline.",
+        "source_label": "Microsoft - Message Center",
+        "url": "https://www.reddit.com/r/entra/comments/1v7b3so/smsvoice_retirement_and_passkey_registration/"
+      },
+      {
+        "title": "LG and ASUS Drivers Silently Push Bundled Apps via Windows Metadata",
+        "why": "Windows device metadata delivers vendor app installers outside any Intune policy on devices with LG or ASUS hardware connected, and the Device Installation CSP setting blocking automatic app downloads from Windows Update stops this behavior.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1v4c85b/just_a_warning_the_lg_herpes_monitor_app/"
+      },
+      {
+        "title": "Dell Firmware Catalog Lag Exceeds Six Weeks for 5520 Fleet Admins",
+        "why": "A firmware release from early June 2026 remains absent from the Intune Driver Updates catalog after more than six weeks, leaving Dell 5520 devices exposed to known vulnerabilities with no resolution from Dell or Microsoft yet.",
+        "source_label": "Blog - Discussions",
+        "url": "https://techcommunity.microsoft.com/t5/microsoft-intune/dell-firmware-very-slow-to-appear-in-intune-driver-updates/m-p/4539663#M23622"
+      }
+    ],
+    "timeline_items": [
+      {
+        "date": "2026-07-31",
+        "precision": "day",
+        "title": "Plan for Change: Configure Microsoft 365 Apps policy settings in the Microsoft 365 Apps admin center",
+        "url": "https://mc.merill.net/message/MC1330892",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-01",
+        "precision": "month",
+        "title": "Intune Suite - Unattended Remote Help for Windows - Remote Sign-in",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=499154",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-08-17",
+        "precision": "day",
+        "title": "Upcoming change: Microsoft 365 Apps SAEC and MEC will unify",
+        "url": "https://mc.merill.net/message/MC1274325",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-24",
+        "precision": "day",
+        "title": "Plan for Change: Update to Intune Data Warehouse infrastructure",
+        "url": "https://mc.merill.net/message/MC1188216",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-27",
+        "precision": "day",
+        "title": "Change to taskbar pinning behavior for M365 Copilot and companion apps",
+        "url": "https://mc.merill.net/message/MC1418558",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-30",
+        "precision": "day",
+        "title": "Microsoft Defender XDR: Retirement of in-app OS update notifications in Defender for Endpoint (iOS)",
+        "url": "https://mc.merill.net/message/MC1381122",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-31",
+        "precision": "day",
+        "title": "Reminder: \"Require approved client app\" control in Microsoft Entra Conditional Access will be retired in June 2026",
+        "url": "https://mc.merill.net/message/MC1220751",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-09-01",
+        "precision": "day",
+        "title": "2026 Microsoft 365 Packaging Update",
+        "url": "https://mc.merill.net/message/MC1304290",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-09-20",
+        "precision": "day",
+        "title": "Teams frontline mobile onboarding guide retirement",
+        "url": "https://mc.merill.net/message/MC1430529",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-10-24",
+        "precision": "day",
+        "title": "Plan for Change: Intune moving to support macOS 15 and higher later this year",
+        "url": "https://mc.merill.net/message/MC1403402",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-10-30",
+        "precision": "day",
+        "title": "Microsoft 365 Copilot: Capture voice notes in the Microsoft 365 Copilot mobile app",
+        "url": "https://mc.merill.net/message/MC1437679",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      }
+    ]
+  },
+  {
+    "date": "2026-07-21",
+    "edition_no": 13,
+    "date_range": "July 14 - 20, 2026",
+    "headline": "Patch Tuesday brings three critical CVEs, IME drops the 60-min Autopilot delay, and EPM pilots hit popup bugs",
+    "brand": "Intune Weekly",
+    "pdf": "editions/2026-07-21/intune-weekly.pdf",
+    "cover": "editions/2026-07-21/cover.png",
+    "radar_items": [
+      {
+        "title": "Patch Tuesday: Three Critical CVEs on Windows 10 1607 and 1809",
+        "why": "All three vulnerabilities include an EoP and two RCEs affecting Windows 10 LTSC builds, so admins should verify this month's cumulative update has landed on every affected device via Intune compliance reports before end of week.",
+        "source_label": "Microsoft - MSRC",
+        "url": "https://msrc.microsoft.com/update-guide"
+      },
+      {
+        "title": "IME 1.103.101.0 Removes Post-ESP 60-Minute App Delay",
+        "why": "Freshly Autopilot-enrolled devices running this IME version should receive Win32 apps immediately after ESP completes, so verify the IME version on new enrollments and retire any runbook steps that tell technicians to wait an hour.",
+        "source_label": "Reddit",
+        "url": "https://patchmypc.com/blog/autopilot-required-apps-no-longer-need-to-wait-60-minutes/"
+      },
+      {
+        "title": "EPM Pilot Spawning Transient CMD and PowerShell Windows at Logon",
+        "why": "Multiple admins have reproduced the issue and Microsoft has not yet confirmed a fix, so any EPM pilot targeting developer workstations should be paused or scoped tightly until diagnostic logs are collected and a support case is open.",
+        "source_label": "Blog - Discussions",
+        "url": "https://techcommunity.microsoft.com/t5/microsoft-intune/microsoft-epm-random-cmd-powershell-openconsole-popups/m-p/4538823#M23617"
+      },
+      {
+        "title": "BitLocker Recovery Loop on Dell Optiplex After Cumulative Updates",
+        "why": "Roughly 10% of affected Autopilot-enrolled Optiplex desktops are hitting the recovery screen after this week's patch cycle, and outdated BIOS combined with a pending Secure Boot certificate refresh are the likely causes admins should check now.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1uwa02r/anyone_else_deal_with_constant_bitlocker_issues/"
+      },
+      {
+        "title": "Windows Pro-to-Enterprise Upgrade Silently Failing on Autopilot Devices",
+        "why": "34 of 1,400 Autopilot devices remained on Windows Pro despite valid M365 E5 licenses, so pull an OS edition report in Intune this week to identify any devices that have not stepped up and investigate Store API connectivity on those machines.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1uwj3yz/windows_pro_not_upgrading_to_enterprise_via/"
+      }
+    ],
+    "timeline_items": [
+      {
+        "date": "2026-07-24",
+        "precision": "day",
+        "title": "Plan for Change: Intune moving to support iOS/iPadOS 18 and higher later this year",
+        "url": "https://mc.merill.net/message/MC1403401",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-07-31",
+        "precision": "day",
+        "title": "Plan for Change: Configure Microsoft 365 Apps policy settings in the Microsoft 365 Apps admin center",
+        "url": "https://mc.merill.net/message/MC1330892",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-01",
+        "precision": "month",
+        "title": "Intune Suite - Unattended Remote Help for Windows - Remote Sign-in",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=499154",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-08-17",
+        "precision": "day",
+        "title": "Upcoming change: Microsoft 365 Apps SAEC and MEC will unify",
+        "url": "https://mc.merill.net/message/MC1274325",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-24",
+        "precision": "day",
+        "title": "Plan for Change: Update to Intune Data Warehouse infrastructure",
+        "url": "https://mc.merill.net/message/MC1188216",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-27",
+        "precision": "day",
+        "title": "Change to taskbar pinning behavior for M365 Copilot and companion apps",
+        "url": "https://mc.merill.net/message/MC1418558",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-30",
+        "precision": "day",
+        "title": "Microsoft Defender XDR: Retirement of in-app OS update notifications in Defender for Endpoint (iOS)",
+        "url": "https://mc.merill.net/message/MC1381122",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-31",
+        "precision": "day",
+        "title": "Reminder: \"Require approved client app\" control in Microsoft Entra Conditional Access will be retired in June 2026",
+        "url": "https://mc.merill.net/message/MC1220751",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-09-01",
+        "precision": "day",
+        "title": "2026 Microsoft 365 Packaging Update",
+        "url": "https://mc.merill.net/message/MC1304290",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-09-20",
+        "precision": "day",
+        "title": "Teams frontline mobile onboarding guide retirement",
+        "url": "https://mc.merill.net/message/MC1430529",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-10-24",
+        "precision": "day",
+        "title": "Plan for Change: Intune moving to support macOS 15 and higher later this year",
+        "url": "https://mc.merill.net/message/MC1403402",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      }
+    ]
+  },
+  {
+    "date": "2026-07-14",
+    "edition_no": 12,
+    "date_range": "July 7 - 13, 2026",
+    "headline": "RBAC scoped permissions go GA, community tools explode, and Android CA bug bites fully managed devices.",
+    "brand": "Intune Weekly",
+    "pdf": "editions/2026-07-14/intune-weekly.pdf",
+    "cover": "editions/2026-07-14/cover.png",
+    "radar_items": [
+      {
+        "title": "Scoped RBAC Permissions Going GA - Run Assessment Report First",
+        "why": "This will become the default for all tenants and can silently break existing delegated admin access; run the Permissions Assessment Report under Tenant administration > Roles > Settings before it lands.",
+        "source_label": "Microsoft - In Development",
+        "url": "https://learn.microsoft.com/en-us/intune/intune-service/fundamentals/in-development"
+      },
+      {
+        "title": "Android Fully Managed Devices Lose Corporate Status After AD Password Change",
+        "why": "Conditional Access begins blocking Outlook and Teams on affected devices within one to three days of an AD password change, with no confirmed fix or Microsoft acknowledgment yet - assess your exposure now.",
+        "source_label": "Reddit",
+        "url": "https://techcommunity.microsoft.com/t5/microsoft-intune/android-fully-managed-devices-treated-as-personal-after-ad/m-p/4536270#M23591"
+      },
+      {
+        "title": "Per-User MFA Silently Breaks Platform SSO on macOS",
+        "why": "If you are rolling out or have deployed Platform SSO and also have per-user MFA enabled in Entra, PSSO will fail non-obviously; disable per-user MFA and enforce via Conditional Access instead.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1ur8f4m/psso_macs_and_mfa/"
+      },
+      {
+        "title": "Account Protection Replace Policy Removes Entra Local Admin Role",
+        "why": "Using the Replace option in Account Protection policies silently strips the Entra Joined Device Local Admin role from the local Administrators group; explicitly add the role SID to the policy to remediate.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1ur09j9/help_intune_account_protection_policy_broke_entra/"
+      },
+      {
+        "title": "Apple ADE Enrollment Failing on Dynamic Group Race Condition",
+        "why": "Dynamic device groups that populate too slowly before enrollment completes leave devices stuck in a not-evaluated compliance state; switch to static groups or enrollment-time grouping as a workaround.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1us53s4/apple_devices_can_no_longer_enroll_successfully/"
+      }
+    ],
+    "timeline_items": [
+      {
+        "date": "2026-07-24",
+        "precision": "day",
+        "title": "Plan for Change: Intune moving to support iOS/iPadOS 18 and higher later this year",
+        "url": "https://mc.merill.net/message/MC1403401",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-07-31",
+        "precision": "day",
+        "title": "Plan for Change: Configure Microsoft 365 Apps policy settings in the Microsoft 365 Apps admin center",
+        "url": "https://mc.merill.net/message/MC1330892",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-01",
+        "precision": "month",
+        "title": "Intune Suite - Unattended Remote Help for Windows - Remote Sign-in",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=499154",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-08-17",
+        "precision": "day",
+        "title": "Upcoming change: Microsoft 365 Apps SAEC and MEC will unify",
+        "url": "https://mc.merill.net/message/MC1274325",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-24",
+        "precision": "day",
+        "title": "Plan for Change: Update to Intune Data Warehouse infrastructure",
+        "url": "https://mc.merill.net/message/MC1188216",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-27",
+        "precision": "day",
+        "title": "Change to taskbar pinning behavior for M365 Copilot and companion apps",
+        "url": "https://mc.merill.net/message/MC1418558",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-30",
+        "precision": "day",
+        "title": "Microsoft Defender XDR: Retirement of in-app OS update notifications in Defender for Endpoint (iOS)",
+        "url": "https://mc.merill.net/message/MC1381122",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-31",
+        "precision": "day",
+        "title": "Reminder: \"Require approved client app\" control in Microsoft Entra Conditional Access will be retired in June 2026",
+        "url": "https://mc.merill.net/message/MC1220751",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-09-01",
+        "precision": "day",
+        "title": "2026 Microsoft 365 Packaging Update",
+        "url": "https://mc.merill.net/message/MC1304290",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-10-24",
+        "precision": "day",
+        "title": "Plan for Change: Intune moving to support macOS 15 and higher later this year",
+        "url": "https://mc.merill.net/message/MC1403402",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      }
+    ]
+  },
+  {
+    "date": "2026-07-07",
+    "edition_no": 11,
+    "date_range": "June 30 - July 6, 2026",
+    "headline": "KB5095189 breaks Autopilot ESP, ESR moves to Intune, and Intune Suite features finally land in E3/E5.",
+    "brand": "Intune Weekly",
+    "pdf": "editions/2026-07-07/intune-weekly.pdf",
+    "cover": "editions/2026-07-07/cover.png",
+    "radar_items": [
+      {
+        "title": "KB5095189 Breaks Autopilot ESP - Block Immediately",
+        "why": "This confirmed bug causes a forced restart during OOBE that interrupts Win32 app installs and produces enrollment error 0x87d1041c on pre-provisioned 24H2 devices - block the update via an update ring until Microsoft issues a fix.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1umb0dq/oobe_update_kb5095189_leads_to_enrollment_error/"
+      },
+      {
+        "title": "ESR Management Removed from Entra Portal as of July 1",
+        "why": "Enterprise State Roaming configuration is no longer manageable from the Entra portal and must now be handled via Windows Backup for Organizations policies in Intune - any admin still relying on the old portal has already lost management access.",
+        "source_label": "Microsoft - Release Health",
+        "url": "https://learn.microsoft.com/en-us/windows/configuration/windows-backup/catalog-esr?pivots=windows-11"
+      },
+      {
+        "title": "Intune Suite Now Included in M365 E3/E5 - Activation Rolling Slowly",
+        "why": "Advanced capabilities including EPM, Remote Help, Cloud PKI, and Advanced Analytics activated July 1, but many eligible tenants report features still showing as trial/purchase after days or weeks - audit your tenant now and open a support ticket if features haven't appeared.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1ullejy/intune_suite_features/"
+      },
+      {
+        "title": "Windows 11 26H2 Flips Settings Backup On by Default",
+        "why": "If your org has left the Windows settings backup policy unconfigured, 26H2 will silently enable it on eligible devices - audit your policy stance before the update reaches your fleet.",
+        "source_label": "Microsoft - Release Health",
+        "url": "https://aka.ms/NewResilienceBaseline"
+      },
+      {
+        "title": "June CU KB5060829 Breaking Print for Work - Rollback Is Non-Trivial",
+        "why": "Intune's built-in quality update rollback only removes the most recent CU, so targeted rollback of KB5060829 requires a custom wusa.exe uninstall script packaged as a Win32 app - plan this before mixed patch levels compound the problem.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1umba95/intune_roll_back_june_kb5060829_p4w_issue_for/"
+      }
+    ],
+    "timeline_items": [
+      {
+        "date": "2026-07-24",
+        "precision": "day",
+        "title": "Plan for Change: Intune moving to support iOS/iPadOS 18 and higher later this year",
+        "url": "https://mc.merill.net/message/MC1403401",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-07-31",
+        "precision": "day",
+        "title": "Plan for Change: Configure Microsoft 365 Apps policy settings in the Microsoft 365 Apps admin center",
+        "url": "https://mc.merill.net/message/MC1330892",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-01",
+        "precision": "month",
+        "title": "Intune Suite - Unattended Remote Help for Windows - Remote Sign-in",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=499154",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-08-17",
+        "precision": "day",
+        "title": "Upcoming change: Microsoft 365 Apps SAEC and MEC will unify",
+        "url": "https://mc.merill.net/message/MC1274325",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-24",
+        "precision": "day",
+        "title": "Plan for Change: Update to Intune Data Warehouse infrastructure",
+        "url": "https://mc.merill.net/message/MC1188216",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-27",
+        "precision": "day",
+        "title": "Change to taskbar pinning behavior for M365 Copilot and companion apps",
+        "url": "https://mc.merill.net/message/MC1418558",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-30",
+        "precision": "day",
+        "title": "Microsoft Defender XDR: Retirement of in-app OS update notifications in Defender for Endpoint (iOS)",
+        "url": "https://mc.merill.net/message/MC1381122",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-31",
+        "precision": "day",
+        "title": "Reminder: \"Require approved client app\" control in Microsoft Entra Conditional Access will be retired in June 2026",
+        "url": "https://mc.merill.net/message/MC1220751",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-09-01",
+        "precision": "day",
+        "title": "2026 Microsoft 365 Packaging Update",
+        "url": "https://mc.merill.net/message/MC1304290",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-10-24",
+        "precision": "day",
+        "title": "Plan for Change: Intune moving to support macOS 15 and higher later this year",
+        "url": "https://mc.merill.net/message/MC1403402",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      }
+    ]
+  },
+  {
+    "date": "2026-06-30",
+    "edition_no": 10,
+    "date_range": "June 23 - 29, 2026",
+    "headline": "MAA breaks automation, BitLocker hits HP devices, and Intune Suite lands in E3/E5 tenants.",
+    "brand": "Intune Weekly",
+    "pdf": "editions/2026-06-30/intune-weekly.pdf",
+    "cover": "editions/2026-06-30/cover.png",
+    "radar_items": [
+      {
+        "title": "Multi Admin Approval Breaking Graph API Automation",
+        "why": "Any service principal or runbook making Intune or Entra Graph write calls will fail with an approval error this week unless you explicitly exclude the app registration - audit and fix before production breaks.",
+        "source_label": "Blog - Intune",
+        "url": "https://patchmypc.com/blog/intune-multi-admin-approval-the-x-msft-approval-justification-error/"
+      },
+      {
+        "title": "BitLocker Recovery Loops on HP EliteDesk After KB5094126",
+        "why": "The June Secure Boot certificate update is forcing BitLocker recovery prompts on HP EliteDesk 800 G6 devices - hold broad patch deployment and prioritise BIOS 2.26 updates on affected models now.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1uelb1x/bitlocker_prompt_issue_post_june_2026_monthly/"
+      },
+      {
+        "title": "Intune Suite Live in E3/E5 Tenants - Remote Help July 1",
+        "why": "Intune Suite capabilities including Remote Help are already activating in some tenants ahead of the July 1 cutover, so admins should configure and communicate the change to help desk teams this week.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1uf9zpz/intune_suite_is_live_in_our_tenant_go_check_yours/"
+      },
+      {
+        "title": "Legacy Apple MDM Update Policies Retiring - Migrate to DDM",
+        "why": "Legacy MDM software update workloads will be removed from the Intune UI when macOS/iOS 27 ships, and the beta cycle is open now - waiting until GA will leave you without update control.",
+        "source_label": "Blog - Customer Success",
+        "url": "https://techcommunity.microsoft.com/t5/intune-customer-success/microsoft-intune-and-apple-platform-updates-what-to-expect-after/ba-p/4531058"
+      },
+      {
+        "title": "New Wipe UI Causing Accidental Single Wipes",
+        "why": "The redesigned device page's radio-button wipe flow has already caused multiple admins to issue Single Wipe (enrollment preserved) when intending a full wipe - brief your team before anyone runs a wipe command this week.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1ugdtbj/wipe_command_in_new_intune_ui/"
+      }
+    ],
+    "timeline_items": [
+      {
+        "date": "2026-07-01",
+        "precision": "month",
+        "title": "[Entra] Microsoft Entra: Microsoft Security Copilot App Lifecycle Management Agent in Microsoft Entra",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=536578",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-07-24",
+        "precision": "day",
+        "title": "Plan for Change: Intune moving to support iOS/iPadOS 18 and higher later this year",
+        "url": "https://mc.merill.net/message/MC1403401",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-07-31",
+        "precision": "day",
+        "title": "Plan for Change: Configure Microsoft 365 Apps policy settings in the Microsoft 365 Apps admin center",
+        "url": "https://mc.merill.net/message/MC1330892",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-01",
+        "precision": "month",
+        "title": "Intune Suite - Unattended Remote Help for Windows - Remote Sign-in",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=499154",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-08-17",
+        "precision": "day",
+        "title": "Upcoming change: Microsoft 365 Apps SAEC and MEC will unify",
+        "url": "https://mc.merill.net/message/MC1274325",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-24",
+        "precision": "day",
+        "title": "Plan for Change: Update to Intune Data Warehouse infrastructure",
+        "url": "https://mc.merill.net/message/MC1188216",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-30",
+        "precision": "day",
+        "title": "Microsoft Defender XDR: Retirement of in-app OS update notifications in Defender for Endpoint (iOS)",
+        "url": "https://mc.merill.net/message/MC1381122",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-31",
+        "precision": "day",
+        "title": "Reminder: \"Require approved client app\" control in Microsoft Entra Conditional Access will be retired in June 2026",
+        "url": "https://mc.merill.net/message/MC1220751",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-09-01",
+        "precision": "day",
+        "title": "2026 Microsoft 365 Packaging Update",
+        "url": "https://mc.merill.net/message/MC1304290",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-10-24",
+        "precision": "day",
+        "title": "Plan for Change: Intune moving to support macOS 15 and higher later this year",
+        "url": "https://mc.merill.net/message/MC1403402",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      }
+    ]
+  },
+  {
+    "date": "2026-06-23",
+    "edition_no": 9,
+    "date_range": "June 16 - 22, 2026",
+    "headline": "Intune Suite rolls into E3/E5, IME breaks WDAC, and Win32 app delivery goes HTTPS-only.",
+    "brand": "Intune Weekly",
+    "pdf": "editions/2026-06-23/intune-weekly.pdf",
+    "cover": "editions/2026-06-23/cover.png",
+    "radar_items": [
+      {
+        "title": "IME Update Blocked by WDAC - Autopilot Enrollment Failures",
+        "why": "A new runtime DLL in IME versions 1.99.101.0-1.101.103.0 is not covered by existing WDAC policies, actively breaking Autopilot provisioning across affected tenants with no official fix yet.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1u7ymim/psa_new_update_to_ime_is_bieng_blocked_by_wdac/"
+      },
+      {
+        "title": "Win32 App Delivery HTTPS-Only - MCC Nodes Must Be Updated",
+        "why": "As of June 16, unupdated Microsoft Connected Cache nodes silently fall back to direct internet download for all Win32 apps, negating bandwidth savings until nodes are patched.",
+        "source_label": "Microsoft - Learn",
+        "url": "https://techcommunity.microsoft.com/t5/intune-customer-success/how-to-enable-https-support-for-microsoft-connected-cache-for/ba-p/4496173"
+      },
+      {
+        "title": "Advanced Intune Suite Features Rolling into M365 E3/E5 July 1",
+        "why": "EPM, Remote Help, Cloud PKI, and EAM begin lighting up for eligible EMS E3/ME3/ME5 tenants now, but rollout is uneven - admins should validate which features are live and which are still blocked before July 1.",
+        "source_label": "Microsoft - Message Center",
+        "url": "https://techcommunity.microsoft.com/t5/microsoft-intune-blog/microsoft-365-adds-advanced-microsoft-intune-solutions-at-scale/ba-p/4474272"
+      },
+      {
+        "title": "M365 Apps Policy Config Removed from Intune Admin Center in June 2606",
+        "why": "The June 2606 service release removes the M365 Apps policy page from the Intune admin center entirely, redirecting to the Apps admin center - admins must migrate workflows and bookmarks before the release lands.",
+        "source_label": "Microsoft - Message Center",
+        "url": "https://mc.merill.net/message/MC1330892"
+      },
+      {
+        "title": "CapabilityAccessManager.db-wal Ballooning to 70 GB on Windows Devices",
+        "why": "A never-closed SQLite read transaction is causing this WAL file to grow until C: drives fill completely; safe-mode deletion is the only current remediation and no Microsoft fix is confirmed.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/sysadmin/comments/1u8n7f5/capability_access_manager_db_growing_out_of_control/"
+      }
+    ],
+    "timeline_items": [
+      {
+        "date": "2026-07-01",
+        "precision": "month",
+        "title": "Intune Suite - Unattended Remote Help for Windows - Remote Sign-in",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=499154",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-07-01",
+        "precision": "month",
+        "title": "[Entra] Microsoft Entra: Microsoft Security Copilot App Lifecycle Management Agent in Microsoft Entra",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=536578",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-07-31",
+        "precision": "day",
+        "title": "Plan for Change: Configure Microsoft 365 Apps policy settings in the Microsoft 365 Apps admin center",
+        "url": "https://mc.merill.net/message/MC1330892",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-17",
+        "precision": "day",
+        "title": "Upcoming change: Microsoft 365 Apps SAEC and MEC will unify",
+        "url": "https://mc.merill.net/message/MC1274325",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-24",
+        "precision": "day",
+        "title": "Plan for Change: Update to Intune Data Warehouse infrastructure",
+        "url": "https://mc.merill.net/message/MC1188216",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-30",
+        "precision": "day",
+        "title": "Microsoft Defender XDR: Retirement of in-app OS update notifications in Defender for Endpoint (iOS)",
+        "url": "https://mc.merill.net/message/MC1381122",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-31",
+        "precision": "day",
+        "title": "Reminder: \"Require approved client app\" control in Microsoft Entra Conditional Access will be retired in June 2026",
+        "url": "https://mc.merill.net/message/MC1220751",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-09-01",
+        "precision": "day",
+        "title": "2026 Microsoft 365 Packaging Update",
+        "url": "https://mc.merill.net/message/MC1304290",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      }
+    ]
+  },
+  {
+    "date": "2026-06-16",
+    "edition_no": 8,
+    "date_range": "June 9 - 15, 2026",
+    "headline": "Kerberos RC4 deadline looms, KB5094126 breaks HP devices, and Intune Devices blade goes dark.",
+    "brand": "Intune Weekly",
+    "pdf": "editions/2026-06-16/intune-weekly.pdf",
+    "cover": "editions/2026-06-16/cover.png",
+    "radar_items": [
+      {
+        "title": "Kerberos RC4 Enforcement: 30-Day Remediation Deadline",
+        "why": "July 2026 Windows security updates permanently remove Audit mode - any remaining RC4 dependencies will cause authentication failures the moment the update applies.",
+        "source_label": "Microsoft - Release Health",
+        "url": "https://support.microsoft.com/topic/1ebcda33-720a-4da8-93c1-b0496e1910dc"
+      },
+      {
+        "title": "KB5094126 Causing BSODs and Boot Failures on HP Devices",
+        "why": "The June 2026 cumulative update is actively breaking HP ProBook/EliteBook fleets with boot failures, BitLocker recovery prompts, and EFI partition issues - admins should pause update rings for HP devices now.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1u5er12/updatenightmare/"
+      },
+      {
+        "title": "Intune Devices Blade Outage Across Multiple Regions",
+        "why": "The Devices blade was confirmed unavailable on 16 June across UK, Austria, Netherlands, and Brazil - admins should monitor Service Health for an incident ID and verify console access is restored.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1u7anmf/intune_devices_blade_down_uk/"
+      },
+      {
+        "title": "Microsoft Tunnel v20260129.1 Stuck - Remediation Script Out",
+        "why": "Servers on this version are stalling mid-upgrade and need Microsoft's mstunnel-patch-2602 script or a full reinstall to restore tunnel functionality.",
+        "source_label": "Blog - Customer Success",
+        "url": "https://techcommunity.microsoft.com/t5/intune-customer-success/known-issue-upgrading-microsoft-tunnel-version-20260129-1/ba-p/4517935"
+      },
+      {
+        "title": "Controlled Configuration for Defender Antivirus (Preview)",
+        "why": "This upcoming feature will override Group Policy, ConfigMgr, and local changes to Defender settings - co-managed environments need to review governance implications before it lands.",
+        "source_label": "Microsoft - In Development",
+        "url": "https://learn.microsoft.com/en-us/intune/intune-service/fundamentals/in-development"
+      }
+    ],
+    "timeline_items": [
+      {
+        "date": "2026-07-01",
+        "precision": "month",
+        "title": "Intune Suite - Unattended Remote Help for Windows - Remote Sign-in",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=499154",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-07-01",
+        "precision": "month",
+        "title": "[Entra] Microsoft Entra: Microsoft Security Copilot App Lifecycle Management Agent in Microsoft Entra",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=536578",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-07-31",
+        "precision": "day",
+        "title": "Plan for Change: Configure Microsoft 365 Apps policy settings in the Microsoft 365 Apps admin center",
+        "url": "https://mc.merill.net/message/MC1330892",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-17",
+        "precision": "day",
+        "title": "Upcoming change: Microsoft 365 Apps SAEC and MEC will unify",
+        "url": "https://mc.merill.net/message/MC1274325",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-24",
+        "precision": "day",
+        "title": "Plan for Change: Update to Intune Data Warehouse infrastructure",
+        "url": "https://mc.merill.net/message/MC1188216",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-30",
+        "precision": "day",
+        "title": "Microsoft Defender XDR: Retirement of in-app OS update notifications in Defender for Endpoint (iOS)",
+        "url": "https://mc.merill.net/message/MC1381122",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-31",
+        "precision": "day",
+        "title": "Reminder: \"Require approved client app\" control in Microsoft Entra Conditional Access will be retired in June 2026",
+        "url": "https://mc.merill.net/message/MC1220751",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-09-01",
+        "precision": "day",
+        "title": "2026 Microsoft 365 Packaging Update",
+        "url": "https://mc.merill.net/message/MC1304290",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      }
+    ]
+  },
+  {
+    "date": "2026-06-09",
+    "edition_no": 7,
+    "date_range": "June 2 - 8, 2026",
+    "headline": "WUfB driver bypass, ASR silent disables, and Scripts reliability meltdown dominate a turbulent week.",
+    "brand": "Intune Weekly",
+    "pdf": "editions/2026-06-09/intune-weekly.pdf",
+    "cover": "editions/2026-06-09/cover.png",
+    "radar_items": [
+      {
+        "title": "WUfB Driver Policies Bypassed: 32 Drivers Force-Installed",
+        "why": "A Microsoft-acknowledged service incident (MO1332784) caused declined driver policies to be ignored across multiple tenants, so admins should audit driver inventory and declined states immediately.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1tus7af/driver_updates_wufb/"
+      },
+      {
+        "title": "ASR Rules Silently Disabled by Baseline + Policy Conflict",
+        "why": "Conflicting ASR assignments between a Security Baseline and an Endpoint Security profile silently disable rules with no conflict alert, leaving endpoints potentially unprotected without any visible warning.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1txnfox/bug_found_in_attack_surface_reduction_through_intune/"
+      },
+      {
+        "title": "Scripts & Remediations: Silent Failures and 8-Day Execution Gaps",
+        "why": "A 900-upvote community thread documents widespread silent failures, missing logs, and multi-day execution delays in Scripts and Remediations, making any automation relying on these features unreliable right now.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/sysadmin/comments/1tvks8e/intune_is_not_fit_for_purpose/"
+      },
+      {
+        "title": "Secure Boot CA 2023: Manual Task Trigger Required for Update",
+        "why": "BIOS updates alone do not trigger the Secure Boot CA 2023 certificate update, and the scheduled task must be manually invoked, so admins relying on passive rollout may miss the update entirely before compliance deadlines.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1tuqj8r/secure_boot_certificate_update_status_change/"
+      },
+      {
+        "title": "MDOP End of Support: Migrate MBAM and App-V to Intune",
+        "why": "MDOP passed end of extended support on April 14, 2026, meaning any remaining MBAM or App-V workloads are now unpatched security risks and migration to Intune equivalents should be treated as urgent.",
+        "source_label": "Blog - Customer Success",
+        "url": "https://techcommunity.microsoft.com/t5/intune-customer-success/mdop-is-out-of-support-what-to-do-next-with-microsoft-intune/ba-p/4526024"
+      }
+    ],
+    "timeline_items": [
+      {
+        "date": "2026-07-01",
+        "precision": "month",
+        "title": "Intune Suite - Unattended Remote Help for Windows - Remote Sign-in",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=499154",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-07-01",
+        "precision": "month",
+        "title": "[Entra] Microsoft Entra: Microsoft Security Copilot App Lifecycle Management Agent in Microsoft Entra",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=536578",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-07-31",
+        "precision": "day",
+        "title": "Plan for Change: Configure Microsoft 365 Apps policy settings in the Microsoft 365 Apps admin center",
+        "url": "https://mc.merill.net/message/MC1330892",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-17",
+        "precision": "day",
+        "title": "Upcoming change: Microsoft 365 Apps SAEC and MEC will unify",
+        "url": "https://mc.merill.net/message/MC1274325",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-24",
+        "precision": "day",
+        "title": "Plan for Change: Update to Intune Data Warehouse infrastructure",
+        "url": "https://mc.merill.net/message/MC1188216",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-30",
+        "precision": "day",
+        "title": "Microsoft Defender XDR: Retirement of in-app OS update notifications in Defender for Endpoint (iOS)",
+        "url": "https://mc.merill.net/message/MC1381122",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-31",
+        "precision": "day",
+        "title": "Reminder: \"Require approved client app\" control in Microsoft Entra Conditional Access will be retired in June 2026",
+        "url": "https://mc.merill.net/message/MC1220751",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-09-01",
+        "precision": "day",
+        "title": "2026 Microsoft 365 Packaging Update",
+        "url": "https://mc.merill.net/message/MC1304290",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      }
+    ]
+  },
+  {
+    "date": "2026-06-02",
+    "edition_no": 6,
+    "date_range": "May 26 - June 1, 2026",
+    "headline": "Service outages hit Autopatch & Proactive Remediation; critical defaults let users wipe corporate devices.",
+    "brand": "Intune Weekly",
+    "pdf": "editions/2026-06-02/intune-weekly.pdf",
+    "cover": "editions/2026-06-02/cover.png",
+    "radar_items": [
+      {
+        "title": "Default Intune Settings Allow Users to Wipe Corporate Devices",
+        "why": "Any enrolled user can unenroll and wipe their own corporate device via Company Portal by default - admins should hide remove/reset options in Tenant > Customization immediately.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1tr2pg3/any_user_can_unenroll_their_device/"
+      },
+      {
+        "title": "Autopatch Groups & Reporting Inaccessible - Multi-Region Outage",
+        "why": "Admins in UK, Europe, and US lost access to Autopatch groups and update reports; validate configurations are intact now that access appears restored.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1tr2ol2/autopatch_group_errors/"
+      },
+      {
+        "title": "Proactive Remediation Reporting Delayed Up to 7 Days",
+        "why": "A confirmed service degradation means absence of remediation data should not be treated as success - do not make compliance or patching decisions based on reporting until resolved.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1tr3724/i_knew_it_service_degredation_reported_for/"
+      },
+      {
+        "title": "mysignins.microsoft.com Down - New User MFA Registration Blocked",
+        "why": "New users cannot register Microsoft Authenticator via the self-service portal; workaround is to manually add authentication methods in the Entra admin center.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1ttlmmk/mysigninsmicrosoftcom/"
+      },
+      {
+        "title": "M365 Apps Policy Blade Leaving Intune Admin Center in June 2026",
+        "why": "Admins must migrate policy creation and editing workflows to the Microsoft 365 Apps admin center before the June 2026 service release removes the current blade.",
+        "source_label": "Microsoft - Message Center",
+        "url": "https://mc.merill.net/message/MC1330892"
+      }
+    ],
+    "timeline_items": [
+      {
+        "date": "2026-07-01",
+        "precision": "month",
+        "title": "Intune Suite - Unattended Remote Help for Windows - Remote Sign-in",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=499154",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-07-01",
+        "precision": "month",
+        "title": "[Entra] Microsoft Entra: Microsoft Security Copilot App Lifecycle Management Agent in Microsoft Entra",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=536578",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-07-31",
+        "precision": "day",
+        "title": "Plan for Change: Configure Microsoft 365 Apps policy settings in the Microsoft 365 Apps admin center",
+        "url": "https://mc.merill.net/message/MC1330892",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-17",
+        "precision": "day",
+        "title": "Upcoming change: Microsoft 365 Apps SAEC and MEC will unify",
+        "url": "https://mc.merill.net/message/MC1274325",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-24",
+        "precision": "day",
+        "title": "Plan for Change: Update to Intune Data Warehouse infrastructure",
+        "url": "https://mc.merill.net/message/MC1188216",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-30",
+        "precision": "day",
+        "title": "Microsoft Defender XDR: Retirement of in-app OS update notifications in Defender for Endpoint (iOS)",
+        "url": "https://mc.merill.net/message/MC1381122",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-31",
+        "precision": "day",
+        "title": "Reminder: \"Require approved client app\" control in Microsoft Entra Conditional Access will be retired in June 2026",
+        "url": "https://mc.merill.net/message/MC1220751",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-09-01",
+        "precision": "day",
+        "title": "2026 Microsoft 365 Packaging Update",
+        "url": "https://mc.merill.net/message/MC1304290",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      }
+    ]
+  },
+  {
+    "date": "2026-05-26",
+    "edition_no": 5,
+    "date_range": "May 19 - 25, 2026",
+    "headline": "BitLocker loops return, passkeys bypassed by AiTM, and scripts reporting still broken.",
+    "brand": "Intune Weekly",
+    "pdf": "editions/2026-05-26/intune-weekly.pdf",
+    "cover": "editions/2026-05-26/cover.png",
+    "radar_items": [
+      {
+        "title": "BitLocker Recovery Loop After May KB5089549",
+        "why": "Windows 11 devices are looping on the BitLocker recovery screen after every reboot post-patch - HP has a firmware workaround but admins need to act before wider deployment.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1tik9fl/bitlocker_issues_with_kb5089549/"
+      },
+      {
+        "title": "Passkeys Not Blocking AiTM Session Token Theft",
+        "why": "Confirmed compromises show phishing-resistant MFA alone doesn't stop session hijacking - admins should add token protection and Continuous Access Evaluation policies now.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/sysadmin/comments/1tklvyg/intuneazure_passkeys_now_compromised_in_addition/"
+      },
+      {
+        "title": "Remediation Script Reporting Still Stale Post-Outage",
+        "why": "Console results are still showing May 16-17 timestamps days after recovery, so any compliance or operational decisions based on console data are unreliable until Microsoft closes the investigation.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1tkm0t4/monitoring_and_remediation_script_results_not/"
+      },
+      {
+        "title": "Low Telemetry Hides Devices from Secure Boot Report",
+        "why": "Devices on 'Security' telemetry level are completely invisible to the Secure Boot certificate report, meaning admins may be miscounting compliance exposure ahead of the certificate rollout deadline.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1tk9hg2/switched_telemetry_to_full_for_secure_boot_cert/"
+      },
+      {
+        "title": "Remote Help & Advanced Analytics Rolling Into M365 Suites",
+        "why": "Starting mid-June, these premium add-on features begin landing automatically in M365/EMS SKUs - admins should review licensing now to avoid surprise capacity or configuration gaps.",
+        "source_label": "Microsoft - Message Center",
+        "url": "https://mc.merill.net/message/MC1304290"
+      }
+    ],
+    "timeline_items": [
+      {
+        "date": "2026-06-01",
+        "precision": "month",
+        "title": "Intune Suite - Improved elevation detection",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=399933",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-06-01",
+        "precision": "day",
+        "title": "Microsoft Edge for Business: Cross-tenant support using Intune Mobile Application Management (MAM)",
+        "url": "https://mc.merill.net/message/MC1255405",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-06-06",
+        "precision": "day",
+        "title": "Plan for Change: Windows Autopatch is enabling hotpatch updates by default",
+        "url": "https://mc.merill.net/message/MC1248388",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-07-01",
+        "precision": "month",
+        "title": "Intune Suite - Unattended Remote Help for Windows - Remote Sign-in",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=499154",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-07-01",
+        "precision": "month",
+        "title": "[Entra] Microsoft Entra: Microsoft Security Copilot App Lifecycle Management Agent in Microsoft Entra",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=536578",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-08-17",
+        "precision": "day",
+        "title": "Upcoming change: Microsoft 365 Apps SAEC and MEC will unify",
+        "url": "https://mc.merill.net/message/MC1274325",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-24",
+        "precision": "day",
+        "title": "Plan for Change: Update to Intune Data Warehouse infrastructure",
+        "url": "https://mc.merill.net/message/MC1188216",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-31",
+        "precision": "day",
+        "title": "Reminder: \"Require approved client app\" control in Microsoft Entra Conditional Access will be retired in June 2026",
+        "url": "https://mc.merill.net/message/MC1220751",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-09-01",
+        "precision": "day",
+        "title": "2026 Microsoft 365 Packaging Update",
+        "url": "https://mc.merill.net/message/MC1304290",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      }
+    ]
+  },
+  {
+    "date": "2026-05-19",
+    "edition_no": 4,
+    "date_range": "May 12 - 18, 2026",
+    "headline": "YellowKey BitLocker bypass, Hotpatch silently enabled, and Secure Boot certs expiring June 2026.",
+    "brand": "Intune Weekly",
+    "pdf": "editions/2026-05-19/intune-weekly.pdf",
+    "cover": "editions/2026-05-19/cover.png",
+    "radar_items": [
+      {
+        "title": "YellowKey BitLocker Bypass - No Official Patch Yet",
+        "why": "Admins managing standalone Windows devices must evaluate disabling WinRE immediately as the only confirmed mitigation until Microsoft issues a fix; Entra-joined devices appear protected but should be verified.",
+        "source_label": "Microsoft - Learn",
+        "url": "https://www.reddit.com/r/sysadmin/comments/1tgr205/yellowkey_mitigation/"
+      },
+      {
+        "title": "Hotpatch Silently Enabled Tenant-Wide from May 12",
+        "why": "Admins may be unaware devices are running hotpatch builds instead of the standard May CU, and those rolling out Secure Boot cert updates should expect additional unexpected reboots until the quarterly baseline CU applies.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1tc2v5b/hot_patch_on_by_default_now/"
+      },
+      {
+        "title": "Intune Admin Center 'Access Denied' Outage on May 18",
+        "why": "Multiple admins lost access to the Intune admin center despite holding valid admin roles, and the Azure status page incorrectly showed all healthy - admins should know to open a support ticket rather than rely on the status page during future incidents.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1tgr0kv/anyone_else_getting_access_denied_in_intune/"
+      },
+      {
+        "title": "Secure Boot Certificates Expiring June 2026 - Rollout Planning Urgent",
+        "why": "With expiry less than 13 months away and hotpatch now delaying certificate delivery to quarterly CU cycles, admins should use the updated Autopatch Secure Boot Status report now to identify unready devices and sequence rollouts.",
+        "source_label": "Microsoft - Release Health",
+        "url": "https://techcommunity.microsoft.com/event/windowsevents/ask-microsoft-anything-secure-boot---may-2026/4513524"
+      },
+      {
+        "title": "Intune Data Warehouse Beta Power BI Connector Retiring",
+        "why": "The gradual retirement began in late April 2026 and any Power BI reports built before November 2025 will lose data access if not migrated to connector v2 or the OData Feed connector immediately.",
+        "source_label": "Microsoft - In Development",
+        "url": "https://learn.microsoft.com/en-us/intune/intune-service/fundamentals/in-development"
+      }
+    ],
+    "timeline_items": [
+      {
+        "date": "2026-06-01",
+        "precision": "month",
+        "title": "Intune Suite - Improved elevation detection",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=399933",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-06-01",
+        "precision": "day",
+        "title": "Microsoft Edge for Business: Cross-tenant support using Intune Mobile Application Management (MAM)",
+        "url": "https://mc.merill.net/message/MC1255405",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-06-06",
+        "precision": "day",
+        "title": "Plan for Change: Windows Autopatch is enabling hotpatch updates by default",
+        "url": "https://mc.merill.net/message/MC1248388",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-07-01",
+        "precision": "month",
+        "title": "Intune Suite - Unattended Remote Help for Windows - Remote Sign-in",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=499154",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-07-01",
+        "precision": "month",
+        "title": "[Entra] Microsoft Entra: Microsoft Security Copilot App Lifecycle Management Agent in Microsoft Entra",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=536578",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-08-17",
+        "precision": "day",
+        "title": "Upcoming change: Microsoft 365 Apps SAEC and MEC will unify",
+        "url": "https://mc.merill.net/message/MC1274325",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-24",
+        "precision": "day",
+        "title": "Plan for Change: Update to Intune Data Warehouse infrastructure",
+        "url": "https://mc.merill.net/message/MC1188216",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-31",
+        "precision": "day",
+        "title": "Reminder: \"Require approved client app\" control in Microsoft Entra Conditional Access will be retired in June 2026",
+        "url": "https://mc.merill.net/message/MC1220751",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-09-01",
+        "precision": "day",
+        "title": "2026 Microsoft 365 Packaging Update",
+        "url": "https://mc.merill.net/message/MC1304290",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      }
+    ]
+  },
+  {
+    "date": "2026-05-12",
+    "edition_no": 3,
+    "date_range": "May 5 - 11, 2026",
+    "headline": "Tunnel servers stuck, BYOD blocked from Cloud PC, and Power BI connector retiring now.",
+    "brand": "Intune Weekly",
+    "pdf": "editions/2026-05-12/intune-weekly.pdf",
+    "cover": "editions/2026-05-12/cover.png",
+    "radar_items": [
+      {
+        "title": "Tunnel servers on v20260129.1 stuck - reinstall required",
+        "why": "Servers on the early-March Tunnel release are not functioning correctly and Microsoft has published a remediation script; admins must act now or deploy version 20260330.1 or later.",
+        "source_label": "Blog - Customer Success",
+        "url": "https://techcommunity.microsoft.com/t5/intune-customer-success/known-issue-upgrading-microsoft-tunnel-version-20260129-1/ba-p/4517935"
+      },
+      {
+        "title": "Power BI Intune beta connector retiring - no grace period",
+        "why": "The two-week retirement window is already rolling out and once complete all data access stops, so any reports built before November 2025 must be migrated to connector v2 or OData Feed immediately.",
+        "source_label": "Microsoft - In Development",
+        "url": "https://learn.microsoft.com/en-us/intune/intune-service/fundamentals/in-development"
+      },
+      {
+        "title": "BYOD devices blocked from Windows 365 Cloud PC via CA",
+        "why": "The Windows 365 Client app cannot be individually excluded in Conditional Access compliance policies, causing BYOD devices to be blocked from Cloud PC with no clean workaround yet from Microsoft.",
+        "source_label": "Microsoft - Message Center",
+        "url": "https://techcommunity.microsoft.com/t5/microsoft-intune/byod-devices-can-t-launch-windows-365-pc-because-of-device/m-p/4518584#M23436"
+      },
+      {
+        "title": "Enhanced App Inventory Graph API returning forbidden errors",
+        "why": "Multiple admins confirm the /deviceInventories endpoint is inaccessible via Graph Explorer and PowerShell with no official workaround, blocking automation built around the newly shipped feature.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1t63m0q/intune_enhanced_app_inventory/"
+      },
+      {
+        "title": "M365 suites gaining Intune Plan 2 and Remote Help mid-June",
+        "why": "Intune Remote Help, Advanced Analytics, and Plan 2 capabilities begin rolling into Microsoft 365, Office 365, and EMS suites from mid-June, requiring licensing and budget review before rollout completes August 1.",
+        "source_label": "Microsoft - Message Center",
+        "url": "https://mc.merill.net/message/MC1304290"
+      }
+    ],
+    "timeline_items": [
+      {
+        "date": "2026-06-01",
+        "precision": "month",
+        "title": "Intune Suite - Improved elevation detection",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=399933",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-06-01",
+        "precision": "day",
+        "title": "Microsoft Edge for Business: Cross-tenant support using Intune Mobile Application Management (MAM)",
+        "url": "https://mc.merill.net/message/MC1255405",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-06-06",
+        "precision": "day",
+        "title": "Plan for Change: Windows Autopatch is enabling hotpatch updates by default",
+        "url": "https://mc.merill.net/message/MC1248388",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-07-01",
+        "precision": "month",
+        "title": "Intune Suite - Unattended Remote Help for Windows - Remote Sign-in",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=499154",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-07-01",
+        "precision": "month",
+        "title": "[Entra] Microsoft Entra: Microsoft Security Copilot App Lifecycle Management Agent in Microsoft Entra",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=536578",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-08-17",
+        "precision": "day",
+        "title": "Upcoming change: Microsoft 365 Apps SAEC and MEC will unify",
+        "url": "https://mc.merill.net/message/MC1274325",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-24",
+        "precision": "day",
+        "title": "Plan for Change: Update to Intune Data Warehouse infrastructure",
+        "url": "https://mc.merill.net/message/MC1188216",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-31",
+        "precision": "day",
+        "title": "Reminder: \"Require approved client app\" control in Microsoft Entra Conditional Access will be retired in June 2026",
+        "url": "https://mc.merill.net/message/MC1220751",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-09-01",
+        "precision": "day",
+        "title": "2026 Microsoft 365 Packaging Update",
+        "url": "https://mc.merill.net/message/MC1304290",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      }
+    ]
+  },
+  {
+    "date": "2026-05-05",
+    "edition_no": 2,
+    "date_range": "April 28 - May 4, 2026",
+    "headline": "Hotpatch on by default, Secure Boot deadline looms, and Autopilot stalls hit production.",
+    "brand": "Intune Weekly",
+    "pdf": "editions/2026-05-05/intune-weekly.pdf",
+    "cover": "editions/2026-05-05/cover.png",
+    "radar_items": [
+      {
+        "title": "Secure Boot Certs Expire June 2026 - Remediate Now",
+        "why": "Unremediated devices will silently stop receiving boot manager updates and may trigger BitLocker recovery prompts - the June deadline leaves little runway for large inventories.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1syunmi/secureboot_certificate_updates_realitycheck/"
+      },
+      {
+        "title": "Hotpatch Flipped On Tenant-Wide - May Is First Affected Month",
+        "why": "Microsoft silently enabled Hotpatch for all tenants in April, meaning newly enrolled devices will receive hotpatch instead of a full CU starting in May - admins must configure exclusion groups now for any devices that should not receive hotpatches.",
+        "source_label": "Microsoft - Message Center",
+        "url": "https://techcommunity.microsoft.com/blog/Windows-ITPro-blog/securing-devices-faster-with-hotpatch-updates-on-by-default/4500066/replies/4516455"
+      },
+      {
+        "title": "Autopilot Pre-Provisioning Stalling at App Install Phase",
+        "why": "Multiple admins are hitting this in production today with no config changes on their end, and the only unblock requires a force-reboot - active issue to watch before scheduling any provisioning runs this week.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1t3saxx/autopilot_pre_provisioning_stuck_at_app_installs/"
+      },
+      {
+        "title": "Conditional Access Filter Now Hitting Windows Server RDP Sessions",
+        "why": "A backend CA evaluation change is causing policies that should exclude company-owned devices to incorrectly apply to Windows Server 2025 RDP sessions, forcing unexpected 8-hour reauthentication - admins with device-filter CA policies should audit scope immediately.",
+        "source_label": "Blog - Discussions",
+        "url": "https://techcommunity.microsoft.com/t5/microsoft-intune/policy-applied-allthough-it-shouldn-t/m-p/4516937#M23417"
+      },
+      {
+        "title": "April 2026 Non-Security Preview: Dynamic App Removal + Secure Boot Side-Effect",
+        "why": "This update delivers the new dynamic MSIX/APPX removal capability but also carries the KB5082052 Secure Boot cert prompt side-effect - admins should read the known issue before pushing to pilot rings.",
+        "source_label": "Microsoft - Release Health",
+        "url": "https://support.microsoft.com/help/5083631"
+      }
+    ],
+    "timeline_items": [
+      {
+        "date": "2026-05-11",
+        "precision": "day",
+        "title": "Retirement of the Semi-Annual Enterprise Channel installation option for unmanaged devices",
+        "url": "https://mc.merill.net/message/MC1249428",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-06-01",
+        "precision": "month",
+        "title": "Intune Suite - Improved elevation detection",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=399933",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-06-01",
+        "precision": "day",
+        "title": "Microsoft Edge for Business: Cross-tenant support using Intune Mobile Application Management (MAM)",
+        "url": "https://mc.merill.net/message/MC1255405",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-06-06",
+        "precision": "day",
+        "title": "Plan for Change: Windows Autopatch is enabling hotpatch updates by default",
+        "url": "https://mc.merill.net/message/MC1248388",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-07-01",
+        "precision": "month",
+        "title": "Intune Suite - Unattended Remote Help for Windows - Remote Sign-in",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=499154",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-07-01",
+        "precision": "month",
+        "title": "[Entra] Microsoft Entra: Microsoft Security Copilot App Lifecycle Management Agent in Microsoft Entra",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=536578",
+        "label": "In development",
+        "source": "Roadmap"
+      },
+      {
+        "date": "2026-08-17",
+        "precision": "day",
+        "title": "Upcoming change: Microsoft 365 Apps SAEC and MEC will unify",
+        "url": "https://mc.merill.net/message/MC1274325",
+        "label": "Breaking Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-24",
+        "precision": "day",
+        "title": "Plan for Change: Update to Intune Data Warehouse infrastructure",
+        "url": "https://mc.merill.net/message/MC1188216",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      },
+      {
+        "date": "2026-08-31",
+        "precision": "day",
+        "title": "Reminder: \"Require approved client app\" control in Microsoft Entra Conditional Access will be retired in June 2026",
+        "url": "https://mc.merill.net/message/MC1220751",
+        "label": "Plan for Change",
+        "source": "Message Center"
+      }
+    ]
+  },
+  {
+    "date": "2026-04-28",
+    "edition_no": 1,
+    "date_range": "April 21 - 27, 2026",
+    "headline": "Samsung Knox wipe-block locks devices permanently; Autopatch report shows zero devices for weeks.",
+    "brand": "Intune Weekly",
+    "pdf": "editions/2026-04-28/intune-weekly.pdf",
+    "cover": "editions/2026-04-28/cover.png",
+    "radar_items": [
+      {
+        "title": "Samsung Knox OEMConfig wipe-block bricks devices permanently",
+        "why": "Deploying a KSP profile that blocks device reset enforces at firmware level with no recovery path - do not push to production without a validated recovery procedure.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1svibhk/warning_with_fully_managed_samsung_devices_and/"
+      },
+      {
+        "title": "Autopatch 'Managed for quality updates' report showing zero devices",
+        "why": "The report has been broken for weeks across multiple tenants, silently undermining compliance reporting - raise a support case now if affected.",
+        "source_label": "Reddit",
+        "url": "https://www.reddit.com/r/Intune/comments/1sso3r4/is_the_autopatch_management_status_report_just/"
+      },
+      {
+        "title": "Microsoft Defender now assesses Secure Boot 2023 certificate readiness fleet-wide",
+        "why": "New Defender capability auto-categorizes devices as exposed, compliant, or not applicable with remediation guidance attached - useful directly against the 'Under observation' pain admins are reporting.",
+        "source_label": "Microsoft - Release Health",
+        "url": "https://aka.ms/secureboot-mde"
+      },
+      {
+        "title": "AI-speed CVE exploitation raises the bar for patch currency",
+        "why": "Microsoft's customer success team warns that AI-assisted exploit discovery collapses the safe response window, making proactive Autopatch ring configuration a baseline requirement now.",
+        "source_label": "Blog - Customer Success",
+        "url": "https://techcommunity.microsoft.com/t5/intune-customer-success/as-vulnerability-discovery-moves-at-ai-speed-keeping-current-is/ba-p/4513766"
+      }
+    ],
+    "timeline_items": [
+      {
+        "date": "2026-04-30T08:00:00+00:00",
+        "title": "Plan for Change: Removing Intune guided scenarios from the Intune admin center in March 2026",
+        "label": "Plan for Change",
+        "url": "https://mc.merill.net/message/MC1162945",
+        "source": "Message Center",
+        "ref_id": "MC1162945"
+      },
+      {
+        "date": "2026-05-01T00:00:00+00:00",
+        "title": "[Entra] Microsoft Entra: Conditional Access support for Entra ID Account Recovery",
+        "label": "In development",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=529855",
+        "source": "Roadmap",
+        "ref_id": "529855"
+      },
+      {
+        "date": "2026-05-01T00:00:00+00:00",
+        "title": "macOS Custom Compliance",
+        "label": "In development",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=553222",
+        "source": "Roadmap",
+        "ref_id": "553222"
+      },
+      {
+        "date": "2026-05-11T07:00:00+00:00",
+        "title": "Retirement of the Semi-Annual Enterprise Channel installation option for unmanaged devices",
+        "label": "Breaking Change",
+        "url": "https://mc.merill.net/message/MC1249428",
+        "source": "Message Center",
+        "ref_id": "MC1249428"
+      },
+      {
+        "date": "2026-06-01T00:00:00+00:00",
+        "title": "Intune Suite - Improved elevation detection",
+        "label": "In development",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=399933",
+        "source": "Roadmap",
+        "ref_id": "399933"
+      },
+      {
+        "date": "2026-06-01T07:00:00+00:00",
+        "title": "Microsoft Edge for Business: Cross-tenant support using Intune Mobile Application Management (MAM)",
+        "label": "Breaking Change",
+        "url": "https://mc.merill.net/message/MC1255405",
+        "source": "Message Center",
+        "ref_id": "MC1255405"
+      },
+      {
+        "date": "2026-06-06T07:00:00+00:00",
+        "title": "Plan for Change: Windows Autopatch is enabling hotpatch updates by default",
+        "label": "Plan for Change",
+        "url": "https://mc.merill.net/message/MC1248388",
+        "source": "Message Center",
+        "ref_id": "MC1248388"
+      },
+      {
+        "date": "2026-07-01T00:00:00+00:00",
+        "title": "Intune Suite - Unattended Remote Help for Windows - Remote Sign-in",
+        "label": "In development",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=499154",
+        "source": "Roadmap",
+        "ref_id": "499154"
+      },
+      {
+        "date": "2026-07-01T00:00:00+00:00",
+        "title": "[Entra] Microsoft Entra: Microsoft Security Copilot App Lifecycle Management Agent in Microsoft Entra",
+        "label": "In development",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/roadmap?id=536578",
+        "source": "Roadmap",
+        "ref_id": "536578"
+      },
+      {
+        "date": "2026-08-17T07:00:00+00:00",
+        "title": "Upcoming change: Microsoft 365 Apps SAEC and MEC will unify",
+        "label": "Breaking Change",
+        "url": "https://mc.merill.net/message/MC1274325",
+        "source": "Message Center",
+        "ref_id": "MC1274325"
+      },
+      {
+        "date": "2026-08-24T07:00:00+00:00",
+        "title": "Plan for Change: Update to Intune Data Warehouse infrastructure",
+        "label": "Plan for Change",
+        "url": "https://mc.merill.net/message/MC1188216",
+        "source": "Message Center",
+        "ref_id": "MC1188216"
+      },
+      {
+        "date": "2026-08-31T07:00:00+00:00",
+        "title": "Reminder: \"Require approved client app\" control in Microsoft Entra Conditional Access will be retired in June 2026",
+        "label": "Plan for Change",
+        "url": "https://mc.merill.net/message/MC1220751",
+        "source": "Message Center",
+        "ref_id": "MC1220751"
+      }
+    ]
+  }
+]
