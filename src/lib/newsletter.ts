@@ -1,4 +1,4 @@
-export const NEWSLETTER_ORIGIN = "https://newsletter.awesomeintune.com";
+export { NEWSLETTER_ORIGIN } from "./newsletter-routing.js";
 export const NEWSLETTER_NAME = "Awesome Intune Newsletter";
 export const NEWSLETTER_DESCRIPTION =
   "Weekly Microsoft Intune updates, upcoming changes, and deadlines for admins.";

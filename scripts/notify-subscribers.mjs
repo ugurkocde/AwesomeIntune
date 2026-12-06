@@ -191,14 +191,35 @@ function generateEmailHtml(tools, unsubscribeUrl) {
 `;
 }
 
-async function sendNotifications(supabase, resend, plan) {
+async function canSendToolAlerts(supabase, subscriberId) {
+  const { data, error } = await supabase
+    .from("subscribers")
+    .select("id")
+    .eq("id", subscriberId)
+    .eq("confirmed", true)
+    .eq("tool_alerts", true)
+    .maybeSingle();
+  if (error) {
+    throw new Error(
+      `Failed to check tool alert consent for subscriber ${subscriberId}: ${error.message}`,
+    );
+  }
+  return data !== null;
+}
+
+export async function sendToolAlerts(
+  supabase,
+  resend,
+  { pendingTools, subscribers, delivered, plan },
+) {
   const total = plan.reduce((sum, item) => sum + item.tools.length, 0);
   console.log(
     `Sending ${total} tool notification(s) across ${plan.length} subscriber(s)`,
   );
 
-  const succeeded = [];
-  const failed = [];
+  let succeeded = 0;
+  let failed = 0;
+  const skipped = new Set();
 
   for (const { subscriber, tools } of plan) {
     const { unsubscribeUrl, headers } = unsubscribeLinks(
@@ -221,16 +242,24 @@ async function sendNotifications(supabase, resend, plan) {
       headers,
     };
 
-    const { error: failure } = await sendWithRetry(resend, payload, {
-      idempotencyKey: notificationKey(subscriber, payload),
-    });
+    const { error: failure, skipped: optedOut } = await sendWithRetry(
+      resend,
+      payload,
+      { idempotencyKey: notificationKey(subscriber, payload) },
+      { canSend: () => canSendToolAlerts(supabase, subscriber.id) },
+    );
+
+    if (optedOut) {
+      skipped.add(subscriber.id);
+      continue;
+    }
 
     if (failure) {
       console.error(
         `Failed to send tool alert to subscriber ${subscriber.id}:`,
         failure.name ?? "Unknown error",
       );
-      failed.push(subscriber);
+      failed++;
     } else {
       // Persist immediately so a crash after this send cannot lose the
       // delivery record and cause a duplicate on the next run.
@@ -241,17 +270,32 @@ async function sendNotifications(supabase, resend, plan) {
           subscriber_id: subscriber.id,
         })),
       );
-      succeeded.push({ subscriber, tools });
+      const received = delivered.get(subscriber.id) ?? new Set();
+      for (const tool of tools) received.add(tool.id);
+      delivered.set(subscriber.id, received);
+      succeeded++;
     }
 
     // Rate limiting: wait 100ms between emails
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
 
-  console.log(
-    `Sent ${succeeded.length} email(s) successfully, ${failed.length} failed`,
+  const eligible = subscribers.filter(({ id }) => !skipped.has(id));
+  const fullyDelivered = pendingTools.filter((tool) =>
+    eligible.every(({ id }) => delivered.get(id)?.has(tool.id)),
   );
-  return { succeeded, failed };
+  for (const tool of fullyDelivered) {
+    await recordSentNotification(supabase, tool.id, eligible.length);
+  }
+
+  console.log(
+    `Recorded ${fullyDelivered.length} fully delivered tool(s); ${succeeded} email(s) sent, ${failed} failed, ${skipped.size} skipped.`,
+  );
+  if (failed > 0) {
+    throw new Error(
+      `${failed} of ${plan.length - skipped.size} notification email(s) failed; successful deliveries were recorded and the rest will retry`,
+    );
+  }
 }
 
 async function main() {
@@ -314,43 +358,16 @@ async function main() {
     return;
   }
 
-  const { succeeded, failed } = await sendNotifications(supabase, resend, plan);
-
-  // Each delivery was persisted as it succeeded; update the in-memory map so
-  // fully delivered tools can be marked.
-  for (const { subscriber, tools: sentTools } of succeeded) {
-    const set = delivered.get(subscriber.id) ?? new Set();
-    for (const tool of sentTools) set.add(tool.id);
-    delivered.set(subscriber.id, set);
-  }
-
-  // A tool is announced to the whole list only once every confirmed subscriber
-  // has a delivery record for it.
-  const fullyDelivered = pendingTools.filter((tool) =>
-    subscribers.every((subscriber) =>
-      delivered.get(subscriber.id)?.has(tool.id),
-    ),
-  );
-  for (const tool of fullyDelivered) {
-    await recordSentNotification(supabase, tool.id, subscribers.length);
-  }
-
-  console.log(
-    `Recorded ${fullyDelivered.length} fully delivered tool(s); ${succeeded.length} email(s) sent, ${failed.length} failed.`,
-  );
-
-  if (failed.length > 0) {
-    // Successful deliveries are recorded, so the next run retries only the
-    // failed recipients.
-    throw new Error(
-      `${failed.length} of ${plan.length} notification email(s) failed; successful deliveries were recorded and the rest will retry`,
-    );
-  }
-
+  await sendToolAlerts(supabase, resend, {
+    pendingTools,
+    subscribers,
+    delivered,
+    plan,
+  });
   console.log("Notification process completed successfully.");
 }
 
-// Run only as a CLI so planDeliveries can be imported for tests.
+// Run only as a CLI so delivery logic can be imported for tests.
 if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href

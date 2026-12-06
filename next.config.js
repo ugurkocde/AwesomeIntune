@@ -3,6 +3,12 @@
  * for Docker builds.
  */
 import "./src/env.js";
+import {
+  NEWSLETTER_PREFIX,
+  newsletterExactRoutes,
+  newsletterHosts,
+  newsletterRouteRoots,
+} from "./src/lib/newsletter-routing.js";
 
 /** @type {import("next").NextConfig} */
 const config = {
@@ -10,6 +16,24 @@ const config = {
     "newsletter.localhost",
     ...(process.env.NEWSLETTER_HOST ? [process.env.NEWSLETTER_HOST] : []),
   ],
+  async rewrites() {
+    const host = newsletterHosts()
+      .map((hostname) => hostname.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .join("|");
+    const sources = [
+      ...newsletterExactRoutes,
+      ...newsletterRouteRoots.map((root) => `${root}/:path*`),
+    ];
+    // Apply after middleware and before the main site's public files and pages.
+    return {
+      beforeFiles: sources.map((source) => ({
+        source,
+        has: [{ type: "host", value: `(?:${host})` }],
+        destination:
+          source === "/" ? NEWSLETTER_PREFIX : NEWSLETTER_PREFIX + source,
+      })),
+    };
+  },
   images: {
     remotePatterns: [
       {

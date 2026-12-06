@@ -154,11 +154,20 @@ function isRetryable(error) {
 
 // Retry transient failures within the run. Resend reports API failures in the
 // resolved { error } result rather than by throwing, so both paths are retried.
-export async function sendWithRetry(resend, payload, options, attempts = 3) {
+export async function sendWithRetry(
+  resend,
+  payload,
+  options,
+  { attempts = 3, canSend } = {},
+) {
   let lastError;
   let uncertain = false;
 
   for (let attempt = 1; attempt <= attempts; attempt++) {
+    if (canSend && !(await canSend())) {
+      return { error: null, uncertain, skipped: true };
+    }
+
     try {
       const { error } = await resend.emails.send(payload, options);
       if (!error) return { error: null, uncertain: false };

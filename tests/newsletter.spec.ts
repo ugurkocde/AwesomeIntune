@@ -8,7 +8,9 @@ import archive from "../data/newsletter/editions.json" with { type: "json" };
 const canonical = "https://newsletter.awesomeintune.com";
 const newsletter = "http://newsletter.localhost:3100";
 const headers = { host: "newsletter.awesomeintune.com" };
-const firstIssue = "/issues/2026-08-11";
+const legacyIssue = "/issues/2026-08-11";
+const newestFirst = [...archive].sort((a, b) => b.date.localeCompare(a.date));
+const latestIssue = newestFirst[0]!;
 
 test("maps the newsletter host, public assets, feeds, and canonical routes", async ({
   request,
@@ -21,12 +23,12 @@ test("maps the newsletter host, public assets, feeds, and canonical routes", asy
   expect(await home.text()).toContain(`nonce="${nonce}"`);
   expect(await home.text()).toContain(canonical);
 
-  const issue = await request.get(firstIssue, { headers });
+  const issue = await request.get(legacyIssue, { headers });
   expect(issue.status()).toBe(200);
   expect(await issue.text()).toContain(
     "MemberOf rules stop updating November 3",
   );
-  expect(await issue.text()).toContain(`${canonical}${firstIssue}`);
+  expect(await issue.text()).toContain(`${canonical}${legacyIssue}`);
 
   for (const edition of archive) {
     const pdf = await request.get(`/${edition.pdf}`, { headers });
@@ -57,13 +59,15 @@ test("maps the newsletter host, public assets, feeds, and canonical routes", asy
   const feed = await request.get("/feed.xml", { headers });
   expect(feed.status()).toBe(200);
   expect(feed.headers()["content-type"]).toContain("application/rss+xml");
-  expect(await feed.text()).toContain(`<link>${canonical}${firstIssue}</link>`);
+  expect(await feed.text()).toContain(
+    `<link>${canonical}${legacyIssue}</link>`,
+  );
   expect((await feed.text()).match(/<item>/g)).toHaveLength(archive.length);
 
   const sitemap = await request.get("/sitemap.xml", { headers });
   expect(sitemap.status()).toBe(200);
   expect(await sitemap.text()).toContain(
-    `<loc>${canonical}${firstIssue}</loc>`,
+    `<loc>${canonical}${legacyIssue}</loc>`,
   );
 
   const missing = await request.get("/issues/1900-01-01", { headers });
@@ -116,12 +120,7 @@ for (const theme of ["light", "dark"] as const) {
         .evaluateAll((nodes) =>
           nodes.map((node) => node.getAttribute("datetime")),
         ),
-    ).toEqual(
-      archive
-        .map(({ date }) => date)
-        .sort()
-        .reverse(),
-    );
+    ).toEqual(newestFirst.map(({ date }) => date));
     await expect(
       archiveRegion.getByText("Published as Intune Weekly", { exact: true }),
     ).toHaveCount(
@@ -133,16 +132,12 @@ for (const theme of ["light", "dark"] as const) {
       await pdfLinks.evaluateAll((links) =>
         links.map((link) => link.getAttribute("href")),
       ),
-    ).toEqual(
-      [...archive]
-        .sort((a, b) => b.date.localeCompare(a.date))
-        .map(({ pdf }) => `/${pdf}`),
-    );
+    ).toEqual(newestFirst.map(({ pdf }) => `/${pdf}`));
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     await expect
       .poll(() =>
         page
-          .getByRole("img", { name: "Intune Weekly issue cover" })
+          .getByRole("img", { name: `${latestIssue.brand} issue cover` })
           .evaluate(
             (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
           ),
@@ -162,7 +157,7 @@ for (const theme of ["light", "dark"] as const) {
       });
     }
 
-    await archiveRegion.locator(`a[href="${firstIssue}"]`).click();
+    await archiveRegion.locator(`a[href="${legacyIssue}"]`).click();
 
     await expect(
       page.getByRole("heading", { name: "On the radar" }),

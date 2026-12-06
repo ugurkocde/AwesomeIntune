@@ -1,11 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { NEWSLETTER_ORIGIN } from "~/lib/newsletter";
 import { isNewsletterHost, newsletterOrigin } from "~/lib/newsletter-host";
+import {
+  NEWSLETTER_ORIGIN,
+  NEWSLETTER_PREFIX,
+  newsletterExactRoutes,
+  newsletterRouteRoots,
+} from "~/lib/newsletter-routing.js";
 
 const MAIN_ORIGIN = "https://www.awesomeintune.com";
-const prefix = "/newsletter";
-const newsletterRoutes =
-  /^\/(?:issues(?:\/|$)|editions(?:\/|$)|(?:feed\.xml|sitemap\.xml|robots\.txt|confirm|unsubscribe)$)/;
 const sharedAssets =
   /^\/(?:favicon[^/]*|apple-touch-icon\.png|awesome-a-512\.png|site\.webmanifest|ugur-labs-logo(?:-dark)?\.svg)$/;
 const staticFile =
@@ -27,13 +29,26 @@ function redirect(pathname: string, search: string, origin: string) {
 export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const newsletter = isNewsletterHost(request.headers.get("host") ?? "");
-  if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
+  if (
+    pathname === NEWSLETTER_PREFIX ||
+    pathname.startsWith(`${NEWSLETTER_PREFIX}/`)
+  ) {
     const origin = newsletter ? newsletterOrigin(request) : NEWSLETTER_ORIGIN;
-    return redirect(pathname.slice(prefix.length) || "/", search, origin);
+    return redirect(
+      pathname.slice(NEWSLETTER_PREFIX.length) || "/",
+      search,
+      origin,
+    );
   }
 
   if (newsletter && sharedAssets.test(pathname)) return NextResponse.next();
-  if (newsletter && pathname !== "/" && !newsletterRoutes.test(pathname)) {
+  if (
+    newsletter &&
+    !newsletterExactRoutes.includes(pathname) &&
+    !newsletterRouteRoots.some(
+      (root) => pathname === root || pathname.startsWith(`${root}/`),
+    )
+  ) {
     return redirect(pathname, search, MAIN_ORIGIN);
   }
 
@@ -71,16 +86,8 @@ export function middleware(request: NextRequest) {
   requestHeaders.set("content-security-policy", csp);
 
   requestHeaders.delete("x-newsletter-page");
-  const options = { request: { headers: requestHeaders } };
-  let response;
-  if (newsletter) {
-    requestHeaders.set("x-newsletter-page", "1");
-    const url = request.nextUrl.clone();
-    url.pathname = pathname === "/" ? prefix : `${prefix}${pathname}`;
-    response = NextResponse.rewrite(url, options);
-  } else {
-    response = NextResponse.next(options);
-  }
+  if (newsletter) requestHeaders.set("x-newsletter-page", "1");
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("content-security-policy", csp);
   return response;
 }
