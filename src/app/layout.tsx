@@ -16,23 +16,24 @@ import {
 } from "~/lib/structured-data";
 import { STATIC_PAGES_LAST_MODIFIED } from "~/lib/constants";
 import { getAllTools } from "~/lib/tools.server";
+import { NEWSLETTER_NAME } from "~/lib/newsletter";
 import { THEME_STORAGE_KEY } from "~/lib/theme";
 
-// Outfit - Display font (similar to Cabinet Grotesk)
+// Outfit display font (similar to Cabinet Grotesk)
 const outfit = Outfit({
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
 });
 
-// DM Sans - Body font (similar to Satoshi)
+// DM Sans body font (similar to Satoshi)
 const dmSans = DM_Sans({
   subsets: ["latin"],
   variable: "--font-body",
   display: "swap",
 });
 
-// JetBrains Mono - Monospace font
+// JetBrains Mono monospace font
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
@@ -67,7 +68,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://www.awesomeintune.com"),
   title: "Microsoft Intune Tools & PowerShell Scripts Directory",
   description:
-    "Discover free Microsoft Intune tools, PowerShell scripts, and automation resources. The largest community-curated directory for IT professionals - featuring troubleshooting, reporting, packaging, and endpoint management tools.",
+    "Discover free Microsoft Intune tools, PowerShell scripts, and automation resources. The largest community-curated directory for IT professionals featuring troubleshooting, reporting, packaging, and endpoint management tools.",
   keywords: [
     "Microsoft Intune",
     "Intune tools",
@@ -96,13 +97,13 @@ export const metadata: Metadata = {
     siteName: "Awesome Intune",
     title: "Microsoft Intune Tools & PowerShell Scripts Directory",
     description:
-      "Discover free Microsoft Intune tools and PowerShell scripts. The largest community-curated directory for IT professionals - troubleshooting, reporting, packaging, and automation.",
+      "Discover free Microsoft Intune tools and PowerShell scripts. The largest community-curated directory for IT professionals covering troubleshooting, reporting, packaging, and automation.",
     images: [
       {
         url: "/api/og?title=Awesome%20Intune&category=automation",
         width: 1200,
         height: 630,
-        alt: "Awesome Intune - The Largest Microsoft Intune Tools Directory",
+        alt: "Awesome Intune: The Largest Microsoft Intune Tools Directory",
       },
     ],
   },
@@ -142,7 +143,10 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   // Nonce set by src/middleware.ts, applied to the inline scripts below.
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const requestHeaders = await headers();
+  const nonce = requestHeaders.get("x-nonce") ?? undefined;
+  const newsletter = requestHeaders.get("x-newsletter-page") === "1";
+  const subscriptionPage = requestHeaders.get("x-subscription-page") === "1";
 
   const organizationSchema = generateOrganizationStructuredData();
   const websiteSchema = generateWebsiteWithSearchActionStructuredData();
@@ -174,7 +178,7 @@ export default async function RootLayout({
         {/* Citation meta tags for GEO (Generative Engine Optimization) */}
         <meta
           name="citation_title"
-          content="Awesome Intune - Microsoft Intune Tools Directory"
+          content="Awesome Intune: Microsoft Intune Tools Directory"
         />
         <meta name="citation_author" content="Ugur Koc" />
         <meta name="citation_publication_date" content="2024" />
@@ -189,13 +193,13 @@ export default async function RootLayout({
           rel="alternate"
           type="text/plain"
           href="/llms.txt"
-          title="LLMs.txt - AI Crawler Instructions"
+          title="LLMs.txt: AI Crawler Instructions"
         />
         <link
           rel="alternate"
           type="application/rss+xml"
           href="/feed.xml"
-          title="Awesome Intune - New tools"
+          title={newsletter ? NEWSLETTER_NAME : "Awesome Intune new tools"}
         />
         <script
           type="application/ld+json"
@@ -204,21 +208,28 @@ export default async function RootLayout({
             __html: JSON.stringify(siteGraphSchema),
           }}
         />
-        {/* Plausible Analytics */}
-        <Script
-          defer
-          nonce={nonce}
-          data-domain="awesomeintune.com"
-          src="https://plausible.io/js/pa-ZkotnMeJMBNcsN6hBD9x1.js"
-          strategy="afterInteractive"
-        />
-        <Script id="plausible-init" strategy="afterInteractive" nonce={nonce}>
-          {`
-            window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) };
-            plausible.init = plausible.init || function(i) { plausible.o = i || {} };
-            plausible.init();
-          `}
-        </Script>
+        {!subscriptionPage && (
+          <>
+            <Script
+              defer
+              nonce={nonce}
+              data-domain="awesomeintune.com"
+              src="https://plausible.io/js/pa-ZkotnMeJMBNcsN6hBD9x1.js"
+              strategy="afterInteractive"
+            />
+            <Script
+              id="plausible-init"
+              strategy="afterInteractive"
+              nonce={nonce}
+            >
+              {`
+                window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) };
+                plausible.init = plausible.init || function(i) { plausible.o = i || {} };
+                plausible.init();
+              `}
+            </Script>
+          </>
+        )}
       </head>
       <body className="flex min-h-screen flex-col">
         <a
@@ -227,15 +238,15 @@ export default async function RootLayout({
         >
           Skip to content
         </a>
-        <Header />
+        <Header newsletter={newsletter} />
         <Suspense fallback={null}>
           <SubscriptionToast />
         </Suspense>
         <main id="main-content" className="relative z-10 flex-1">
           {children}
         </main>
-        <Footer />
-        <FloatingSubscribe />
+        <Footer newsletter={newsletter} subscriptionPage={subscriptionPage} />
+        {!newsletter && !subscriptionPage && <FloatingSubscribe />}
       </body>
     </html>
   );

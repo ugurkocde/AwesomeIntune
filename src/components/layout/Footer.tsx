@@ -7,11 +7,17 @@ import { COMMUNITY_URL, GITHUB_REPO_URL, SITE_CONFIG } from "~/lib/constants";
 import { SubscribeForm } from "~/components/newsletter/SubscribeForm";
 import { trackSponsorClick } from "~/lib/plausible";
 
-export function Footer() {
+export function Footer({
+  newsletter = false,
+  subscriptionPage = false,
+}: {
+  newsletter?: boolean;
+  subscriptionPage?: boolean;
+}) {
+  const mainUrl = newsletter ? SITE_CONFIG.url : "";
   const currentYear = new Date().getFullYear();
   const pathname = usePathname();
-  const isPickPage = pathname === "/pick";
-  const showNewsletter = !isPickPage;
+  const showDirectoryExtras = !newsletter && pathname !== "/pick";
 
   return (
     <footer
@@ -23,11 +29,14 @@ export function Footer() {
     >
       <div className="container-main pt-12 pb-6 md:pt-16 md:pb-8">
         <div
-          className={`grid gap-8 md:grid-cols-2 ${isPickPage ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}
+          className={`grid gap-8 md:grid-cols-2 ${showDirectoryExtras ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
         >
           {/* Brand Column */}
           <div className="space-y-4">
-            <Link href="/" className="inline-flex items-center gap-3">
+            <Link
+              href={`${mainUrl}/`}
+              className="inline-flex items-center gap-3"
+            >
               <Image
                 src="/awesome-a-512.png"
                 alt=""
@@ -49,7 +58,7 @@ export function Footer() {
             >
               {SITE_CONFIG.description}
             </p>
-            {showNewsletter && (
+            {showDirectoryExtras && !subscriptionPage && (
               <div className="pt-2">
                 <p
                   className="mb-2 text-xs font-medium tracking-wide uppercase"
@@ -72,63 +81,63 @@ export function Footer() {
             </h3>
             <nav className="flex flex-col gap-2">
               <Link
-                href="/#tools"
+                href={`${mainUrl}/#tools`}
                 className="text-sm transition-colors hover:text-[var(--accent-primary)]"
                 style={{ color: "var(--text-secondary)" }}
               >
                 Browse All Tools
               </Link>
               <Link
-                href="/submit"
+                href={`${mainUrl}/submit`}
                 className="text-sm transition-colors hover:text-[var(--accent-primary)]"
                 style={{ color: "var(--text-secondary)" }}
               >
                 Submit a Tool
               </Link>
               <Link
-                href="/ideas"
+                href={`${mainUrl}/ideas`}
                 className="text-sm transition-colors hover:text-[var(--accent-primary)]"
                 style={{ color: "var(--text-secondary)" }}
               >
                 Tool Ideas
               </Link>
               <Link
-                href="/pick"
+                href={`${mainUrl}/pick`}
                 className="text-sm transition-colors hover:text-[var(--accent-primary)]"
                 style={{ color: "var(--text-secondary)" }}
               >
                 Awesome Pick
               </Link>
               <Link
-                href="/stats"
+                href={`${mainUrl}/stats`}
                 className="text-sm transition-colors hover:text-[var(--accent-primary)]"
                 style={{ color: "var(--text-secondary)" }}
               >
                 Directory Stats
               </Link>
               <Link
-                href="/compare"
+                href={`${mainUrl}/compare`}
                 className="text-sm transition-colors hover:text-[var(--accent-primary)]"
                 style={{ color: "var(--text-secondary)" }}
               >
                 Compare Tools
               </Link>
               <Link
-                href="/my-tools"
+                href={`${mainUrl}/my-tools`}
                 className="text-sm transition-colors hover:text-[var(--accent-primary)]"
                 style={{ color: "var(--text-secondary)" }}
               >
                 My Tools
               </Link>
               <Link
-                href="/authors"
+                href={`${mainUrl}/authors`}
                 className="text-sm transition-colors hover:text-[var(--accent-primary)]"
                 style={{ color: "var(--text-secondary)" }}
               >
                 Contributors
               </Link>
               <Link
-                href="/developers"
+                href={`${mainUrl}/developers`}
                 className="text-sm transition-colors hover:text-[var(--accent-primary)]"
                 style={{ color: "var(--text-secondary)" }}
               >
@@ -144,21 +153,21 @@ export function Footer() {
                 Report an Issue
               </a>
               <Link
-                href="/privacy"
+                href={`${mainUrl}/privacy`}
                 className="text-sm transition-colors hover:text-[var(--accent-primary)]"
                 style={{ color: "var(--text-secondary)" }}
               >
                 Privacy Policy
               </Link>
               <Link
-                href="/legal"
+                href={`${mainUrl}/legal`}
                 className="text-sm transition-colors hover:text-[var(--accent-primary)]"
                 style={{ color: "var(--text-secondary)" }}
               >
                 Legal Notice
               </Link>
               <Link
-                href="/terms"
+                href={`${mainUrl}/terms`}
                 className="text-sm transition-colors hover:text-[var(--accent-primary)]"
                 style={{ color: "var(--text-secondary)" }}
               >
@@ -240,7 +249,7 @@ export function Footer() {
           </div>
 
           {/* Sponsors Column */}
-          {!isPickPage && (
+          {showDirectoryExtras && (
             <div className="space-y-4">
               <h3
                 className="font-display text-sm font-semibold tracking-wide uppercase"
@@ -258,14 +267,14 @@ export function Footer() {
                 >
                   <Image
                     src="/sponsors/eido-light.svg"
-                    alt="eido - Sponsor"
+                    alt="eido sponsor"
                     width={86}
                     height={29}
                     className="sponsor-logo-dark h-auto w-[68px] opacity-70 transition-opacity duration-300 group-hover:opacity-100 sm:w-[86px]"
                   />
                   <Image
                     src="/sponsors/eido-dark.svg"
-                    alt="eido - Sponsor"
+                    alt="eido sponsor"
                     width={86}
                     height={29}
                     className="sponsor-logo-light h-auto w-[68px] transition-opacity duration-300 group-hover:opacity-100 sm:w-[86px]"
@@ -280,14 +289,14 @@ export function Footer() {
                 >
                   <Image
                     src="/sponsors/zerotouch-light.png"
-                    alt="ZeroTouch - Sponsor"
+                    alt="ZeroTouch sponsor"
                     width={125}
                     height={50}
                     className="sponsor-logo-dark h-[38px] w-auto opacity-70 transition-opacity duration-300 group-hover:opacity-100 sm:h-[50px]"
                   />
                   <Image
                     src="/sponsors/zerotouch-dark.png"
-                    alt="ZeroTouch - Sponsor"
+                    alt="ZeroTouch sponsor"
                     width={125}
                     height={50}
                     className="sponsor-logo-light h-[38px] w-auto transition-opacity duration-300 group-hover:opacity-100 sm:h-[50px]"
@@ -302,7 +311,7 @@ export function Footer() {
                 >
                   <Image
                     src="/sponsors/devote.png"
-                    alt="Devote - Sponsor"
+                    alt="Devote sponsor"
                     width={441}
                     height={520}
                     className="sponsor-logo-on-dark h-[38px] w-auto opacity-70 transition-[filter,opacity] duration-300 group-hover:opacity-100 sm:h-[50px]"
@@ -317,7 +326,7 @@ export function Footer() {
                 >
                   <Image
                     src="/sponsors/devicie.png"
-                    alt="Devicie - Sponsor"
+                    alt="Devicie sponsor"
                     width={95}
                     height={34}
                     className="sponsor-logo-monochrome h-[27px] w-auto opacity-60 brightness-0 transition-opacity duration-300 group-hover:opacity-100 sm:h-[34px]"
@@ -332,7 +341,7 @@ export function Footer() {
                 >
                   <Image
                     src="/sponsors/algiz.png"
-                    alt="Algiz Technology - Sponsor"
+                    alt="Algiz Technology sponsor"
                     width={520}
                     height={197}
                     className="sponsor-logo-on-dark h-[27px] w-auto opacity-70 transition-[filter,opacity] duration-300 group-hover:opacity-100 sm:h-[34px]"
@@ -348,7 +357,7 @@ export function Footer() {
           className="mt-12 border-t pt-6"
           style={{ borderColor: "var(--border-subtle)" }}
         >
-          {/* Disclaimer - subtle fine print */}
+          {/* Site disclaimer */}
           <p
             className="mb-4 text-center text-[11px] tracking-wide"
             style={{ color: "var(--text-tertiary)" }}

@@ -3,9 +3,36 @@
  * for Docker builds.
  */
 import "./src/env.js";
+import {
+  newsletterExactRoutes,
+  newsletterHosts,
+  newsletterInternalPathname,
+  newsletterRouteRoots,
+} from "./src/lib/newsletter-routing.js";
 
 /** @type {import("next").NextConfig} */
 const config = {
+  allowedDevOrigins: [
+    "newsletter.localhost",
+    ...(process.env.NEWSLETTER_HOST ? [process.env.NEWSLETTER_HOST] : []),
+  ],
+  async rewrites() {
+    const host = newsletterHosts()
+      .map((hostname) => hostname.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .join("|");
+    const sources = [
+      ...newsletterExactRoutes,
+      ...newsletterRouteRoots.map((root) => `${root}/:path*`),
+    ];
+    // Apply after middleware and before the main site's public files and pages.
+    return {
+      beforeFiles: sources.map((source) => ({
+        source,
+        has: [{ type: "host", value: `(?:${host})` }],
+        destination: newsletterInternalPathname(source),
+      })),
+    };
+  },
   images: {
     remotePatterns: [
       {
@@ -19,22 +46,6 @@ const config = {
         pathname: "/**",
       },
     ],
-  },
-  async redirects() {
-    return [
-      // The directory now lives on the homepage. Exact match only, so tool
-      // detail (/tools/[id]) and category (/tools/category/[c]) pages are kept.
-      {
-        source: "/tools",
-        destination: "/",
-        permanent: true,
-      },
-      {
-        source: "/tools/pppc-builder-for-macos",
-        destination: "/tools/macpppc",
-        permanent: true,
-      },
-    ];
   },
   async headers() {
     return [

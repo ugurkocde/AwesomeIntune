@@ -1,73 +1,52 @@
-import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
 import { supabase } from "~/lib/supabase";
 import { env } from "~/env";
+import { newsletterOrigin } from "~/lib/newsletter-host";
+import { UNSUBSCRIBE_LISTS } from "~/lib/subscription";
 
-// GET - Redirect to the confirmation page so link prefetchers and email
-// scanners cannot unsubscribe people by simply following the link
+const unsubscribeRequest = z.object({
+  token: z.uuid(),
+  list: z.enum(UNSUBSCRIBE_LISTS).default("tools"),
+});
+
 export function GET(request: NextRequest) {
-  const token = request.nextUrl.searchParams.get("token") ?? "";
-
-  return NextResponse.redirect(
-    `${env.NEXT_PUBLIC_SITE_URL}/unsubscribe?token=${encodeURIComponent(token)}`
-  );
+  const params = request.nextUrl.searchParams;
+  const list = params.get("list") ?? "tools";
+  const origin =
+    list === "newsletter"
+      ? newsletterOrigin(request)
+      : env.NEXT_PUBLIC_SITE_URL;
+  const url = new URL("/unsubscribe", origin);
+  url.searchParams.set("token", params.get("token") ?? "");
+  url.searchParams.set("list", list);
+  return NextResponse.redirect(url);
 }
 
-async function getTokenFromRequest(request: NextRequest): Promise<string | null> {
-  // Token in the query string covers both the confirmation page and
-  // RFC 8058 one-click unsubscribe (List-Unsubscribe-Post)
-  const queryToken = request.nextUrl.searchParams.get("token");
-  if (queryToken) return queryToken;
-
-  // Fall back to a JSON body
-  try {
-    const body = (await request.json()) as { token?: string };
-    if (body.token && typeof body.token === "string") {
-      return body.token;
-    }
-  } catch {
-    // No parseable body
-  }
-
-  return null;
-}
-
-// POST - Perform the unsubscribe (confirmation page button and RFC 8058
-// one-click unsubscribe)
 export async function POST(request: NextRequest) {
-  const token = await getTokenFromRequest(request);
+  const params = request.nextUrl.searchParams;
+  const input = unsubscribeRequest.safeParse(
+    params.has("token")
+      ? { token: params.get("token"), list: params.get("list") ?? undefined }
+      : await request.json().catch(() => null),
+  );
 
-  if (!token) {
+  if (!input.success) {
     return NextResponse.json(
-      { error: "Missing unsubscribe token" },
-      { status: 400 }
+      { error: "Invalid unsubscribe link." },
+      { status: 400 },
     );
   }
 
-  // Find and delete subscriber by unsubscribe token
-  const { data: subscriber, error: findError } = await supabase
-    .from("subscribers")
-    .select("id")
-    .eq("unsubscribe_token", token)
-    .single();
-
-  if (findError || !subscriber) {
-    return NextResponse.json(
-      { error: "Invalid or expired unsubscribe token" },
-      { status: 400 }
-    );
-  }
-
-  const { error: deleteError } = await supabase
-    .from("subscribers")
-    .delete()
-    .eq("id", subscriber.id);
-
-  if (deleteError) {
-    console.error("Failed to unsubscribe:", deleteError);
+  const { error } = await supabase.rpc("unsubscribe_from_list", {
+    p_token: input.data.token,
+    p_list: input.data.list,
+  });
+  if (error) {
+    console.error("Failed to unsubscribe:", error.code);
     return NextResponse.json(
       { error: "Failed to unsubscribe. Please try again." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 

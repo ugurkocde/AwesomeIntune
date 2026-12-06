@@ -3,7 +3,7 @@ import { env } from "~/env";
 
 export const supabase = createClient(
   env.SUPABASE_URL,
-  env.SUPABASE_SERVICE_ROLE_KEY
+  env.SUPABASE_SERVICE_ROLE_KEY,
 );
 
 export interface Subscriber {
@@ -13,6 +13,11 @@ export interface Subscriber {
   confirmed: boolean;
   confirmation_token: string;
   unsubscribe_token: string;
+  tool_alerts: boolean;
+  newsletter: boolean;
+  newsletter_opted_in_at: string | null;
+  newsletter_token: string;
+  newsletter_unsubscribe_token: string;
 }
 
 export interface SentNotification {

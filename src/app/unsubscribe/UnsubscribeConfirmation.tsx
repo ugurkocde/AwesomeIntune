@@ -1,103 +1,84 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { SUBSCRIPTION_LABELS, type UnsubscribeList } from "~/lib/subscription";
 
-type Status = "idle" | "loading" | "done" | "error";
-
-export function UnsubscribeConfirmation({ token }: { token: string }) {
-  const [status, setStatus] = useState<Status>(token ? "idle" : "error");
-  const [errorMessage, setErrorMessage] = useState(
-    token ? "" : "This unsubscribe link is missing its token."
+export function UnsubscribeConfirmation({
+  token,
+  list,
+}: {
+  token: string;
+  list: UnsubscribeList;
+}) {
+  const [selected, setSelected] = useState(list);
+  const [loading, setLoading] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState(
+    token ? "" : "This unsubscribe link is invalid.",
   );
 
-  const handleUnsubscribe = async () => {
-    setStatus("loading");
+  async function handleUnsubscribe(event: React.FormEvent) {
+    event.preventDefault();
+    if (!token || loading) return;
+
+    setLoading(true);
+    setError("");
 
     try {
       const response = await fetch("/api/unsubscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token }),
+        body: JSON.stringify({ token, list: selected }),
       });
-
-      const data = (await response.json()) as {
-        success?: boolean;
-        error?: string;
-      };
-
-      if (response.ok && data.success) {
-        setStatus("done");
-      } else {
-        setErrorMessage(
-          data.error ?? "Failed to unsubscribe. Please try again."
-        );
-        setStatus("error");
-      }
+      if (!response.ok) throw new Error("Unsubscribe request failed");
+      setDone(true);
     } catch {
-      setErrorMessage("Failed to unsubscribe. Please try again.");
-      setStatus("error");
+      setError("Failed to unsubscribe. Please try again.");
+    } finally {
+      setLoading(false);
     }
-  };
+  }
 
   return (
-    <section className="flex min-h-screen items-center justify-center px-4 pt-32 pb-20">
-      <div
-        className="w-full max-w-md rounded-2xl p-8 text-center"
-        style={{
-          background: "var(--bg-secondary)",
-          border: "1px solid var(--border-subtle)",
-        }}
-      >
+    <section className="container-main flex min-h-[65vh] items-center justify-center pt-32 pb-16">
+      <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-8 text-center">
         <h1
-          className="mb-3 text-2xl font-semibold"
-          style={{ color: "var(--text-primary)" }}
+          aria-live="polite"
+          className="font-display mb-3 text-3xl font-semibold"
         >
-          {status === "done" ? "You are unsubscribed" : "Unsubscribe"}
+          {done ? "Unsubscribe request processed" : "Unsubscribe"}
         </h1>
-
-        {status === "done" ? (
-          <>
-            <p className="mb-8 text-sm" style={{ color: "var(--text-secondary)" }}>
-              You will no longer receive email notifications from Awesome
-              Intune. You can sign up again anytime.
-            </p>
-            <Link href="/" className="btn btn-primary">
-              Back to Home
-            </Link>
-          </>
-        ) : (
-          <>
-            <p className="mb-8 text-sm" style={{ color: "var(--text-secondary)" }}>
-              Click the button below to stop receiving email notifications
-              about new tools on Awesome Intune.
-            </p>
-
-            {status === "error" && (
-              <p className="mb-6 text-sm" style={{ color: "var(--text-secondary)" }}>
-                {errorMessage}
-              </p>
-            )}
-
-            <div className="flex items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => void handleUnsubscribe()}
-                disabled={status === "loading" || !token}
-                className="btn btn-primary"
-                style={
-                  status === "loading" || !token
-                    ? { opacity: 0.6, cursor: "not-allowed" }
-                    : undefined
-                }
+        {!done && token && (
+          <form onSubmit={handleUnsubscribe} className="space-y-5">
+            <label className="block text-left text-sm text-[var(--text-secondary)]">
+              Stop receiving
+              <select
+                className="input mt-2 w-full"
+                value={selected}
+                disabled={loading}
+                onChange={(event) => {
+                  setSelected(event.target.value === "all" ? "all" : list);
+                }}
               >
-                {status === "loading" ? "Unsubscribing..." : "Unsubscribe"}
-              </button>
-              <Link href="/" className="btn btn-secondary">
-                Cancel
-              </Link>
-            </div>
-          </>
+                {list !== "all" && (
+                  <option value={list}>{SUBSCRIPTION_LABELS[list]}</option>
+                )}
+                <option value="all">{SUBSCRIPTION_LABELS.all}</option>
+              </select>
+            </label>
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn btn-primary"
+            >
+              {loading ? "Unsubscribing…" : "Unsubscribe"}
+            </button>
+          </form>
+        )}
+        {error && (
+          <p role="alert" className="mt-4 text-[var(--signal-error)]">
+            {error}
+          </p>
         )}
       </div>
     </section>
