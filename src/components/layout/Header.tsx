@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { COMMUNITY_URL, GITHUB_REPO_URL } from "~/lib/constants";
+import { COMMUNITY_URL, GITHUB_REPO_URL, SITE_CONFIG } from "~/lib/constants";
 import { ChangelogBell } from "./ChangelogBell";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -89,7 +89,8 @@ function PickDiamond({ large = false }: { large?: boolean }) {
   );
 }
 
-export function Header() {
+export function Header({ newsletter = false }: { newsletter?: boolean }) {
+  const mainUrl = newsletter ? SITE_CONFIG.url : "";
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -148,7 +149,7 @@ export function Header() {
           className="flex h-[68px] items-center justify-between"
         >
           <Link
-            href="/"
+            href={`${mainUrl}/`}
             className="flex items-center gap-2.5"
             aria-label="Awesome Intune home"
           >
@@ -167,7 +168,7 @@ export function Header() {
           </Link>
 
           <div className="hidden items-center gap-1 xl:flex">
-            {pathname !== "/" && <HeaderSearch />}
+            {!newsletter && pathname !== "/" && <HeaderSearch />}
             {navItems.map((item) => {
               const active =
                 item.href !== "/#tools" && pathname.startsWith(item.href);
@@ -175,7 +176,7 @@ export function Header() {
               return (
                 <Link
                   key={item.href}
-                  href={item.href}
+                  href={`${mainUrl}${item.href}`}
                   aria-current={active ? "page" : undefined}
                   className={`inline-flex min-h-11 items-center rounded-[10px] px-3.5 py-2 text-[13px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 ${
                     featured
@@ -231,7 +232,7 @@ export function Header() {
               GitHub
             </a>
             <Link
-              href="/my-tools"
+              href={`${mainUrl}/my-tools`}
               className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
               aria-label="My tools"
               title="My tools"
@@ -253,7 +254,7 @@ export function Header() {
             <ChangelogBell />
             <ThemeToggle />
             <Link
-              href="/submit"
+              href={`${mainUrl}/submit`}
               className="ml-1 inline-flex items-center gap-1.5 rounded-[10px] bg-[var(--accent-solid)] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--accent-solid-hover)]"
             >
               <span aria-hidden="true">＋</span> Add Tool
@@ -264,7 +265,7 @@ export function Header() {
             <ChangelogBell />
             <ThemeToggle />
             <Link
-              href="/submit"
+              href={`${mainUrl}/submit`}
               className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent-solid)] text-lg text-white"
               aria-label="Add a tool"
             >
@@ -309,7 +310,7 @@ export function Header() {
                 return (
                   <Link
                     key={item.href}
-                    href={item.href}
+                    href={`${mainUrl}${item.href}`}
                     aria-current={active ? "page" : undefined}
                     className={`my-1 flex min-h-16 touch-manipulation items-center gap-3 rounded-xl border border-[#63d2fa]/70 bg-[linear-gradient(135deg,#005a9e_0%,#0078d4_55%,#19a7df_100%)] px-3 py-3 text-white shadow-[0_6px_20px_rgba(0,120,212,0.22)] transition-transform duration-200 hover:-translate-y-px hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-primary)] motion-reduce:transform-none motion-reduce:transition-none ${
                       active
@@ -349,7 +350,7 @@ export function Header() {
               return (
                 <Link
                   key={item.href}
-                  href={item.href}
+                  href={`${mainUrl}${item.href}`}
                   aria-current={active ? "page" : undefined}
                   className={`flex min-h-11 items-center rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
                     active
@@ -418,7 +419,7 @@ export function Header() {
               GitHub
             </a>
             <Link
-              href="/my-tools"
+              href={`${mainUrl}/my-tools`}
               className="flex min-h-11 items-center rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
             >
               My tools

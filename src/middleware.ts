@@ -1,4 +1,22 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { NEWSLETTER_ORIGIN } from "~/lib/newsletter";
+import { isNewsletterHost, newsletterOrigin } from "~/lib/newsletter-host";
+
+const MAIN_ORIGIN = "https://www.awesomeintune.com";
+const prefix = "/newsletter";
+const newsletterRoutes =
+  /^\/(?:issues(?:\/|$)|editions(?:\/|$)|(?:feed\.xml|sitemap\.xml|robots\.txt|confirm|unsubscribe)$)/;
+const sharedAssets =
+  /^\/(?:favicon[^/]*|apple-touch-icon\.png|awesome-a-512\.png|site\.webmanifest|ugur-labs-logo(?:-dark)?\.svg)$/;
+const staticFile =
+  /\.(?:png|jpg|jpeg|webp|svg|ico|gif|txt|xml|webmanifest|json|mp4|webm)$/;
+
+function redirect(pathname: string, search: string, origin: string) {
+  const url = new URL(origin);
+  url.pathname = pathname;
+  url.search = search;
+  return NextResponse.redirect(url, 308);
+}
 
 /**
  * Sets a per-request Content-Security-Policy with a nonce so inline scripts do
@@ -7,6 +25,27 @@ import { NextResponse, type NextRequest } from "next/server";
  * on the response header for the browser.
  */
 export function middleware(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const newsletter = isNewsletterHost(request.headers.get("host") ?? "");
+  if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
+    const origin = newsletter ? newsletterOrigin(request) : NEWSLETTER_ORIGIN;
+    return redirect(pathname.slice(prefix.length) || "/", search, origin);
+  }
+
+  if (newsletter && sharedAssets.test(pathname)) return NextResponse.next();
+  if (newsletter && pathname !== "/" && !newsletterRoutes.test(pathname)) {
+    return redirect(pathname, search, MAIN_ORIGIN);
+  }
+
+  if (!newsletter) {
+    if (staticFile.test(pathname)) return NextResponse.next();
+    if (pathname === "/tools" || pathname === "/tools/pppc-builder-for-macos") {
+      const url = request.nextUrl.clone();
+      url.pathname = pathname === "/tools" ? "/" : "/tools/macpppc";
+      return NextResponse.redirect(url, 308);
+    }
+  }
+
   const nonce = btoa(crypto.randomUUID());
   const isDev = process.env.NODE_ENV === "development";
 
@@ -31,14 +70,21 @@ export function middleware(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("content-security-policy", csp);
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  requestHeaders.delete("x-newsletter-page");
+  const options = { request: { headers: requestHeaders } };
+  let response;
+  if (newsletter) {
+    requestHeaders.set("x-newsletter-page", "1");
+    const url = request.nextUrl.clone();
+    url.pathname = pathname === "/" ? prefix : `${prefix}${pathname}`;
+    response = NextResponse.rewrite(url, options);
+  } else {
+    response = NextResponse.next(options);
+  }
   response.headers.set("content-security-policy", csp);
   return response;
 }
 
 export const config = {
-  // Pages only. Skip API routes, Next internals, and static assets.
-  matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|webp|svg|ico|gif|txt|xml|webmanifest|json|mp4|webm)$).*)",
-  ],
+  matcher: ["/((?!api(?:/|$)|_next(?:/|$)).*)"],
 };

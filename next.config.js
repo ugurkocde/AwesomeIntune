@@ -6,6 +6,10 @@ import "./src/env.js";
 
 /** @type {import("next").NextConfig} */
 const config = {
+  allowedDevOrigins: [
+    "newsletter.localhost",
+    ...(process.env.NEWSLETTER_HOST ? [process.env.NEWSLETTER_HOST] : []),
+  ],
   images: {
     remotePatterns: [
       {
@@ -19,22 +23,6 @@ const config = {
         pathname: "/**",
       },
     ],
-  },
-  async redirects() {
-    return [
-      // The directory now lives on the homepage. Exact match only, so tool
-      // detail (/tools/[id]) and category (/tools/category/[c]) pages are kept.
-      {
-        source: "/tools",
-        destination: "/",
-        permanent: true,
-      },
-      {
-        source: "/tools/pppc-builder-for-macos",
-        destination: "/tools/macpppc",
-        permanent: true,
-      },
-    ];
   },
   async headers() {
     return [
