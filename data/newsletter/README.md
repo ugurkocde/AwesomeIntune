@@ -55,32 +55,40 @@ option.
 ## Production database cutover
 
 1. Confirm the linked Supabase project is production and capture its current
-   migration history with `supabase migration list --remote`. Production
-   already has the schema changes from these migrations on `main`. Skip their
-   SQL during the cutover.
+   migration history with `supabase migration list --remote`. Production already
+   has the schema changes from the following migrations. Skip their SQL during
+   the cutover and record their local versions in step 3.
 
-   - `20260909200301_community_metrics.sql` is already recorded in the ledger.
+   - `20260909200301_community_metrics.sql` is already reflected in the schema.
+     The production ledger records it under the legacy version `20260909200421`.
    - `20260919093000_api_rate_limit.sql` created the rate-limit table and
-     function. Its version is missing from the ledger.
+     function (`api_rate_limits` and `consume_rate_limit`). Its version is
+     missing from the ledger.
    - `20260919120000_notification_deliveries.sql` created per-recipient delivery
-     tracking. Its version is missing from the ledger.
+     tracking in `notification_deliveries`. Its version is missing from the
+     ledger.
 
 2. Run only the following SQL files from `supabase/migrations/` using the
    production SQL editor, in this order. Run each file in its own transaction
    and confirm it committed before continuing. On a partial retry, resume from
    the first file whose changes did not commit.
 
+   Production already has `subscribers` and `sent_notifications`. The baseline
+   still needs to run. The `newsletter_send_claims` table is new.
+
    1. `20260919115900_subscriber_tables_baseline.sql`
    2. `20261206124623_subscriber_list_consent.sql`
    3. `20261206124624_newsletter_send_claims.sql`
 
-3. Verify that the three files took effect and that the rate-limit and delivery
-   tracking objects match their existing migrations. Record the five missing
-   versions in the linked production ledger. The repair commands record the
-   versions without executing their SQL. If resuming after a partial repair,
-   run only the commands for versions still missing from the ledger.
+3. Verify that the three files took effect and that the community metrics,
+   rate-limit, and delivery tracking objects match their existing migrations.
+   Record the six missing versions in the linked production ledger. The repair
+   commands record the versions without executing their SQL. If resuming after
+   a partial repair, run only the commands for versions still missing from the
+   ledger.
 
    ```sh
+   supabase migration repair 20260909200301 --status applied --remote
    supabase migration repair 20260919093000 --status applied --remote
    supabase migration repair 20260919115900 --status applied --remote
    supabase migration repair 20260919120000 --status applied --remote
@@ -89,11 +97,20 @@ option.
    ```
 
 4. Run `supabase migration list --remote` again and check that all six versions
-   above appear on both sides. If the ledger also contains older versions with
-   no matching local files, recover and review the original migrations under
-   their existing versions to reconcile the history. Before any generic
-   `supabase db push`, run `supabase db push --remote --dry-run` and confirm that
-   the histories match and the preview proposes only the expected new work.
+   above appear on both sides. The 20 legacy versions, including `20260909200421`,
+   will still appear only in the remote column because their local files are
+   missing. Reconcile those entries before any generic `supabase db push`.
+
+   Prefer recovering and reviewing the original files under their existing
+   versions with `supabase migration fetch --remote`. If the original SQL is
+   unavailable, use
+   `supabase migration repair <version> --status reverted --remote` only after
+   confirming that the schema for that version is captured in the local
+   baseline. This removes the ledger entry and leaves the schema in place.
+
+   After reconciling the entries, run `supabase db push --remote --dry-run` and
+   confirm that the histories agree on applied migrations and the preview
+   proposes only the expected new work.
 
 ## Local verification
 
