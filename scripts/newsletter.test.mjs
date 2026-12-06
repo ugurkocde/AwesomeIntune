@@ -509,6 +509,20 @@ test("requires a PDF digest for new issues before polling publication", async ()
   assert.equal(fetch.mock.callCount(), 0);
 });
 
+test("rejects unknown brands before polling publication with or without a digest", async () => {
+  const fetch = test.mock.fn();
+  for (const pdf_sha256 of [undefined, pendingIssue.pdf_sha256]) {
+    await assert.rejects(
+      waitForPublishedIssue(
+        { ...pendingIssue, brand: "Awesome Intune Newsletter", pdf_sha256 },
+        { fetch, pdfFile },
+      ),
+      /Invalid brand for issue 2026-12-08: Awesome Intune Newsletter/,
+    );
+  }
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
 test("uses a HEAD request for legacy editions without a PDF digest", async () => {
   const legacyIssue = {
     ...pendingIssue,

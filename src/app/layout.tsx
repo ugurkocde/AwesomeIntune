@@ -245,8 +245,8 @@ export default async function RootLayout({
         <main id="main-content" className="relative z-10 flex-1">
           {children}
         </main>
-        <Footer newsletter={newsletter} />
-        {!newsletter && <FloatingSubscribe />}
+        <Footer newsletter={newsletter} subscriptionPage={subscriptionPage} />
+        {!newsletter && !subscriptionPage && <FloatingSubscribe />}
       </body>
     </html>
   );

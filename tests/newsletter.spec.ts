@@ -11,6 +11,8 @@ const headers = { host: "newsletter.awesomeintune.com" };
 const legacyIssue = "/issues/2026-08-11";
 const newestFirst = [...archive].sort((a, b) => b.date.localeCompare(a.date));
 const latestIssue = newestFirst[0]!;
+const testDbUrl = process.env.NEWSLETTER_TEST_DB_URL;
+const testDbKey = process.env.NEWSLETTER_TEST_DB_KEY;
 
 test("maps the newsletter host, public assets, feeds, and canonical routes", async ({
   request,
@@ -84,27 +86,61 @@ test("maps the newsletter host, public assets, feeds, and canonical routes", asy
   );
 });
 
-test("omits analytics scripts from subscription links on both hosts", async ({
-  request,
+test("omits signup widgets and third-party scripts from subscription links on both hosts", async ({
+  page,
 }) => {
   const token = randomUUID();
-  for (const host of ["www.awesomeintune.com", "newsletter.awesomeintune.com"]) {
+  const unexpectedRequests: string[] = [];
+  await page.route(
+    (url) =>
+      url.hostname === "challenges.cloudflare.com" ||
+      url.hostname === "plausible.io" ||
+      url.pathname === "/api/subscriber-count",
+    async (route) => {
+      unexpectedRequests.push(route.request().url());
+      await route.abort();
+    },
+  );
+
+  for (const origin of ["http://localhost:3100", newsletter]) {
     for (const [pathname, list] of [
       ["/confirm", "tools"],
       ["/confirm", "newsletter"],
       ["/unsubscribe", "all"],
     ]) {
-      const response = await request.get(
-        `${pathname}?token=${token}&list=${list}`,
-        { headers: { host } },
-      );
-      expect(response.status()).toBe(200);
-      expect(
-        (await response.text()).match(/plausible\.io\/js\/|plausible-init/g),
-        `${host}${pathname} for the ${list} list`,
-      ).toBeNull();
+      const url = `${origin}${pathname}?token=${token}&list=${list}`;
+      const response = await page.goto(url, { waitUntil: "networkidle" });
+      expect(response?.status()).toBe(200);
+      await expect(
+        page.locator("footer").getByRole("textbox", { name: "Email address" }),
+      ).toHaveCount(0);
+      await expect(
+        page.locator(
+          'script[src*="challenges.cloudflare.com"], script[src*="plausible.io"], #plausible-init',
+        ),
+      ).toHaveCount(0);
+      expect(unexpectedRequests, url).toEqual([]);
     }
   }
+});
+
+test("labels the floating signup as tool alerts", async ({ page }) => {
+  const turnstileScript = "https://challenges.cloudflare.com/turnstile/**";
+  await page.route(turnstileScript, (route) => route.abort());
+  await page.route("https://plausible.io/**", (route) => route.abort());
+  await page.route("**/api/subscriber-count", (route) =>
+    route.fulfill({ json: { count: 0 } }),
+  );
+
+  const challengeRequest = testDbUrl
+    ? undefined
+    : page.waitForRequest(turnstileScript);
+  await page.goto("/");
+  await challengeRequest;
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(
+    page.getByRole("button", { name: "Subscribe to tool alerts", exact: true }),
+  ).toBeVisible();
 });
 
 for (const theme of ["light", "dark"] as const) {
@@ -135,7 +171,7 @@ for (const theme of ["light", "dark"] as const) {
     ).toHaveCount(1);
     await expect(
       page.getByRole("button", { name: "Subscribe", exact: true }),
-    ).toBeEnabled();
+    ).toBeVisible();
 
     const archiveRegion = page.getByRole("region", { name: "Issue archive" });
     expect(
@@ -212,9 +248,6 @@ for (const theme of ["light", "dark"] as const) {
     }
   });
 }
-
-const testDbUrl = process.env.NEWSLETTER_TEST_DB_URL;
-const testDbKey = process.env.NEWSLETTER_TEST_DB_KEY;
 
 test.describe("subscription database integration", () => {
   test.skip(
@@ -407,6 +440,71 @@ test.describe("subscription database integration", () => {
       expect(cleanup.error, testInfo.project.name).toBeNull();
     }
   });
+
+  for (const list of ["newsletter", "tools"]) {
+    test(`repeating a ${list} unsubscribe preserves fresh pending consent`, async ({
+      request,
+    }) => {
+      const db = createClient(testDbUrl!, testDbKey!);
+      const email = `resubscribe-${randomUUID()}@example.test`;
+
+      try {
+        const { data: subscriber, error } = await db
+          .from("subscribers")
+          .insert({
+            email,
+            confirmed: true,
+            tool_alerts: list === "newsletter",
+            newsletter: list === "tools",
+          })
+          .select("unsubscribe_token")
+          .single<{ unsubscribe_token: string }>();
+        expect(error).toBeNull();
+
+        async function requestConfirmation() {
+          const result = await db.rpc("request_subscription", {
+            p_email: email,
+            p_list: list,
+          });
+          expect(result.error).toBeNull();
+          const token: unknown = result.data;
+          if (typeof token !== "string") {
+            throw new Error("Expected a pending confirmation token.");
+          }
+          return token;
+        }
+
+        async function expectConfirmation(token: string, expected: boolean) {
+          const result = await db.rpc("confirm_subscription", {
+            p_token: token,
+            p_list: list,
+          });
+          expect(result.error).toBeNull();
+          expect(result.data).toBe(expected);
+        }
+
+        async function unsubscribe() {
+          const response = await request.post("/api/unsubscribe", {
+            data: { token: subscriber!.unsubscribe_token, list },
+          });
+          expect(response.status()).toBe(200);
+        }
+
+        const initialToken = await requestConfirmation();
+        await unsubscribe();
+        await expectConfirmation(initialToken, false);
+
+        await expectConfirmation(await requestConfirmation(), true);
+        await unsubscribe();
+        const freshToken = await requestConfirmation();
+        await unsubscribe();
+        await expectConfirmation(freshToken, true);
+      } finally {
+        const cleanup = await db.from("subscribers").delete().eq("email", email);
+        expect(cleanup.error).toBeNull();
+      }
+    });
+  }
 
   test("the subscription RPC reuses legacy mixed-case email identities", async () => {
     const db = createClient(testDbUrl!, testDbKey!);

@@ -1,6 +1,8 @@
 alter table public.subscribers
   add column tool_alerts boolean not null default true,
+  add column tool_alerts_unsubscribed boolean not null default false,
   add column newsletter boolean not null default false,
+  add column newsletter_unsubscribed boolean not null default false,
   add column newsletter_opted_in_at timestamptz,
   add column newsletter_token uuid not null default gen_random_uuid(),
   add column newsletter_launch_eligible boolean not null default true;
@@ -51,6 +53,7 @@ begin
     update public.subscribers
     set confirmed = true,
         newsletter = true,
+        newsletter_unsubscribed = false,
         newsletter_opted_in_at = coalesce(newsletter_opted_in_at, now()),
         tool_alerts = coalesce(confirmed, false) and tool_alerts
     where newsletter_token = p_token;
@@ -58,6 +61,7 @@ begin
     update public.subscribers
     set confirmed = true,
         tool_alerts = true,
+        tool_alerts_unsubscribed = false,
         newsletter = coalesce(confirmed, false) and newsletter
     where confirmation_token = p_token;
   else
@@ -84,17 +88,28 @@ begin
     return;
   end if;
 
+  -- A previously applied unsubscribe leaves any newer confirmation valid.
+  if (p_list = 'tools' and subscriber.tool_alerts_unsubscribed)
+    or (p_list = 'newsletter' and subscriber.newsletter_unsubscribed) then
+    return;
+  end if;
+
   if p_list = 'all'
     or (p_list = 'tools' and not subscriber.newsletter)
     or (p_list = 'newsletter' and not subscriber.tool_alerts) then
     delete from public.subscribers where id = subscriber.id;
   elsif p_list = 'tools' then
     update public.subscribers
-    set tool_alerts = false, confirmation_token = gen_random_uuid()
+    set tool_alerts = false,
+        tool_alerts_unsubscribed = true,
+        confirmation_token = gen_random_uuid()
     where id = subscriber.id;
   elsif p_list = 'newsletter' then
     update public.subscribers
-    set newsletter = false, newsletter_opted_in_at = null, newsletter_token = gen_random_uuid()
+    set newsletter = false,
+        newsletter_unsubscribed = true,
+        newsletter_opted_in_at = null,
+        newsletter_token = gen_random_uuid()
     where id = subscriber.id;
   end if;
 end;

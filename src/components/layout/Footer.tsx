@@ -7,7 +7,13 @@ import { COMMUNITY_URL, GITHUB_REPO_URL, SITE_CONFIG } from "~/lib/constants";
 import { SubscribeForm } from "~/components/newsletter/SubscribeForm";
 import { trackSponsorClick } from "~/lib/plausible";
 
-export function Footer({ newsletter = false }: { newsletter?: boolean }) {
+export function Footer({
+  newsletter = false,
+  subscriptionPage = false,
+}: {
+  newsletter?: boolean;
+  subscriptionPage?: boolean;
+}) {
   const mainUrl = newsletter ? SITE_CONFIG.url : "";
   const currentYear = new Date().getFullYear();
   const pathname = usePathname();
@@ -52,7 +58,7 @@ export function Footer({ newsletter = false }: { newsletter?: boolean }) {
             >
               {SITE_CONFIG.description}
             </p>
-            {showDirectoryExtras && (
+            {showDirectoryExtras && !subscriptionPage && (
               <div className="pt-2">
                 <p
                   className="mb-2 text-xs font-medium tracking-wide uppercase"

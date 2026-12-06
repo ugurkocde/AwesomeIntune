@@ -320,7 +320,7 @@ export function FloatingSubscribe() {
                   key="orb"
                   className="floating-subscribe-orb"
                   onClick={handleExpand}
-                  aria-label="Subscribe to newsletter"
+                  aria-label="Subscribe to tool alerts"
                   aria-expanded={false}
                   variants={orbVariants}
                   initial="hidden"

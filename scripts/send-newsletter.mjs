@@ -12,6 +12,11 @@ import {
   unsubscribeLinks,
 } from "./lib/subscriber-email.mjs";
 
+const issuePdfFilenames = new Map([
+  ["Intune Weekly", "intune-weekly.pdf"],
+  ["Awesome Intune", "awesome-intune-newsletter.pdf"],
+]);
+
 export function getNewsletterRecipients(supabase, subscriberId) {
   return getConfirmedSubscribers(supabase, "newsletter", { subscriberId });
 }
@@ -27,13 +32,21 @@ async function verifyLocalIssuePdf(
   issue,
   pdfFile = new URL(`../public/newsletter/${issue.pdf}`, import.meta.url),
 ) {
-  const expectedHash = issue.pdf_sha256;
-  if (issue.brand === "Awesome Intune" && !expectedHash) {
-    throw new Error(`Issue ${issue.date} is missing pdf_sha256.`);
+  const filename = issuePdfFilenames.get(issue.brand);
+  if (!filename) {
+    throw new Error(`Invalid brand for issue ${issue.date}: ${issue.brand}`);
   }
-  if (expectedHash === undefined) {
+  if (issue.pdf !== `editions/${issue.date}/${filename}`) {
+    throw new Error(`Invalid PDF path for issue ${issue.date}`);
+  }
+
+  const expectedHash = issue.pdf_sha256;
+  if (expectedHash === undefined && issue.brand === "Intune Weekly") {
     await access(pdfFile);
     return;
+  }
+  if (!expectedHash) {
+    throw new Error(`Issue ${issue.date} is missing pdf_sha256.`);
   }
 
   const localHash = createHash("sha256")
@@ -158,13 +171,6 @@ async function main() {
     }
   }
 
-  const expectedFilename =
-    issue.brand === "Intune Weekly"
-      ? "intune-weekly.pdf"
-      : "awesome-intune-newsletter.pdf";
-  if (issue.pdf !== `editions/${issue.date}/${expectedFilename}`) {
-    throw new Error(`Invalid PDF path for issue ${issue.date}`);
-  }
   const send = values.send === true;
   if (send) {
     console.log(`Checking public availability for issue ${issue.date}.`);

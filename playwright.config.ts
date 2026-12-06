@@ -53,7 +53,9 @@ export default defineConfig({
         RESEND_API_KEY: "local-test-key",
         RESEND_BASE_URL: "http://127.0.0.1:3103",
         NEXT_PUBLIC_SITE_URL: "http://localhost:3100",
-        NEXT_PUBLIC_TURNSTILE_SITE_KEY: "",
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: testDbUrl
+          ? ""
+          : "1x00000000000000000000AA",
       },
       url: "http://localhost:3100",
       reuseExistingServer: false,
