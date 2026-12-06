@@ -2,12 +2,14 @@ import { readdir, readFile } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { toPlainText } from "@react-email/components";
 import {
   createEmailClients,
   EMAIL_FROM,
   escapeHtml,
   getConfirmedSubscribers,
   getDeliveries,
+  NEWSLETTER_URL,
   notificationKey,
   recordDeliveries,
   sendWithRetry,
@@ -185,6 +187,9 @@ function generateEmailHtml(tools, unsubscribeUrl) {
     <!-- Footer -->
     <div style="text-align: center;">
       <p style="color: #525252; font-size: 13px; line-height: 22px; margin: 0 0 16px;">
+        I also write a weekly Intune newsletter. If you want it, you can subscribe at <a href="${NEWSLETTER_URL}" style="color: #00d4ff; text-decoration: none;">newsletter.awesomeintune.com</a>.
+      </p>
+      <p style="color: #525252; font-size: 13px; line-height: 22px; margin: 0 0 16px;">
         You are receiving this because you subscribed to new tool alerts.<br>
         Know someone who'd find this useful? <a href="${SITE_URL}" style="color: #00d4ff; text-decoration: none;">Share Awesome Intune</a>
       </p>
@@ -237,6 +242,15 @@ export async function sendToolAlerts(
       SITE_URL,
     );
     const html = generateEmailHtml(tools, unsubscribeUrl);
+    const text = toPlainText(html, {
+      selectors: [
+        {
+          selector: `a[href="${NEWSLETTER_URL}"]`,
+          format: "inlineString",
+          options: { string: NEWSLETTER_URL },
+        },
+      ],
+    });
 
     const subject =
       tools.length === 1
@@ -248,6 +262,7 @@ export async function sendToolAlerts(
       to: subscriber.email,
       subject,
       html,
+      text,
       headers,
     };
 
