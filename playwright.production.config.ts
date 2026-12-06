@@ -13,6 +13,7 @@ export default defineConfig({
       "npm run build && npm run start -- --hostname 127.0.0.1 --port 3101",
     env: {
       SKIP_ENV_VALIDATION: "1",
+      OPENAI_API_KEY: "local-test-key",
       SUPABASE_URL: "http://127.0.0.1:3102",
       SUPABASE_SERVICE_ROLE_KEY: "local-test-key",
       RESEND_API_KEY: "local-test-key",

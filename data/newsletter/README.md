@@ -101,16 +101,29 @@ option.
    will still appear only in the remote column because their local files are
    missing. Reconcile those entries before any generic `supabase db push`.
 
-   Prefer recovering and reviewing the original files under their existing
-   versions with `supabase migration fetch --remote`. If the original SQL is
-   unavailable, use
-   `supabase migration repair <version> --status reverted --remote` only after
-   confirming that the schema for that version is captured in the local
-   baseline. This removes the ledger entry and leaves the schema in place.
+   Initialize a Supabase project in a scratch directory with `supabase init`
+   and link it to the verified production project from step 1. Run
+   `supabase migration fetch --remote` from that scratch project so the
+   recovered files stay outside this checkout. Compare each recovered file
+   with the local migrations and retain a single executable version of each
+   schema change. Copy back only reviewed SQL that is still needed for a
+   fresh replay.
 
-   After reconciling the entries, run `supabase db push --remote --dry-run` and
-   confirm that the histories agree on applied migrations and the preview
-   proposes only the expected new work.
+   For community metrics, confirm the recovered `20260909200421` SQL and the
+   production objects match `20260909200301_community_metrics.sql`. Keep the
+   local file and its applied version from step 3. In the linked checkout,
+   remove the duplicate ledger entry with
+   `supabase migration repair 20260909200421 --status reverted --remote`.
+   For other legacy versions, use the same repair only after confirming that
+   their schema changes are fully captured in the local migration history,
+   including when the original SQL is unavailable. The repair removes the
+   ledger entry and leaves the schema in place.
+
+   Replay the reconciled files with `supabase db reset` against a disposable
+   local Supabase stack. Both the fresh local replay and
+   `supabase db push --remote --dry-run` must pass before any generic push.
+   Confirm the histories agree on applied migrations and the dry run proposes
+   only the expected new work.
 
 ## Local verification
 
