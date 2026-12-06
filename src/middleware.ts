@@ -4,6 +4,7 @@ import {
   NEWSLETTER_ORIGIN,
   NEWSLETTER_PREFIX,
   newsletterExactRoutes,
+  newsletterInternalPathname,
   newsletterRouteRoots,
 } from "~/lib/newsletter-routing.js";
 
@@ -12,6 +13,12 @@ const sharedAssets =
   /^\/(?:favicon[^/]*|apple-touch-icon\.png|awesome-a-512\.png|site\.webmanifest|ugur-labs-logo(?:-dark)?\.svg)$/;
 const staticFile =
   /\.(?:png|jpg|jpeg|webp|svg|ico|gif|txt|xml|webmanifest|json|mp4|webm)$/;
+const subscriptionPages = new Set(
+  ["/confirm", "/unsubscribe"].flatMap((pathname) => [
+    pathname,
+    newsletterInternalPathname(pathname),
+  ]),
+);
 
 function redirect(pathname: string, search: string, origin: string) {
   const url = new URL(origin);
@@ -87,6 +94,13 @@ export function middleware(request: NextRequest) {
 
   requestHeaders.delete("x-newsletter-page");
   if (newsletter) requestHeaders.set("x-newsletter-page", "1");
+  const internalPathname = newsletter
+    ? newsletterInternalPathname(pathname)
+    : pathname;
+  requestHeaders.delete("x-subscription-page");
+  if (subscriptionPages.has(internalPathname)) {
+    requestHeaders.set("x-subscription-page", "1");
+  }
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("content-security-policy", csp);
   return response;

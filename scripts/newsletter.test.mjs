@@ -395,8 +395,13 @@ test("email links use list-specific unsubscribe and the signup page", async () =
   );
 });
 
-const publishedPdf = Buffer.from([0x25, 0x50, 0x44, 0x46, 0xff]);
+const pdfFile = new URL(
+  "../public/newsletter/editions/2026-08-11/intune-weekly.pdf",
+  import.meta.url,
+);
+const publishedPdf = await readFile(pdfFile);
 const pendingIssue = {
+  brand: "Awesome Intune",
   date: "2026-12-08",
   headline: "This week in Intune",
   pdf: "editions/2026-12-08/awesome-intune-newsletter.pdf",
@@ -448,6 +453,7 @@ test("waits for the intended issue revision and exact PDF bytes", async () => {
 
   await waitForPublishedIssue(pendingIssue, {
     fetch,
+    pdfFile,
     attempts: 5,
     intervalMs: 0,
   });
@@ -468,6 +474,7 @@ test("waits for the intended issue revision and exact PDF bytes", async () => {
 test("fails when the PDF response remains stale despite returning 200", async () => {
   await assert.rejects(
     waitForPublishedIssue(pendingIssue, {
+      pdfFile,
       fetch: async (url) =>
         new Response(
           url === issuePageUrl ? issueHtml(pendingIssue) : "Stale PDF",
@@ -478,14 +485,43 @@ test("fails when the PDF response remains stale despite returning 200", async ()
   );
 });
 
+test("rejects a local PDF digest mismatch before polling publication", async () => {
+  const fetch = test.mock.fn();
+  await assert.rejects(
+    waitForPublishedIssue(
+      { ...pendingIssue, pdf_sha256: "a".repeat(64) },
+      { fetch, pdfFile },
+    ),
+    /Local PDF for issue 2026-12-08 has SHA-256 [a-f0-9]{64}, expected a{64}/,
+  );
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test("requires a PDF digest for new issues before polling publication", async () => {
+  const fetch = test.mock.fn();
+  await assert.rejects(
+    waitForPublishedIssue(
+      { ...pendingIssue, pdf_sha256: undefined },
+      { fetch, pdfFile },
+    ),
+    /Issue 2026-12-08 is missing pdf_sha256/,
+  );
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
 test("uses a HEAD request for legacy editions without a PDF digest", async () => {
-  const { pdf_sha256: _digest, ...legacyIssue } = pendingIssue;
+  const legacyIssue = {
+    ...pendingIssue,
+    brand: "Intune Weekly",
+    pdf: "editions/2026-12-08/intune-weekly.pdf",
+    pdf_sha256: undefined,
+  };
   const fetch = test.mock.fn(
     async (url) =>
       new Response(url === issuePageUrl ? issueHtml(legacyIssue) : null),
   );
 
-  await waitForPublishedIssue(legacyIssue, { fetch, attempts: 1 });
+  await waitForPublishedIssue(legacyIssue, { fetch, pdfFile, attempts: 1 });
 
   assert.equal(fetch.mock.calls[1].arguments[1].method, "HEAD");
 });
@@ -493,6 +529,7 @@ test("uses a HEAD request for legacy editions without a PDF digest", async () =>
 test("fails when the issue page and PDF return 200 without a revision marker", async () => {
   await assert.rejects(
     waitForPublishedIssue(pendingIssue, {
+      pdfFile,
       fetch: async () => new Response("Existing issue"),
       attempts: 1,
     }),
@@ -505,7 +542,12 @@ test("fails after the last check if an issue link is unavailable", async () => {
     status: url === issuePageUrl ? 204 : 302,
   }));
   await assert.rejects(
-    waitForPublishedIssue(pendingIssue, { fetch, attempts: 2, intervalMs: 0 }),
+    waitForPublishedIssue(pendingIssue, {
+      fetch,
+      pdfFile,
+      attempts: 2,
+      intervalMs: 0,
+    }),
     {
       message: `Issue ${pendingIssue.date} is still unavailable after 2 checks: ${issuePageUrl} (HTTP 204), ${issuePdfUrl} (HTTP 302)`,
     },

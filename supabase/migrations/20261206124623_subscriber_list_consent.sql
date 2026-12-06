@@ -32,7 +32,13 @@ as $$
   on conflict (lower(email)) do update set
     email = excluded.email,
     confirmation_token = coalesce(subscribers.confirmation_token, gen_random_uuid())
-  returning case when p_list = 'newsletter' then newsletter_token else confirmation_token end;
+  returning case
+    when confirmed and (
+      (p_list = 'tools' and tool_alerts) or (p_list = 'newsletter' and newsletter)
+    ) then null
+    when p_list = 'newsletter' then newsletter_token
+    else confirmation_token
+  end;
 $$;
 
 create function public.confirm_subscription(p_token uuid, p_list text)

@@ -56,6 +56,9 @@ export async function POST(request: NextRequest) {
       p_email: email,
       p_list: list,
     });
+    if (!signup.error && signup.data === null) {
+      return NextResponse.json(SUCCESS);
+    }
     const parsedToken = z.uuid().safeParse(signup.data);
     if (signup.error || !parsedToken.success) {
       console.error(

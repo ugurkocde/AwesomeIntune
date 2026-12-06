@@ -23,14 +23,39 @@ function issueLinks(issue) {
   ];
 }
 
+async function verifyLocalIssuePdf(
+  issue,
+  pdfFile = new URL(`../public/newsletter/${issue.pdf}`, import.meta.url),
+) {
+  const expectedHash = issue.pdf_sha256;
+  if (issue.brand === "Awesome Intune" && !expectedHash) {
+    throw new Error(`Issue ${issue.date} is missing pdf_sha256.`);
+  }
+  if (expectedHash === undefined) {
+    await access(pdfFile);
+    return;
+  }
+
+  const localHash = createHash("sha256")
+    .update(await readFile(pdfFile))
+    .digest("hex");
+  if (localHash !== expectedHash) {
+    throw new Error(
+      `Local PDF for issue ${issue.date} has SHA-256 ${localHash}, expected ${expectedHash}.`,
+    );
+  }
+}
+
 export async function waitForPublishedIssue(
   issue,
   {
     fetch: fetchUrl = globalThis.fetch,
+    pdfFile,
     attempts = 30,
     intervalMs = 30_000,
   } = {},
 ) {
+  await verifyLocalIssuePdf(issue, pdfFile);
   const [[, pageUrl], [, pdfUrl]] = issueLinks(issue);
   const revision = newsletterRevision(issue);
   const revisionTag = `<meta name="newsletter-revision" content="${revision}"`;
@@ -140,12 +165,12 @@ async function main() {
   if (issue.pdf !== `editions/${issue.date}/${expectedFilename}`) {
     throw new Error(`Invalid PDF path for issue ${issue.date}`);
   }
-  await access(new URL(`../public/newsletter/${issue.pdf}`, import.meta.url));
-
   const send = values.send === true;
   if (send) {
     console.log(`Checking public availability for issue ${issue.date}.`);
     await waitForPublishedIssue(issue);
+  } else {
+    await verifyLocalIssuePdf(issue);
   }
 
   await runNewsletterDelivery({

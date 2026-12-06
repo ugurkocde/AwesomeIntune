@@ -146,6 +146,7 @@ export default async function RootLayout({
   const requestHeaders = await headers();
   const nonce = requestHeaders.get("x-nonce") ?? undefined;
   const newsletter = requestHeaders.get("x-newsletter-page") === "1";
+  const subscriptionPage = requestHeaders.get("x-subscription-page") === "1";
 
   const organizationSchema = generateOrganizationStructuredData();
   const websiteSchema = generateWebsiteWithSearchActionStructuredData();
@@ -207,21 +208,28 @@ export default async function RootLayout({
             __html: JSON.stringify(siteGraphSchema),
           }}
         />
-        {/* Plausible Analytics */}
-        <Script
-          defer
-          nonce={nonce}
-          data-domain="awesomeintune.com"
-          src="https://plausible.io/js/pa-ZkotnMeJMBNcsN6hBD9x1.js"
-          strategy="afterInteractive"
-        />
-        <Script id="plausible-init" strategy="afterInteractive" nonce={nonce}>
-          {`
-            window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) };
-            plausible.init = plausible.init || function(i) { plausible.o = i || {} };
-            plausible.init();
-          `}
-        </Script>
+        {!subscriptionPage && (
+          <>
+            <Script
+              defer
+              nonce={nonce}
+              data-domain="awesomeintune.com"
+              src="https://plausible.io/js/pa-ZkotnMeJMBNcsN6hBD9x1.js"
+              strategy="afterInteractive"
+            />
+            <Script
+              id="plausible-init"
+              strategy="afterInteractive"
+              nonce={nonce}
+            >
+              {`
+                window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) };
+                plausible.init = plausible.init || function(i) { plausible.o = i || {} };
+                plausible.init();
+              `}
+            </Script>
+          </>
+        )}
       </head>
       <body className="flex min-h-screen flex-col">
         <a

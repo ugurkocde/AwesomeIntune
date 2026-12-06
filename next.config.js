@@ -4,9 +4,9 @@
  */
 import "./src/env.js";
 import {
-  NEWSLETTER_PREFIX,
   newsletterExactRoutes,
   newsletterHosts,
+  newsletterInternalPathname,
   newsletterRouteRoots,
 } from "./src/lib/newsletter-routing.js";
 
@@ -29,8 +29,7 @@ const config = {
       beforeFiles: sources.map((source) => ({
         source,
         has: [{ type: "host", value: `(?:${host})` }],
-        destination:
-          source === "/" ? NEWSLETTER_PREFIX : NEWSLETTER_PREFIX + source,
+        destination: newsletterInternalPathname(source),
       })),
     };
   },

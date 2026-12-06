@@ -11,6 +11,11 @@ export const newsletterExactRoutes = [
   "/unsubscribe",
 ];
 
+/** @param {string} pathname */
+export function newsletterInternalPathname(pathname) {
+  return pathname === "/" ? NEWSLETTER_PREFIX : NEWSLETTER_PREFIX + pathname;
+}
+
 export function newsletterHosts() {
   const configured = process.env.NEWSLETTER_HOST?.toLowerCase();
   return [

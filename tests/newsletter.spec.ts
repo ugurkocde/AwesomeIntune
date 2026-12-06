@@ -22,6 +22,7 @@ test("maps the newsletter host, public assets, feeds, and canonical routes", asy
   expect(nonce).toBeTruthy();
   expect(await home.text()).toContain(`nonce="${nonce}"`);
   expect(await home.text()).toContain(canonical);
+  expect(await home.text()).toContain("plausible-init");
 
   const issue = await request.get(legacyIssue, { headers });
   expect(issue.status()).toBe(200);
@@ -81,6 +82,29 @@ test("maps the newsletter host, public assets, feeds, and canonical routes", asy
   expect(new URL(api.headers().location ?? canonical).pathname).toBe(
     "/confirm",
   );
+});
+
+test("omits analytics scripts from subscription links on both hosts", async ({
+  request,
+}) => {
+  const token = randomUUID();
+  for (const host of ["www.awesomeintune.com", "newsletter.awesomeintune.com"]) {
+    for (const [pathname, list] of [
+      ["/confirm", "tools"],
+      ["/confirm", "newsletter"],
+      ["/unsubscribe", "all"],
+    ]) {
+      const response = await request.get(
+        `${pathname}?token=${token}&list=${list}`,
+        { headers: { host } },
+      );
+      expect(response.status()).toBe(200);
+      expect(
+        (await response.text()).match(/plausible\.io\/js\/|plausible-init/g),
+        `${host}${pathname} for the ${list} list`,
+      ).toBeNull();
+    }
+  }
 });
 
 for (const theme of ["light", "dark"] as const) {
@@ -311,6 +335,22 @@ test.describe("subscription database integration", () => {
         tool_alerts: true,
       });
 
+      for (const list of ["newsletter", "tools"]) {
+        const response = await request.post("/api/subscribe", {
+          headers: forwarded,
+          data: { email, list },
+        });
+        expect(response.status()).toBe(200);
+        expect(await response.json()).toEqual({
+          success: true,
+          message: "Please check your email to confirm.",
+        });
+      }
+      const afterRepeatSignups = await request.get(emailResponse.url());
+      const messages = (await afterRepeatSignups.json()) as { html: string }[];
+      expect(messages).toHaveLength(2);
+      expect(messages[1]?.html).toContain(pending!.confirmation_token);
+
       const undo = new URL("/api/unsubscribe", newsletter);
       undo.search = new URLSearchParams({
         token: pending!.unsubscribe_token,
@@ -379,10 +419,9 @@ test.describe("subscription database integration", () => {
           confirmed: true,
           newsletter: true,
         })
-        .select("id, newsletter_token, unsubscribe_token")
+        .select("id, unsubscribe_token")
         .single<{
           id: string;
-          newsletter_token: string;
           unsubscribe_token: string;
         }>();
       expect(error).toBeNull();
@@ -395,7 +434,7 @@ test.describe("subscription database integration", () => {
         p_list: "newsletter",
       });
       expect(signup.error).toBeNull();
-      expect(signup.data).toBe(legacy!.newsletter_token);
+      expect(signup.data).toBeNull();
 
       const updated = await db
         .from("subscribers")
