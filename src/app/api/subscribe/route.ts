@@ -11,7 +11,7 @@ import { newsletterOrigin } from "~/lib/newsletter-host";
 import { env } from "~/env";
 
 const subscribeSchema = z.object({
-  email: z.string().trim().email("Invalid email address"),
+  email: z.string().trim().toLowerCase().email("Invalid email address"),
   list: z.enum(SUBSCRIPTION_LISTS).default("tools"),
   turnstileToken: z.string().max(2048).optional(),
 });

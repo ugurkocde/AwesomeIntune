@@ -7,7 +7,7 @@ import {
 
 export function recipientKey(deliveryId, email) {
   return createHash("sha256")
-    .update(`awesomeintune:${deliveryId}:${email.toLowerCase()}`)
+    .update(`awesomeintune:${deliveryId}:${email.trim().toLowerCase()}`)
     .digest("hex");
 }
 

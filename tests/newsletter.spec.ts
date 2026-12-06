@@ -230,7 +230,9 @@ test.describe("subscription database integration", () => {
     try {
       await page.setExtraHTTPHeaders(forwarded);
       await page.goto(newsletter);
-      await page.getByRole("textbox", { name: "Email address" }).fill(email);
+      await page
+        .getByRole("textbox", { name: "Email address" })
+        .fill(email.toUpperCase());
       await page
         .getByRole("button", { name: "Subscribe", exact: true })
         .click();
@@ -276,7 +278,7 @@ test.describe("subscription database integration", () => {
       for (const address of [email, toolEmail]) {
         const response = await request.post("/api/subscribe", {
           headers: forwarded,
-          data: { email: address },
+          data: { email: ` ${address.toUpperCase()} ` },
         });
         expect(response.status()).toBe(200);
       }
@@ -363,6 +365,63 @@ test.describe("subscription database integration", () => {
         .delete()
         .in("email", [email, toolEmail]);
       expect(cleanup.error, testInfo.project.name).toBeNull();
+    }
+  });
+
+  test("the subscription RPC reuses legacy mixed-case email identities", async () => {
+    const db = createClient(testDbUrl!, testDbKey!);
+    const email = `legacy-${randomUUID()}@example.test`;
+    try {
+      const { data: legacy, error } = await db
+        .from("subscribers")
+        .insert({
+          email: email.toUpperCase(),
+          confirmed: true,
+          newsletter: true,
+        })
+        .select("id, newsletter_token, unsubscribe_token")
+        .single<{
+          id: string;
+          newsletter_token: string;
+          unsubscribe_token: string;
+        }>();
+      expect(error).toBeNull();
+
+      const duplicate = await db.from("subscribers").insert({ email });
+      expect(duplicate.error?.code).toBe("23505");
+
+      const signup = await db.rpc("request_subscription", {
+        p_email: ` ${email.toUpperCase()} `,
+        p_list: "newsletter",
+      });
+      expect(signup.error).toBeNull();
+      expect(signup.data).toBe(legacy!.newsletter_token);
+
+      const updated = await db
+        .from("subscribers")
+        .select("id, email")
+        .ilike("email", email);
+      expect(updated.error).toBeNull();
+      expect(updated.data).toEqual([{ id: legacy!.id, email }]);
+
+      const optOut = await db.rpc("unsubscribe_from_list", {
+        p_token: legacy!.unsubscribe_token,
+        p_list: "newsletter",
+      });
+      expect(optOut.error).toBeNull();
+      const subscribed = await db
+        .from("subscribers")
+        .select("id")
+        .ilike("email", email)
+        .eq("newsletter", true);
+      expect(subscribed.error).toBeNull();
+      expect(subscribed.data).toEqual([]);
+    } finally {
+      const cleanup = await db
+        .from("subscribers")
+        .delete()
+        .ilike("email", email);
+      expect(cleanup.error).toBeNull();
     }
   });
 

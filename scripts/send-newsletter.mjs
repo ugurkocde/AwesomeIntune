@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { access, readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
@@ -33,6 +34,7 @@ export async function waitForPublishedIssue(
   const [[, pageUrl], [, pdfUrl]] = issueLinks(issue);
   const revision = newsletterRevision(issue);
   const revisionTag = `<meta name="newsletter-revision" content="${revision}"`;
+  const expectedPdfHash = issue.pdf_sha256;
   let failures = [];
 
   for (let attempt = 0; attempt < attempts; attempt++) {
@@ -43,7 +45,7 @@ export async function waitForPublishedIssue(
         try {
           const isPage = url === pageUrl;
           const response = await fetchUrl(url, {
-            method: isPage ? "GET" : "HEAD",
+            method: isPage || expectedPdfHash !== undefined ? "GET" : "HEAD",
             redirect: "manual",
             cache: "no-store",
             signal,
@@ -52,6 +54,13 @@ export async function waitForPublishedIssue(
             return `${url} (HTTP ${response.status})`;
           if (isPage && !(await response.text()).includes(revisionTag))
             return `${url} (expected newsletter revision ${revision})`;
+          if (!isPage && expectedPdfHash !== undefined) {
+            const pdfHash = createHash("sha256")
+              .update(Buffer.from(await response.arrayBuffer()))
+              .digest("hex");
+            if (pdfHash !== expectedPdfHash)
+              return `${url} (expected PDF SHA-256 ${expectedPdfHash}, got ${pdfHash})`;
+          }
           return null;
         } catch (error) {
           return `${url} (${error.message})`;
@@ -96,11 +105,15 @@ export function renderIssue(subscriber, issue) {
 
 async function main() {
   const { values } = parseArgs({
-    options: { date: { type: "string" }, send: { type: "boolean" } },
+    options: {
+      date: { type: "string" },
+      revision: { type: "string" },
+      send: { type: "boolean" },
+    },
   });
   if (!/^\d{4}-\d{2}-\d{2}$/.test(values.date ?? "")) {
     throw new Error(
-      "Usage: node scripts/send-newsletter.mjs --date YYYY-MM-DD [--send]",
+      "Usage: node scripts/send-newsletter.mjs --date YYYY-MM-DD [--revision SHA256] [--send]",
     );
   }
 
@@ -111,6 +124,14 @@ async function main() {
   const editions = JSON.parse(await readFile(editionsUrl, "utf8"));
   const issue = editions.find(({ date }) => date === values.date);
   if (!issue) throw new Error(`No newsletter issue found for ${values.date}`);
+  if (values.revision !== undefined) {
+    const revision = newsletterRevision(issue);
+    if (revision !== values.revision) {
+      throw new Error(
+        `Issue ${issue.date} has revision ${revision}, expected ${values.revision}.`,
+      );
+    }
+  }
 
   const expectedFilename =
     issue.brand === "Intune Weekly"

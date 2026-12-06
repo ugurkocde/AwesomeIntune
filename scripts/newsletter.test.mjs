@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { newsletterRevision } from "../src/lib/newsletter-revision.mjs";
 import {
   getAnnouncementRecipients,
@@ -49,7 +52,7 @@ const audience = [
   { id: "neither", confirmed: true, tool_alerts: false, newsletter: false },
 ].map((row) => ({ ...row, email: `${row.id}@example.test` }));
 
-function mockSubscribers(subscribers = audience) {
+function mockSubscribers(subscribers = audience, getError = () => null) {
   return {
     from(table) {
       assert.equal(table, "subscribers");
@@ -68,7 +71,7 @@ function mockSubscribers(subscribers = audience) {
         range(from, to) {
           return Promise.resolve({
             data: rows.slice(from, to + 1),
-            error: null,
+            error: getError(),
           });
         },
         async maybeSingle() {
@@ -179,7 +182,7 @@ test("excludes delivered and uncertain recipients and handles repeated addresses
     [recipientKey(deliveryId, "both@example.test"), "2026-08-11"],
   ]);
   const { pending, unresolved } = planNewsletterDeliveries(
-    [...audience, { id: "second-row", email: "PENDING@example.test" }],
+    [...audience, { id: "second-row", email: " PENDING@example.test " }],
     deliveryId,
     deliveries,
     claims,
@@ -210,20 +213,48 @@ for (const campaign of [
     consentField: "tool_alerts",
   },
 ]) {
-  for (const [label, failure, keepClaim] of [
-    ["before the first attempt", null, false],
-    ["during rate-limit backoff", { statusCode: 429 }, false],
-    ["after an uncertain attempt", { statusCode: 503 }, true],
+  for (const [label, failure, keepClaim, lookupFails] of [
+    ["handles an opt-out before the first attempt", null, false, false],
+    [
+      "handles an opt-out during rate-limit backoff",
+      { statusCode: 429 },
+      false,
+      false,
+    ],
+    [
+      "handles an opt-out after an uncertain attempt",
+      { statusCode: 503 },
+      true,
+      false,
+    ],
+    ["handles a lookup failure before the first attempt", null, false, true],
+    [
+      "handles a lookup failure after a rejected attempt",
+      { statusCode: 429 },
+      false,
+      true,
+    ],
+    [
+      "handles a lookup failure after an uncertain attempt",
+      { statusCode: 503 },
+      true,
+      true,
+    ],
   ]) {
-    test(`${campaign.label} skips recipients who opt out ${label}`, async () => {
+    test(`${campaign.label} ${label}`, async () => {
       const { deliveryId, getRecipients, recipientId, consentField } = campaign;
       const recipient = { ...audience.find(({ id }) => id === recipientId) };
       const other = { ...recipient, id: "other", email: "other@example.test" };
-      const subscribers = mockSubscribers([recipient, other]);
+      let lookupError = null;
+      const subscribers = mockSubscribers(
+        [recipient, other],
+        () => lookupError,
+      );
       const key = recipientKey(deliveryId, recipient.email);
       const claims = new Map();
-      const optOut = () => {
-        recipient[consentField] = false;
+      const blockConsent = () => {
+        if (lookupFails) lookupError = { message: "Database unavailable" };
+        else recipient[consentField] = false;
       };
 
       const supabase = {
@@ -288,7 +319,7 @@ for (const campaign of [
             p_subscriber_id: recipientId,
           });
           claims.set(key, null);
-          if (!failure) optOut();
+          if (!failure) blockConsent();
           return { data: true, error: null };
         },
       };
@@ -296,7 +327,7 @@ for (const campaign of [
       const send = test.mock.fn(async (payload, options) => {
         assert.deepEqual(payload, { to: recipient.email });
         assert.deepEqual(options, { idempotencyKey: key });
-        setTimeout(optOut, 0);
+        blockConsent();
         return { error: failure };
       });
       const run = runNewsletterDelivery({
@@ -307,7 +338,7 @@ for (const campaign of [
         clients: { supabase, resend: { emails: { send } } },
       });
 
-      if (keepClaim)
+      if (keepClaim || lookupFails)
         await assert.rejects(run, /1 delivery attempt.*need verification/);
       else await run;
       assert.equal(send.mock.callCount(), failure ? 1 : 0);
@@ -364,11 +395,12 @@ test("email links use list-specific unsubscribe and the signup page", async () =
   );
 });
 
+const publishedPdf = Buffer.from([0x25, 0x50, 0x44, 0x46, 0xff]);
 const pendingIssue = {
   date: "2026-12-08",
   headline: "This week in Intune",
   pdf: "editions/2026-12-08/awesome-intune-newsletter.pdf",
-  pdf_sha256: "b".repeat(64),
+  pdf_sha256: createHash("sha256").update(publishedPdf).digest("hex"),
 };
 const issuePageUrl = "https://newsletter.awesomeintune.com/issues/2026-12-08";
 const issuePdfUrl =
@@ -394,17 +426,19 @@ test("the revision includes the PDF path, PDF digest, and optional timeline", ()
   }
 });
 
-test("waits for the intended issue revision and an available PDF", async () => {
+test("waits for the intended issue revision and exact PDF bytes", async () => {
   const priorIssue = { ...pendingIssue, pdf_sha256: "a".repeat(64) };
   const responses = [
     new Response(issueHtml(priorIssue)),
-    new Response(null),
+    new Response(publishedPdf),
     new Error("temporary network error"),
-    new Response(null),
+    new Response(publishedPdf),
     new Response(issueHtml(pendingIssue)),
     new Response(null, { status: 404 }),
     new Response(issueHtml(pendingIssue)),
-    new Response(null),
+    new Response("Stale PDF"),
+    new Response(issueHtml(pendingIssue)),
+    new Response(publishedPdf),
   ];
   const fetch = test.mock.fn(async () => {
     const response = responses.shift();
@@ -414,7 +448,7 @@ test("waits for the intended issue revision and an available PDF", async () => {
 
   await waitForPublishedIssue(pendingIssue, {
     fetch,
-    attempts: 4,
+    attempts: 5,
     intervalMs: 0,
   });
 
@@ -424,11 +458,36 @@ test("waits for the intended issue revision and an available PDF", async () => {
       options.method,
       options.redirect,
     ]),
-    Array.from({ length: 4 }, () => [
+    Array.from({ length: 5 }, () => [
       [issuePageUrl, "GET", "manual"],
-      [issuePdfUrl, "HEAD", "manual"],
+      [issuePdfUrl, "GET", "manual"],
     ]).flat(),
   );
+});
+
+test("fails when the PDF response remains stale despite returning 200", async () => {
+  await assert.rejects(
+    waitForPublishedIssue(pendingIssue, {
+      fetch: async (url) =>
+        new Response(
+          url === issuePageUrl ? issueHtml(pendingIssue) : "Stale PDF",
+        ),
+      attempts: 1,
+    }),
+    /expected PDF SHA-256 [a-f0-9]{64}, got [a-f0-9]{64}/,
+  );
+});
+
+test("uses a HEAD request for legacy editions without a PDF digest", async () => {
+  const { pdf_sha256: _digest, ...legacyIssue } = pendingIssue;
+  const fetch = test.mock.fn(
+    async (url) =>
+      new Response(url === issuePageUrl ? issueHtml(legacyIssue) : null),
+  );
+
+  await waitForPublishedIssue(legacyIssue, { fetch, attempts: 1 });
+
+  assert.equal(fetch.mock.calls[1].arguments[1].method, "HEAD");
 });
 
 test("fails when the issue page and PDF return 200 without a revision marker", async () => {
@@ -452,4 +511,63 @@ test("fails after the last check if an issue link is unavailable", async () => {
     },
   );
   assert.equal(fetch.mock.callCount(), 4);
+});
+
+test("the publisher revision command and sender agree on the checked-out issue", async () => {
+  const index = new URL("../data/newsletter/editions.json", import.meta.url);
+  const [issue] = JSON.parse(await readFile(index, "utf8"));
+  const revisionCommand = fileURLToPath(
+    new URL("./get-newsletter-revision.mjs", import.meta.url),
+  );
+  const sendCommand = fileURLToPath(
+    new URL("./send-newsletter.mjs", import.meta.url),
+  );
+  const revision = execFileSync(
+    process.execPath,
+    [revisionCommand, issue.date],
+    { encoding: "utf8" },
+  ).trim();
+  assert.equal(revision, newsletterRevision(issue));
+
+  const replacementRevision = newsletterRevision({
+    ...issue,
+    headline: "Replacement headline",
+  });
+  const rejected = spawnSync(
+    process.execPath,
+    [
+      sendCommand,
+      "--date",
+      issue.date,
+      "--revision",
+      replacementRevision,
+      "--send",
+    ],
+    {
+      encoding: "utf8",
+      env: {},
+      timeout: 5000,
+    },
+  );
+  assert.equal(rejected.status, 1);
+  assert.match(
+    rejected.stderr,
+    new RegExp(`has revision ${revision}, expected ${replacementRevision}`),
+  );
+  assert.equal(rejected.stdout, "");
+
+  const matching = spawnSync(
+    process.execPath,
+    [sendCommand, "--date", issue.date, "--revision", revision],
+    {
+      encoding: "utf8",
+      env: {},
+      timeout: 5000,
+    },
+  );
+  assert.equal(matching.status, 1);
+  assert.match(
+    matching.stderr,
+    /Missing required Supabase or Resend environment variables/,
+  );
 });

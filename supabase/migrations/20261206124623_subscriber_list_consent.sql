@@ -12,14 +12,25 @@ create unique index subscribers_confirmation_token_idx on public.subscribers (co
 create unique index subscribers_newsletter_token_idx on public.subscribers (newsletter_token);
 create unique index subscribers_unsubscribe_token_idx on public.subscribers (unsubscribe_token);
 
+do $$
+begin
+  create unique index subscribers_email_lower_idx on public.subscribers (lower(email));
+exception
+  when unique_violation then
+    raise exception 'Resolve duplicate subscriber email addresses before enforcing case-insensitive uniqueness.'
+      using errcode = 'unique_violation';
+end;
+$$;
+
 create function public.request_subscription(p_email text, p_list text)
 returns uuid
 language sql
 set search_path = ''
 as $$
   insert into public.subscribers (email, tool_alerts, newsletter)
-  values (p_email, p_list = 'tools', p_list = 'newsletter')
-  on conflict (email) do update set
+  values (lower(btrim(p_email)), p_list = 'tools', p_list = 'newsletter')
+  on conflict (lower(email)) do update set
+    email = excluded.email,
     confirmation_token = coalesce(subscribers.confirmation_token, gen_random_uuid())
   returning case when p_list = 'newsletter' then newsletter_token else confirmation_token end;
 $$;

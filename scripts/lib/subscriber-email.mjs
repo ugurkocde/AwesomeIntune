@@ -165,8 +165,13 @@ export async function sendWithRetry(
   let uncertain = false;
 
   for (let attempt = 1; attempt <= attempts; attempt++) {
-    if (canSend && !(await canSend())) {
-      return { error: null, uncertain, skipped: true };
+    if (canSend) {
+      try {
+        if (!(await canSend()))
+          return { error: null, uncertain, skipped: true };
+      } catch (error) {
+        return { error, uncertain };
+      }
     }
 
     try {
