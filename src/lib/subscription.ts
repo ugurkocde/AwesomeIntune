@@ -1,6 +1,7 @@
 export const SUBSCRIPTION_LISTS = ["tools", "newsletter"] as const;
 export type SubscriptionList = (typeof SUBSCRIPTION_LISTS)[number];
-export type UnsubscribeList = SubscriptionList | "all";
+export const UNSUBSCRIBE_LISTS = [...SUBSCRIPTION_LISTS, "all"] as const;
+export type UnsubscribeList = (typeof UNSUBSCRIBE_LISTS)[number];
 
 export const SUBSCRIPTION_LABELS: Record<UnsubscribeList, string> = {
   tools: "new tool alerts",

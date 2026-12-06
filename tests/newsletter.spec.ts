@@ -14,6 +14,18 @@ const latestIssue = newestFirst[0]!;
 const testDbUrl = process.env.NEWSLETTER_TEST_DB_URL;
 const testDbKey = process.env.NEWSLETTER_TEST_DB_KEY;
 
+type TestSubscriber = {
+  confirmed: boolean;
+  newsletter: boolean;
+  tool_alerts: boolean;
+  newsletter_token: string;
+  confirmation_token: string;
+  unsubscribe_token: string;
+  newsletter_unsubscribe_token: string;
+  newsletter_opted_in_at: string | null;
+  newsletter_launch_eligible: boolean;
+};
+
 test("maps the newsletter host, public assets, feeds, and canonical routes", async ({
   request,
 }) => {
@@ -271,17 +283,9 @@ test.describe("subscription database integration", () => {
         .from("subscribers")
         .select("*")
         .eq("email", address)
-        .maybeSingle();
+        .maybeSingle<TestSubscriber>();
       expect(result.error).toBeNull();
-      return result.data as {
-        confirmed: boolean;
-        newsletter: boolean;
-        tool_alerts: boolean;
-        newsletter_token: string;
-        confirmation_token: string;
-        unsubscribe_token: string;
-        newsletter_opted_in_at: string | null;
-      } | null;
+      return result.data;
     }
 
     try {
@@ -386,7 +390,7 @@ test.describe("subscription database integration", () => {
 
       const undo = new URL("/api/unsubscribe", newsletter);
       undo.search = new URLSearchParams({
-        token: pending!.unsubscribe_token,
+        token: pending!.newsletter_unsubscribe_token,
         list: "newsletter",
       }).toString();
       await page.goto(undo.href);
@@ -394,11 +398,14 @@ test.describe("subscription database integration", () => {
         newsletter: true,
         tool_alerts: true,
       });
+      await expect(
+        page.getByRole("option", { name: "new tool alerts" }),
+      ).toHaveCount(0);
       await page
         .getByRole("button", { name: "Unsubscribe", exact: true })
         .click();
       await expect(
-        page.getByRole("heading", { name: "You are unsubscribed" }),
+        page.getByRole("heading", { name: "Unsubscribe request processed" }),
       ).toBeVisible();
       expect(await subscriber(email)).toMatchObject({
         newsletter: false,
@@ -419,7 +426,7 @@ test.describe("subscription database integration", () => {
       });
 
       const oneClick = await request.post(
-        `/api/unsubscribe?token=${pending!.unsubscribe_token}&list=tools`,
+        `/api/unsubscribe?token=${pending!.unsubscribe_token}`,
         {
           form: { "List-Unsubscribe": "One-Click" },
         },
@@ -441,12 +448,53 @@ test.describe("subscription database integration", () => {
     }
   });
 
-  for (const list of ["newsletter", "tools"]) {
-    test(`repeating a ${list} unsubscribe preserves fresh pending consent`, async ({
+  for (const list of ["newsletter", "tools"] as const) {
+    const isNewsletter = list === "newsletter";
+    const tokenColumn = isNewsletter
+      ? "newsletter_unsubscribe_token"
+      : "unsubscribe_token";
+    const otherTokenColumn = isNewsletter
+      ? "unsubscribe_token"
+      : "newsletter_unsubscribe_token";
+    const listColumn = isNewsletter ? "newsletter" : "tool_alerts";
+    const otherListColumn = isNewsletter ? "tool_alerts" : "newsletter";
+    const otherList = isNewsletter ? "tools" : "newsletter";
+    const otherConfirmationColumn = isNewsletter
+      ? "confirmation_token"
+      : "newsletter_token";
+
+    test(`repeating a ${list} unsubscribe preserves pending and confirmed consent`, async ({
       request,
     }) => {
       const db = createClient(testDbUrl!, testDbKey!);
       const email = `resubscribe-${randomUUID()}@example.test`;
+
+      async function readSubscriber() {
+        const { data, error } = await db
+          .from("subscribers")
+          .select("*")
+          .eq("email", email)
+          .maybeSingle<TestSubscriber>();
+        expect(error).toBeNull();
+        return data;
+      }
+
+      async function unsubscribe(token: string, target: string) {
+        const response = await request.post("/api/unsubscribe", {
+          data: { token, list: target },
+        });
+        expect(response.status()).toBe(200);
+        expect(await response.json()).toEqual({ success: true });
+      }
+
+      async function oneClick(token: string) {
+        const response = await request.post(
+          `/api/unsubscribe?token=${token}&list=${list}`,
+          { form: { "List-Unsubscribe": "One-Click" } },
+        );
+        expect(response.status()).toBe(200);
+        expect(await response.json()).toEqual({ success: true });
+      }
 
       try {
         const { data: subscriber, error } = await db
@@ -454,53 +502,120 @@ test.describe("subscription database integration", () => {
           .insert({
             email,
             confirmed: true,
-            tool_alerts: list === "newsletter",
-            newsletter: list === "tools",
+            tool_alerts: true,
+            newsletter: true,
+            newsletter_launch_eligible: true,
           })
-          .select("unsubscribe_token")
-          .single<{ unsubscribe_token: string }>();
+          .select("*")
+          .single<TestSubscriber>();
         expect(error).toBeNull();
 
-        async function requestConfirmation() {
-          const result = await db.rpc("request_subscription", {
-            p_email: email,
-            p_list: list,
-          });
-          expect(result.error).toBeNull();
-          const token: unknown = result.data;
-          if (typeof token !== "string") {
-            throw new Error("Expected a pending confirmation token.");
-          }
-          return token;
+        const oldToken = subscriber![tokenColumn];
+        const otherToken = subscriber![otherTokenColumn];
+        expect(oldToken).not.toBe(otherToken);
+        await unsubscribe(oldToken, otherList);
+        expect(await readSubscriber()).toEqual(subscriber);
+
+        await oneClick(oldToken);
+        const left = await readSubscriber();
+        expect(left).toMatchObject({
+          [listColumn]: false,
+          [otherListColumn]: true,
+          [otherTokenColumn]: otherToken,
+          [otherConfirmationColumn]: subscriber![otherConfirmationColumn],
+          newsletter_launch_eligible: !isNewsletter,
+        });
+        const newToken = left![tokenColumn];
+        expect(newToken).not.toBe(oldToken);
+
+        const pending = await db.rpc("request_subscription", {
+          p_email: email,
+          p_list: list,
+        });
+        expect(pending.error).toBeNull();
+        const pendingToken: unknown = pending.data;
+        if (typeof pendingToken !== "string") {
+          throw new Error("Expected a pending confirmation token.");
         }
+        const pendingSubscriber = await readSubscriber();
+        await unsubscribe(oldToken, list);
+        await unsubscribe(oldToken, "all");
+        expect(await readSubscriber()).toEqual(pendingSubscriber);
 
-        async function expectConfirmation(token: string, expected: boolean) {
-          const result = await db.rpc("confirm_subscription", {
-            p_token: token,
-            p_list: list,
-          });
-          expect(result.error).toBeNull();
-          expect(result.data).toBe(expected);
-        }
+        const confirmed = await db.rpc("confirm_subscription", {
+          p_token: pendingToken,
+          p_list: list,
+        });
+        expect(confirmed.error).toBeNull();
+        expect(confirmed.data).toBe(true);
 
-        async function unsubscribe() {
-          const response = await request.post("/api/unsubscribe", {
-            data: { token: subscriber!.unsubscribe_token, list },
-          });
-          expect(response.status()).toBe(200);
-        }
+        const rejoined = await readSubscriber();
+        expect(rejoined).toMatchObject({
+          [listColumn]: true,
+          [otherListColumn]: true,
+          [tokenColumn]: newToken,
+        });
+        await oneClick(oldToken);
+        await unsubscribe(oldToken, "all");
+        expect(await readSubscriber()).toEqual(rejoined);
 
-        const initialToken = await requestConfirmation();
-        await unsubscribe();
-        await expectConfirmation(initialToken, false);
-
-        await expectConfirmation(await requestConfirmation(), true);
-        await unsubscribe();
-        const freshToken = await requestConfirmation();
-        await unsubscribe();
-        await expectConfirmation(freshToken, true);
+        await unsubscribe(otherToken, otherList);
+        expect(await readSubscriber()).toMatchObject({ [listColumn]: true });
+        await oneClick(newToken);
+        expect(await readSubscriber()).toBeNull();
+        await oneClick(newToken);
+        expect(await readSubscriber()).toBeNull();
       } finally {
-        const cleanup = await db.from("subscribers").delete().eq("email", email);
+        const cleanup = await db
+          .from("subscribers")
+          .delete()
+          .eq("email", email);
+        expect(cleanup.error).toBeNull();
+      }
+    });
+
+    test(`a ${list} unsubscribe link can stop all email`, async ({ page }) => {
+      const db = createClient(testDbUrl!, testDbKey!);
+      const email = `unsubscribe-all-${randomUUID()}@example.test`;
+
+      try {
+        const { data, error } = await db
+          .from("subscribers")
+          .insert({ email, confirmed: true, newsletter: true })
+          .select("*")
+          .single<TestSubscriber>();
+        expect(error).toBeNull();
+
+        const link = new URL(
+          "/unsubscribe",
+          isNewsletter ? newsletter : "http://localhost:3100",
+        );
+        link.search = new URLSearchParams({
+          token: data![tokenColumn],
+          list,
+        }).toString();
+        await page.goto(link.href);
+        const choice = page.getByRole("combobox", { name: "Stop receiving" });
+        await expect(choice).toHaveValue(list);
+        await expect(choice.getByRole("option")).toHaveCount(2);
+        await choice.selectOption("all");
+        await page.getByRole("button", { name: "Unsubscribe" }).click();
+        await expect(
+          page.getByRole("heading", { name: "Unsubscribe request processed" }),
+        ).toBeVisible();
+
+        const removed = await db
+          .from("subscribers")
+          .select("id")
+          .eq("email", email)
+          .maybeSingle();
+        expect(removed.error).toBeNull();
+        expect(removed.data).toBeNull();
+      } finally {
+        const cleanup = await db
+          .from("subscribers")
+          .delete()
+          .eq("email", email);
         expect(cleanup.error).toBeNull();
       }
     });
@@ -517,10 +632,10 @@ test.describe("subscription database integration", () => {
           confirmed: true,
           newsletter: true,
         })
-        .select("id, unsubscribe_token")
+        .select("id, newsletter_unsubscribe_token")
         .single<{
           id: string;
-          unsubscribe_token: string;
+          newsletter_unsubscribe_token: string;
         }>();
       expect(error).toBeNull();
 
@@ -542,7 +657,7 @@ test.describe("subscription database integration", () => {
       expect(updated.data).toEqual([{ id: legacy!.id, email }]);
 
       const optOut = await db.rpc("unsubscribe_from_list", {
-        p_token: legacy!.unsubscribe_token,
+        p_token: legacy!.newsletter_unsubscribe_token,
         p_list: "newsletter",
       });
       expect(optOut.error).toBeNull();

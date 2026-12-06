@@ -3,10 +3,11 @@ import { z } from "zod";
 import { supabase } from "~/lib/supabase";
 import { env } from "~/env";
 import { newsletterOrigin } from "~/lib/newsletter-host";
+import { UNSUBSCRIBE_LISTS } from "~/lib/subscription";
 
 const unsubscribeRequest = z.object({
   token: z.uuid(),
-  list: z.enum(["tools", "newsletter", "all"]).default("tools"),
+  list: z.enum(UNSUBSCRIBE_LISTS).default("tools"),
 });
 
 export function GET(request: NextRequest) {

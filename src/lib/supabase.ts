@@ -17,6 +17,7 @@ export interface Subscriber {
   newsletter: boolean;
   newsletter_opted_in_at: string | null;
   newsletter_token: string;
+  newsletter_unsubscribe_token: string;
 }
 
 export interface SentNotification {

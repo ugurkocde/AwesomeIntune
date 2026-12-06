@@ -17,6 +17,25 @@ const issuePdfFilenames = new Map([
   ["Awesome Intune", "awesome-intune-newsletter.pdf"],
 ]);
 
+const legacyEditionDates = Object.freeze([
+  "2026-04-28",
+  "2026-05-05",
+  "2026-05-12",
+  "2026-05-19",
+  "2026-05-26",
+  "2026-06-02",
+  "2026-06-09",
+  "2026-06-16",
+  "2026-06-23",
+  "2026-06-30",
+  "2026-07-07",
+  "2026-07-14",
+  "2026-07-21",
+  "2026-07-28",
+  "2026-08-04",
+  "2026-08-11",
+]);
+
 export function getNewsletterRecipients(supabase, subscriberId) {
   return getConfirmedSubscribers(supabase, "newsletter", { subscriberId });
 }
@@ -41,7 +60,11 @@ async function verifyLocalIssuePdf(
   }
 
   const expectedHash = issue.pdf_sha256;
-  if (expectedHash === undefined && issue.brand === "Intune Weekly") {
+  if (
+    expectedHash === undefined &&
+    issue.brand === "Intune Weekly" &&
+    legacyEditionDates.includes(issue.date)
+  ) {
     await access(pdfFile);
     return;
   }
@@ -133,11 +156,7 @@ export function renderIssue(subscriber, issue) {
     paragraphs: [issue.date_range],
     links: issueLinks(issue),
     radar,
-    unsubscribe: unsubscribeLinks(
-      subscriber.unsubscribe_token,
-      "newsletter",
-      NEWSLETTER_URL,
-    ),
+    unsubscribe: unsubscribeLinks(subscriber, "newsletter", NEWSLETTER_URL),
   });
 }
 

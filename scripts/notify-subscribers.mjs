@@ -223,7 +223,7 @@ export async function sendToolAlerts(
 
   for (const { subscriber, tools } of plan) {
     const { unsubscribeUrl, headers } = unsubscribeLinks(
-      subscriber.unsubscribe_token,
+      subscriber,
       "tools",
       SITE_URL,
     );

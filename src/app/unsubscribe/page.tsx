@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { z } from "zod";
+import { UNSUBSCRIBE_LISTS } from "~/lib/subscription";
 import { UnsubscribeConfirmation } from "./UnsubscribeConfirmation";
 
 export const metadata: Metadata = {
@@ -15,9 +16,7 @@ export default async function UnsubscribePage({
   searchParams: Promise<{ token?: string; list?: string }>;
 }) {
   const { token, list } = await searchParams;
-  const target = z
-    .enum(["tools", "newsletter", "all"])
-    .safeParse(list ?? "tools");
+  const target = z.enum(UNSUBSCRIBE_LISTS).default("tools").safeParse(list);
   return (
     <UnsubscribeConfirmation
       token={

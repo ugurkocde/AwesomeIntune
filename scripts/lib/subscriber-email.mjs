@@ -25,7 +25,11 @@ export function createEmailClients(send = true) {
   };
 }
 
-export function unsubscribeLinks(token, list, origin) {
+export function unsubscribeLinks(subscriber, list, origin) {
+  const token =
+    list === "newsletter"
+      ? subscriber.newsletter_unsubscribe_token
+      : subscriber.unsubscribe_token;
   const query = new URLSearchParams({ token, list });
   return {
     unsubscribeUrl: new URL(`/unsubscribe?${query}`, origin).href,
@@ -47,7 +51,9 @@ export async function getConfirmedSubscribers(
   for (let from = 0; ; from += pageSize) {
     const query = supabase
       .from("subscribers")
-      .select("id, email, unsubscribe_token, newsletter_token")
+      .select(
+        "id, email, unsubscribe_token, newsletter_token, newsletter_unsubscribe_token",
+      )
       .eq("confirmed", true)
       .eq(list, true)
       .order("id");

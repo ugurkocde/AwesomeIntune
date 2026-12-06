@@ -138,7 +138,11 @@ for (const optsOutDuringRetry of [false, true]) {
           return subscribersDb.from(table);
         },
       };
-      const send = test.mock.fn(async ({ to }) => {
+      const send = test.mock.fn(async ({ to, html, headers }) => {
+        const subscriber = rows.find(({ email }) => email === to);
+        const query = `token=${subscriber.unsubscribe_token}&list=tools`;
+        assert.ok(headers["List-Unsubscribe"].includes(`/api/unsubscribe?${query}`));
+        assert.ok(html.includes(`/unsubscribe?${query}`));
         if (to === optOut.email) {
           assert.ok(optsOutDuringRetry);
           optOut.tool_alerts = false;
@@ -350,7 +354,8 @@ for (const campaign of [
 test("email links use list-specific unsubscribe and the signup page", async () => {
   const subscriber = {
     ...audience[0],
-    unsubscribe_token: "leave-token",
+    unsubscribe_token: "leave-tools-token",
+    newsletter_unsubscribe_token: "leave-newsletter-token",
     newsletter_token: "confirm-token",
   };
   const message = renderAnnouncement(subscriber);
@@ -360,8 +365,9 @@ test("email links use list-specific unsubscribe and the signup page", async () =
   );
   assert.match(
     message.headers["List-Unsubscribe"],
-    /api\/unsubscribe\?token=leave-token&list=tools/,
+    /api\/unsubscribe\?token=leave-tools-token&list=tools/,
   );
+  assert.match(message.text, /\/unsubscribe\?token=leave-tools-token&list=tools/);
   assert.equal(
     message.headers["List-Unsubscribe-Post"],
     "List-Unsubscribe=One-Click",
@@ -377,7 +383,11 @@ test("email links use list-specific unsubscribe and the signup page", async () =
   assert.equal(weekly.subject, issue.headline);
   assert.match(
     weekly.headers["List-Unsubscribe"],
-    /api\/unsubscribe\?token=leave-token&list=newsletter/,
+    /api\/unsubscribe\?token=leave-newsletter-token&list=newsletter/,
+  );
+  assert.match(
+    weekly.text,
+    /\/unsubscribe\?token=leave-newsletter-token&list=newsletter/,
   );
   assert.ok(
     weekly.html.includes(`https://newsletter.awesomeintune.com/${issue.pdf}`),
@@ -499,13 +509,27 @@ test("rejects a local PDF digest mismatch before polling publication", async () 
 
 test("requires a PDF digest for new issues before polling publication", async () => {
   const fetch = test.mock.fn();
-  await assert.rejects(
-    waitForPublishedIssue(
-      { ...pendingIssue, pdf_sha256: undefined },
-      { fetch, pdfFile },
-    ),
-    /Issue 2026-12-08 is missing pdf_sha256/,
-  );
+  for (const issue of [
+    pendingIssue,
+    {
+      ...pendingIssue,
+      brand: "Intune Weekly",
+      pdf: "editions/2026-12-08/intune-weekly.pdf",
+    },
+    {
+      ...pendingIssue,
+      date: "2026-08-11",
+      pdf: "editions/2026-08-11/awesome-intune-newsletter.pdf",
+    },
+  ]) {
+    await assert.rejects(
+      waitForPublishedIssue(
+        { ...issue, pdf_sha256: undefined },
+        { fetch, pdfFile },
+      ),
+      { message: `Issue ${issue.date} is missing pdf_sha256.` },
+    );
+  }
   assert.equal(fetch.mock.callCount(), 0);
 });
 
@@ -523,21 +547,25 @@ test("rejects unknown brands before polling publication with or without a digest
   assert.equal(fetch.mock.callCount(), 0);
 });
 
-test("uses a HEAD request for legacy editions without a PDF digest", async () => {
-  const legacyIssue = {
-    ...pendingIssue,
-    brand: "Intune Weekly",
-    pdf: "editions/2026-12-08/intune-weekly.pdf",
-    pdf_sha256: undefined,
-  };
-  const fetch = test.mock.fn(
-    async (url) =>
-      new Response(url === issuePageUrl ? issueHtml(legacyIssue) : null),
+test("uses a HEAD request for imported editions without a PDF digest", async () => {
+  const editionsFile = new URL(
+    "../data/newsletter/editions.json",
+    import.meta.url,
   );
-
-  await waitForPublishedIssue(legacyIssue, { fetch, pdfFile, attempts: 1 });
-
-  assert.equal(fetch.mock.calls[1].arguments[1].method, "HEAD");
+  const editions = JSON.parse(await readFile(editionsFile, "utf8"));
+  const imported = editions.filter(
+    ({ brand, pdf_sha256 }) =>
+      brand === "Intune Weekly" && pdf_sha256 === undefined,
+  );
+  assert.equal(imported.length, 16);
+  for (const issue of imported) {
+    const fetch = test.mock.fn(
+      async (_url, { method }) =>
+        new Response(method === "GET" ? issueHtml(issue) : null),
+    );
+    await waitForPublishedIssue(issue, { fetch, attempts: 1 });
+    assert.equal(fetch.mock.calls[1].arguments[1].method, "HEAD");
+  }
 });
 
 test("fails when the issue page and PDF return 200 without a revision marker", async () => {

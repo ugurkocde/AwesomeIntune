@@ -31,11 +31,7 @@ export function renderAnnouncement(subscriber) {
       "The newsletter covers Microsoft Intune updates, upcoming changes, and deadlines. If you want to receive it, open your personal link and select Confirm subscription on the page.",
     ],
     links: [["Yes, send me the weekly newsletter", confirm.href]],
-    unsubscribe: unsubscribeLinks(
-      subscriber.unsubscribe_token,
-      "tools",
-      SITE_URL,
-    ),
+    unsubscribe: unsubscribeLinks(subscriber, "tools", SITE_URL),
   });
 }
 
