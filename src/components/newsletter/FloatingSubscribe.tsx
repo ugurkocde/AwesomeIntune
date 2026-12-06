@@ -12,6 +12,7 @@ import { useSubscriptionPersistence } from "~/hooks/useLocalStorage";
 import { useScrollDirection } from "~/hooks/useScrollDirection";
 import { useIsMobile } from "~/hooks/useIsMobile";
 import { trackNewsletterSignup } from "~/lib/plausible";
+import { useSubscriptionChallenge } from "./useSubscriptionChallenge";
 import "./FloatingSubscribeStyles.css";
 
 type FormState = "collapsed" | "expanded" | "loading" | "success" | "error";
@@ -30,6 +31,7 @@ function getSessionCollapsed(): boolean {
 }
 
 export function FloatingSubscribe() {
+  const challenge = useSubscriptionChallenge();
   const [formState, setFormState] = useState<FormState>("collapsed");
   const [sessionCollapsed, setSessionCollapsed] = useState(false);
   const [email, setEmail] = useState("");
@@ -67,7 +69,7 @@ export function FloatingSubscribe() {
           setSubscriberCount(data.count);
         }
       } catch {
-        // Silently fail - social proof is optional
+        // Social proof is optional.
       }
     }
     void fetchCount();
@@ -134,6 +136,7 @@ export function FloatingSubscribe() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!challenge.ready || formState === "loading") return;
 
     if (!email?.includes("@")) {
       setFormState("error");
@@ -147,7 +150,7 @@ export function FloatingSubscribe() {
       const response = await fetch("/api/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, turnstileToken: challenge.token }),
       });
 
       const data = (await response.json()) as {
@@ -182,6 +185,8 @@ export function FloatingSubscribe() {
     } catch {
       setFormState("error");
       setErrorMessage("Failed to subscribe. Please try again.");
+    } finally {
+      challenge.reset();
     }
   };
 
@@ -512,9 +517,10 @@ export function FloatingSubscribe() {
                           />
                         </motion.div>
 
+                        {challenge.widget}
                         <motion.button
                           type="submit"
-                          disabled={formState === "loading"}
+                          disabled={formState === "loading" || !challenge.ready}
                           className="floating-subscribe-submit"
                           aria-label={
                             formState === "loading" ? "Connecting" : "Notify Me"

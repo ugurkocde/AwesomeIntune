@@ -1,3 +1,5 @@
+import { NEWSLETTER_NAME } from "~/lib/newsletter";
+import { SUBSCRIPTION_LABELS, type SubscriptionList } from "~/lib/subscription";
 import {
   Body,
   Button,
@@ -14,32 +16,32 @@ import {
 
 interface ConfirmSubscriptionProps {
   confirmUrl: string;
+  list: SubscriptionList;
 }
 
-export function ConfirmSubscription({ confirmUrl }: ConfirmSubscriptionProps) {
+export function ConfirmSubscription({
+  confirmUrl,
+  list,
+}: ConfirmSubscriptionProps) {
+  const name = list === "newsletter" ? NEWSLETTER_NAME : "Awesome Intune";
+  const label = SUBSCRIPTION_LABELS[list];
   return (
     <Html>
       <Head />
-      <Preview>Confirm your email to get notified about new Intune tools</Preview>
+      <Preview>Confirm your subscription to {label}</Preview>
       <Body style={main}>
         <Container style={container}>
-          <Heading style={heading}>Awesome Intune</Heading>
+          <Heading style={heading}>{name}</Heading>
           <Text style={paragraph}>
-            Thanks for signing up for Awesome Intune notifications!
-          </Text>
-          <Text style={paragraph}>
-            Please confirm your email address by clicking the button below.
-            Once confirmed, you will receive free updates whenever new
-            community tools are added to our collection.
+            Thanks for signing up for {label}. Open the confirmation page and
+            select Confirm subscription to start receiving emails.
           </Text>
           <Section style={buttonContainer}>
             <Button style={button} href={confirmUrl}>
-              Confirm Email Address
+              Open confirmation page
             </Button>
           </Section>
-          <Text style={secondaryText}>
-            This is a free service - you can unsubscribe at any time.
-          </Text>
+          <Text style={secondaryText}>You can unsubscribe at any time.</Text>
           <Text style={paragraph}>
             If you did not sign up for Awesome Intune, you can safely ignore
             this email.
@@ -48,8 +50,7 @@ export function ConfirmSubscription({ confirmUrl }: ConfirmSubscriptionProps) {
           <Text style={footer}>
             <Link href="https://www.awesomeintune.com" style={link}>
               Awesome Intune
-            </Link>{" "}
-            - A community-curated collection of Microsoft Intune tools
+            </Link>
           </Text>
         </Container>
       </Body>
