@@ -185,31 +185,55 @@ for (const theme of ["light", "dark"] as const) {
       page.getByRole("button", { name: "Subscribe", exact: true }),
     ).toBeVisible();
 
-    const archiveRegion = page.getByRole("region", { name: "Issue archive" });
-    expect(
-      await archiveRegion
-        .locator("time")
-        .evaluateAll((nodes) =>
-          nodes.map((node) => node.getAttribute("datetime")),
-        ),
-    ).toEqual(newestFirst.map(({ date }) => date));
+    const featuredIssue = page.getByRole("region", {
+      name: latestIssue.headline,
+      exact: true,
+    });
+    await expect(featuredIssue.locator("time")).toHaveAttribute(
+      "datetime",
+      latestIssue.date,
+    );
+    const recentIssues = page.getByRole("region", {
+      name: "Recent issues",
+      exact: true,
+    });
+    const issueLists = recentIssues.getByRole("list");
+    await expect(issueLists).toHaveCount(2);
+    for (const [index, issues] of [
+      newestFirst.slice(1, 5),
+      newestFirst.slice(5),
+    ].entries()) {
+      expect(
+        await issueLists
+          .nth(index)
+          .locator("time")
+          .evaluateAll((nodes) =>
+            nodes.map((node) => node.getAttribute("datetime")),
+          ),
+      ).toEqual(issues.map(({ date }) => date));
+    }
     await expect(
-      archiveRegion.getByText("Published as Intune Weekly", { exact: true }),
+      page.getByText("Published as Intune Weekly", { exact: true }),
     ).toHaveCount(
       archive.filter(({ brand }) => brand === "Intune Weekly").length,
     );
-    const pdfLinks = archiveRegion.getByRole("link", { name: "Download PDF" });
-    await expect(pdfLinks).toHaveCount(archive.length);
+    await expect(
+      featuredIssue.getByRole("link", { name: "Download PDF", exact: true }),
+    ).toHaveAttribute("href", `/${latestIssue.pdf}`);
+    const pdfLinks = issueLists.getByRole("link", { name: /^Download PDF/ });
+    await expect(pdfLinks).toHaveCount(archive.length - 1);
     expect(
       await pdfLinks.evaluateAll((links) =>
         links.map((link) => link.getAttribute("href")),
       ),
-    ).toEqual(newestFirst.map(({ pdf }) => `/${pdf}`));
+    ).toEqual(newestFirst.slice(1).map(({ pdf }) => `/${pdf}`));
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     await expect
       .poll(() =>
-        page
-          .getByRole("img", { name: `${latestIssue.brand} issue cover` })
+        featuredIssue
+          .getByRole("img", {
+            name: `Cover of issue ${latestIssue.edition_no}`,
+          })
           .evaluate(
             (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
           ),
@@ -229,7 +253,12 @@ for (const theme of ["light", "dark"] as const) {
       });
     }
 
-    await archiveRegion.locator(`a[href="${legacyIssue}"]`).click();
+    const readIssue = featuredIssue.getByRole("link", {
+      name: "Read issue",
+      exact: true,
+    });
+    await expect(readIssue).toHaveAttribute("href", legacyIssue);
+    await readIssue.click();
 
     await expect(
       page.getByRole("heading", { name: "On the radar" }),

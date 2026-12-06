@@ -11,14 +11,19 @@ export function NewsletterSponsors({
   return (
     <section
       aria-labelledby="newsletter-sponsors"
-      className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-6 py-5 sm:px-8"
+      className="flex flex-wrap items-center justify-between gap-4 border-y border-[var(--border-subtle)] py-4"
     >
-      <h2
-        id="newsletter-sponsors"
-        className="font-display text-xl font-semibold"
-      >
-        Sponsors
-      </h2>
+      <div className="space-y-1">
+        <h2
+          id="newsletter-sponsors"
+          className="font-display text-xl font-semibold"
+        >
+          Sponsors
+        </h2>
+        <p className="text-sm text-[var(--text-secondary)]">
+          Reach Intune admins every week.
+        </p>
+      </div>
       {sponsors.length ? (
         <ul className="flex flex-wrap gap-5">
           {sponsors.map((sponsor) => (
