@@ -138,11 +138,20 @@ for (const optsOutDuringRetry of [false, true]) {
           return subscribersDb.from(table);
         },
       };
-      const send = test.mock.fn(async ({ to, html, headers }) => {
+      const send = test.mock.fn(async ({ to, html, text, headers }) => {
         const subscriber = rows.find(({ email }) => email === to);
         const query = `token=${subscriber.unsubscribe_token}&list=tools`;
         assert.ok(headers["List-Unsubscribe"].includes(`/api/unsubscribe?${query}`));
         assert.ok(html.includes(`/unsubscribe?${query}`));
+        assert.match(
+          html,
+          /I also write a weekly Intune newsletter\. If you want it, you can subscribe at <a href="https:\/\/newsletter\.awesomeintune\.com"[^>]*>newsletter\.awesomeintune\.com<\/a>\.[\s\S]*You are receiving this because you subscribed to new tool alerts\./,
+        );
+        assert.ok(
+          text.includes(
+            "I also write a weekly Intune newsletter. If you want it, you can subscribe at https://newsletter.awesomeintune.com.\n\nYou are receiving this because you subscribed to new tool alerts.",
+          ),
+        );
         if (to === optOut.email) {
           assert.ok(optsOutDuringRetry);
           optOut.tool_alerts = false;
