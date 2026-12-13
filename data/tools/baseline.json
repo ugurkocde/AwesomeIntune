@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 2,
-    "lastChecked": "2026-11-08",
+    "lastChecked": "2026-12-13",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No code provided for analysis. Unable to assess security posture for the Baseline Intune tool without the source code.",
+    "aiSummary": null,
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -54,10 +54,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 360,
-    "forks": 36,
+    "stars": 362,
+    "forks": 37,
     "license": "MIT",
-    "lastUpdated": "2026-07-23T15:51:30Z",
+    "lastUpdated": "2026-12-02T22:52:52Z",
     "archived": false
   },
   "authors": [

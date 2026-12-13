@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 26,
-    "lastChecked": "2026-11-08",
+    "lastChecked": "2026-12-13",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "The code does not appear to download/run remote scripts or contain hardcoded secrets, but there is a potential data exposure risk via the HTML report containing the full graph payload. Address by redacting sensitive fields or offering sanitized/export-safe report options.",
+    "aiSummary": null,
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -55,9 +55,9 @@
   },
   "repoStats": {
     "stars": 9,
-    "forks": 1,
+    "forks": 2,
     "license": "MIT",
-    "lastUpdated": "2026-11-06T08:15:51Z",
+    "lastUpdated": "2026-11-23T16:17:06Z",
     "archived": false
   },
   "authors": [

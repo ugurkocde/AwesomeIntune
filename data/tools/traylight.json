@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-11-08",
+    "lastChecked": "2026-12-13",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "Overall assessment: No critical security issues detected in the TrayLight code paths shown. Primary concern is the potential for remote execution via configuration-driven Command actions; ensure proper validation, command whitelisting, and least-privilege execution. Other categories (obfuscation, credential theft, exfiltration) show no risky patterns in the provided snippets. Graph API usage, Intune management, and authentication flows appear to be legitimate admin-tool patterns.",
+    "aiSummary": null,
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -54,10 +54,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 31,
+    "stars": 32,
     "forks": 5,
     "license": "MIT",
-    "lastUpdated": "2026-10-22T13:44:20Z",
+    "lastUpdated": "2026-12-05T13:00:07Z",
     "archived": false
   },
   "authors": [

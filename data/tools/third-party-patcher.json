@@ -26,11 +26,11 @@
   "securityCheck": {
     "passed": 6,
     "total": 6,
-    "filesScanned": 28,
-    "lastChecked": "2026-11-08",
+    "filesScanned": 29,
+    "lastChecked": "2026-12-13",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
+    "aiSummary": null,
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -54,10 +54,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 44,
-    "forks": 4,
+    "stars": 47,
+    "forks": 3,
     "license": "MIT",
-    "lastUpdated": "2026-10-26T03:22:57Z",
+    "lastUpdated": "2026-12-13T00:43:36Z",
     "archived": false
   },
   "authors": [
