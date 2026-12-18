@@ -1,0 +1,66 @@
+{
+  "id": "intune-server-readiness",
+  "name": "Intune Server Readiness",
+  "description": "Preview, read-only PowerShell assessment that prepares an Intune tenant for Windows Server management. Reviews targeting, enrollment, compliance, update and admin access settings through Microsoft Graph and produces an interactive HTML report.",
+  "keywords": [
+    "windows server",
+    "readiness",
+    "assessment",
+    "rbac",
+    "assignments"
+  ],
+  "author": "Simone Termine",
+  "authorPicture": "https://github.com/SimoneTermine.png",
+  "githubUrl": "https://github.com/SimoneTermine",
+  "linkedinUrl": "https://www.linkedin.com/in/simonetermine",
+  "xUrl": "",
+  "repoUrl": "https://github.com/SimoneTermine/IntuneServerReadiness",
+  "downloadUrl": "https://github.com/SimoneTermine/IntuneServerReadiness/releases/tag/v0.4.1-preview",
+  "websiteUrl": "",
+  "category": "reporting",
+  "type": "powershell-script",
+  "worksWith": [
+    "windows",
+    "graph-api",
+    "device-filters",
+    "compliance-policies"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 8,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 1,
+    "forks": 0,
+    "license": "MIT",
+    "lastUpdated": "2026-12-15T02:17:06Z",
+    "archived": false
+  }
+}
