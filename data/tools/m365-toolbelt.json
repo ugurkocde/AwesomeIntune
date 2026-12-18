@@ -1,0 +1,64 @@
+{
+  "id": "m365-toolbelt",
+  "name": "M365 Toolbelt",
+  "description": "Windows launcher and updater for community Intune and Microsoft 365 admin PowerShell tools. Add tools from GitHub or the PowerShell Gallery, start each in the right PowerShell version with its modules, and keep tools and modules up to date.",
+  "keywords": [
+    "launcher",
+    "powershell",
+    "modules",
+    "updater",
+    "psgallery"
+  ],
+  "author": "Samuel Gábor",
+  "authorPicture": "https://github.com/thesamuelgabor.png",
+  "githubUrl": "https://github.com/thesamuelgabor",
+  "linkedinUrl": "https://www.linkedin.com/in/samuel-g%C3%A1bor/",
+  "xUrl": "",
+  "repoUrl": "https://github.com/thesamuelgabor/M365Toolbelt",
+  "downloadUrl": "https://github.com/thesamuelgabor/M365Toolbelt/releases/latest",
+  "websiteUrl": "",
+  "category": "other",
+  "type": "desktop-app",
+  "worksWith": [
+    "windows",
+    "graph-api"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 5,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 0,
+    "forks": 0,
+    "license": "MIT",
+    "lastUpdated": "2026-12-14T08:49:39Z",
+    "archived": false
+  }
+}
