@@ -1,0 +1,61 @@
+{
+  "id": "windows-365-cloud-pc-dashboard",
+  "name": "Windows 365 Cloud PC Dashboard",
+  "description": "Run a local dashboard to review unused Cloud PCs, connection health, grace periods and sizing recommendations.",
+  "keywords": [
+    "windows 365",
+    "cloud pc",
+    "reporting"
+  ],
+  "author": "Vigneshwaran",
+  "authorPicture": "https://github.com/app2pack.png",
+  "githubUrl": "https://github.com/app2pack",
+  "linkedinUrl": "https://www.linkedin.com/in/vigneshwaranmvp",
+  "xUrl": "",
+  "repoUrl": "https://github.com/app2pack/W365-CloudPC-Dashboard",
+  "downloadUrl": "https://github.com/app2pack/W365-CloudPC-Dashboard/releases/latest",
+  "websiteUrl": "",
+  "category": "reporting",
+  "type": "web-app",
+  "worksWith": [
+    "windows"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 1,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 1,
+    "forks": 0,
+    "license": "MIT",
+    "lastUpdated": "2026-12-14T10:08:24Z",
+    "archived": false
+  }
+}

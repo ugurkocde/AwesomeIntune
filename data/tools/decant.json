@@ -1,0 +1,61 @@
+{
+  "id": "decant",
+  "name": "Decant",
+  "description": "Install apps from vendor disk images into the user’s Applications folder on managed Macs after checking signatures, Gatekeeper and policy.",
+  "keywords": [
+    "dmg",
+    "gatekeeper",
+    "app installation"
+  ],
+  "author": "Ben Street",
+  "authorPicture": "https://github.com/BenStreet365.png",
+  "githubUrl": "https://github.com/BenStreet365",
+  "linkedinUrl": "https://www.linkedin.com/in/benstreet/",
+  "xUrl": "",
+  "repoUrl": "https://github.com/BenStreet365/decant",
+  "downloadUrl": "https://github.com/BenStreet365/decant/releases/latest",
+  "websiteUrl": "",
+  "category": "other",
+  "type": "desktop-app",
+  "worksWith": [
+    "macos"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 2,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 0,
+    "forks": 0,
+    "license": "Apache-2.0",
+    "lastUpdated": "2026-10-28T20:53:39Z",
+    "archived": false
+  }
+}

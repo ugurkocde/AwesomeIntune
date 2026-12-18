@@ -55,6 +55,14 @@ export const SITE_CONFIG = {
   url: "https://www.awesomeintune.com",
 };
 
+export const SITE_SOCIAL_IMAGE = {
+  url: `${SITE_CONFIG.url}/images/awesome-intune-social.png`,
+  width: 1200,
+  height: 630,
+  type: "image/png",
+  alt: "Awesome Intune community tools and guides for Microsoft Intune",
+};
+
 // Fallback lastModified date for static pages and schema fields that have no
 // content-derived date. Update manually when static content changes meaningfully.
 export const STATIC_PAGES_LAST_MODIFIED = "2026-07-10";

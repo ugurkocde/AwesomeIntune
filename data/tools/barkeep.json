@@ -1,0 +1,62 @@
+{
+  "id": "barkeep",
+  "name": "Barkeep",
+  "description": "Keep supported apps up to date on managed Macs using a background service, command-line tool and menu bar app.",
+  "keywords": [
+    "updates",
+    "patching",
+    "applications"
+  ],
+  "author": "Ben Street",
+  "authorPicture": "https://github.com/BenStreet365.png",
+  "githubUrl": "https://github.com/BenStreet365",
+  "linkedinUrl": "https://www.linkedin.com/in/benstreet/",
+  "xUrl": "",
+  "repoUrl": "https://github.com/BenStreet365/barkeep",
+  "downloadUrl": "https://github.com/BenStreet365/barkeep/releases/latest",
+  "websiteUrl": "",
+  "category": "automation",
+  "type": "desktop-app",
+  "worksWith": [
+    "macos",
+    "configuration-profiles"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 1,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 0,
+    "forks": 0,
+    "license": "Apache-2.0",
+    "lastUpdated": "2026-12-04T21:53:22Z",
+    "archived": false
+  }
+}

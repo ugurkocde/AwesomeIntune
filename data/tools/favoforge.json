@@ -1,0 +1,57 @@
+{
+  "id": "favoforge",
+  "name": "FavoForge",
+  "description": "Create, validate and export managed bookmarks for Edge, Chrome and Firefox from a Windows desktop editor.",
+  "keywords": [
+    "bookmarks",
+    "favorites",
+    "edge",
+    "chrome",
+    "firefox"
+  ],
+  "author": "Vivacon",
+  "authorPicture": "",
+  "githubUrl": "",
+  "linkedinUrl": "",
+  "xUrl": "",
+  "repoUrl": "",
+  "downloadUrl": "",
+  "websiteUrl": "https://www.vivacon.nl/favoforge-en/",
+  "category": "configuration",
+  "type": "desktop-app",
+  "worksWith": [
+    "windows",
+    "configuration-profiles"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 0,
+    "total": 6,
+    "filesScanned": 0,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "not_applicable",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  }
+}

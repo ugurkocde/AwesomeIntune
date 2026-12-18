@@ -1,0 +1,63 @@
+{
+  "id": "intune-lens",
+  "name": "Intune Lens",
+  "description": "Explore assignments from the perspective of a user, device, group or policy in a local PowerShell-powered interface.",
+  "keywords": [
+    "assignments",
+    "reporting",
+    "powershell"
+  ],
+  "author": "Amine BEN",
+  "authorPicture": "https://github.com/Mino69-7.png",
+  "githubUrl": "https://github.com/Mino69-7",
+  "linkedinUrl": "https://www.linkedin.com/in/aminebenayed7/",
+  "xUrl": "",
+  "repoUrl": "https://github.com/Mino69-7/Intune-Lens",
+  "downloadUrl": "https://github.com/Mino69-7/Intune-Lens/releases/latest",
+  "websiteUrl": "",
+  "category": "reporting",
+  "type": "powershell-script",
+  "worksWith": [
+    "entra-id",
+    "compliance-policies",
+    "configuration-profiles"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 28,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 1,
+    "forks": 0,
+    "license": "MIT",
+    "lastUpdated": "2026-11-23T09:53:20Z",
+    "archived": false
+  }
+}

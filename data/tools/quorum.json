@@ -1,0 +1,62 @@
+{
+  "id": "quorum",
+  "name": "Quorum",
+  "description": "Cross-check device records in Intune, Microsoft Entra ID and Defender for Endpoint to report inconsistent device states.",
+  "keywords": [
+    "inventory",
+    "compliance",
+    "reconciliation"
+  ],
+  "author": "Wasaf Abbasi",
+  "authorPicture": "https://github.com/Abbasi26.png",
+  "githubUrl": "https://github.com/Abbasi26",
+  "linkedinUrl": "",
+  "xUrl": "",
+  "repoUrl": "https://github.com/Abbasi26/endpoint-quorum",
+  "downloadUrl": "https://github.com/Abbasi26/endpoint-quorum/releases/tag/v0.2.0",
+  "websiteUrl": "",
+  "category": "reporting",
+  "type": "powershell-module",
+  "worksWith": [
+    "entra-id",
+    "defender"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 27,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 0,
+    "forks": 0,
+    "license": "MIT",
+    "lastUpdated": "2026-12-17T16:57:52Z",
+    "archived": false
+  }
+}

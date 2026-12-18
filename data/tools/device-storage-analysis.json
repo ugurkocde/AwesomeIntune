@@ -1,0 +1,61 @@
+{
+  "id": "device-storage-analysis",
+  "name": "Device Storage Analysis",
+  "description": "Group Intune devices by available disk space to identify devices running low on storage.",
+  "keywords": [
+    "disk space",
+    "inventory",
+    "storage"
+  ],
+  "author": "Vlad Grigoroiu",
+  "authorPicture": "https://github.com/V-ManCode.png",
+  "githubUrl": "https://github.com/V-ManCode",
+  "linkedinUrl": "https://www.linkedin.com/in/vlad-grigoroiu",
+  "xUrl": "",
+  "repoUrl": "https://github.com/V-ManCode/Get-DeviceStorageAnalysis",
+  "downloadUrl": "https://github.com/V-ManCode/Get-DeviceStorageAnalysis/archive/refs/heads/main.zip",
+  "websiteUrl": "",
+  "category": "reporting",
+  "type": "powershell-script",
+  "worksWith": [
+    "windows"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 1,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 1,
+    "forks": 0,
+    "license": "MIT",
+    "lastUpdated": "2026-10-22T11:51:17Z",
+    "archived": false
+  }
+}

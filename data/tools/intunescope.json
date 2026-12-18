@@ -1,0 +1,63 @@
+{
+  "id": "intunescope",
+  "name": "IntuneScope",
+  "description": "Select a group or assignment filter to find the Intune policies, apps, scripts and remediations that include or exclude it.",
+  "keywords": [
+    "assignments",
+    "groups",
+    "exclusions"
+  ],
+  "author": "Simon Hartmann Eriksen",
+  "authorPicture": "https://github.com/Simsen.png",
+  "githubUrl": "https://github.com/Simsen",
+  "linkedinUrl": "",
+  "xUrl": "",
+  "repoUrl": "https://github.com/Simsen/IntuneScope",
+  "downloadUrl": "",
+  "websiteUrl": "https://intunescope.app/",
+  "category": "reporting",
+  "type": "web-app",
+  "worksWith": [
+    "device-filters",
+    "entra-id",
+    "remediation-scripts"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 31,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 7,
+    "forks": 1,
+    "license": "MIT",
+    "lastUpdated": "2026-12-01T13:45:25Z",
+    "archived": false
+  }
+}

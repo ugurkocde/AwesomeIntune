@@ -1,0 +1,63 @@
+{
+  "id": "intune-preflight",
+  "name": "Intune Preflight",
+  "description": "Simulate a device and its group memberships to preview targeted apps and the combined policy settings before deployment.",
+  "keywords": [
+    "csp",
+    "assignments",
+    "simulation"
+  ],
+  "author": "Kevin Malinoski",
+  "authorPicture": "https://github.com/kevinmalinoski.png",
+  "githubUrl": "https://github.com/kevinmalinoski",
+  "linkedinUrl": "https://www.linkedin.com/in/kevin-malinoski-a55a65185/",
+  "xUrl": "",
+  "repoUrl": "https://github.com/kevinmalinoski/intune-preflight",
+  "downloadUrl": "",
+  "websiteUrl": "https://kevinmalinoski.github.io/intune-preflight",
+  "category": "configuration",
+  "type": "web-app",
+  "worksWith": [
+    "windows",
+    "entra-id",
+    "configuration-profiles"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 50,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 21,
+    "forks": 5,
+    "license": "MIT",
+    "lastUpdated": "2026-12-17T13:40:42Z",
+    "archived": false
+  }
+}

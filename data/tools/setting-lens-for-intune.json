@@ -1,0 +1,63 @@
+{
+  "id": "setting-lens-for-intune",
+  "name": "Setting Lens for Intune",
+  "description": "Inspect a device’s settings in a browser side panel, trace each setting to its source profile and identify conflicting values.",
+  "keywords": [
+    "conflicts",
+    "rsop",
+    "edge",
+    "chrome"
+  ],
+  "author": "Sascha Stumpler",
+  "authorPicture": "https://github.com/SasStu.png",
+  "githubUrl": "https://github.com/SasStu",
+  "linkedinUrl": "https://www.linkedin.com/in/sascha-stumpler-a5a5ab123/",
+  "xUrl": "https://twitter.com/sasStu",
+  "repoUrl": "https://github.com/SasStu/setting-lens-for-intune",
+  "downloadUrl": "https://microsoftedge.microsoft.com/addons/detail/setting-lens-for-intune/mgdllinncocoihfghcaeaegklackdjhj",
+  "websiteUrl": "https://settinglens.sastu-insights.com/",
+  "category": "configuration",
+  "type": "browser-extension",
+  "worksWith": [
+    "configuration-profiles",
+    "settings-catalog"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 50,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 3,
+    "forks": 4,
+    "license": "MIT",
+    "lastUpdated": "2026-12-17T15:57:52Z",
+    "archived": false
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "statefile-intune-app-packager",
+  "name": "StateFile Intune App Packager",
+  "description": "Package MSI and EXE installers or PowerShell scripts as .intunewin files locally in a browser on Windows or macOS.",
+  "keywords": [
+    "intunewin",
+    "msi",
+    "exe",
+    "packaging"
+  ],
+  "author": "StateFile",
+  "authorPicture": "",
+  "githubUrl": "",
+  "linkedinUrl": "https://www.linkedin.com/company/statefile",
+  "xUrl": "",
+  "repoUrl": "",
+  "downloadUrl": "",
+  "websiteUrl": "https://statefile.com.au/apps-and-tools/intunewin-converter/",
+  "category": "packaging",
+  "type": "web-app",
+  "worksWith": [
+    "windows",
+    "macos",
+    "win32-apps"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 0,
+    "total": 6,
+    "filesScanned": 0,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "not_applicable",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  }
+}
