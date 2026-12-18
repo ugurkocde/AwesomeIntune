@@ -1,0 +1,56 @@
+{
+  "id": "intune-managed-edge-browser-favorites",
+  "name": "Intune Managed Edge Browser Favorites",
+  "description": "Configure managed Microsoft Edge favorites in the Settings Catalog and verify the resulting Windows registry entries with PowerShell.",
+  "keywords": [
+    "edge",
+    "bookmarks",
+    "managedfavorites",
+    "powershell"
+  ],
+  "author": "Atoofa Shaikh",
+  "authorPicture": "",
+  "githubUrl": "",
+  "linkedinUrl": "https://www.linkedin.com/in/atoofa-shaikh-18123128a/",
+  "xUrl": "",
+  "repoUrl": "",
+  "downloadUrl": "",
+  "websiteUrl": "https://techeuc.com/configure-edge-favorites-using-intune/",
+  "category": "configuration",
+  "type": "documentation",
+  "worksWith": [
+    "windows",
+    "settings-catalog"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 0,
+    "total": 6,
+    "filesScanned": 0,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "not_applicable",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  }
+}

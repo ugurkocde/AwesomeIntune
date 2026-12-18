@@ -1,0 +1,62 @@
+{
+  "id": "intune-onboard",
+  "name": "Intune Onboard",
+  "description": "Guide users through enrollment on Intune-managed Macs with a SwiftUI app and background service configured through a single profile.",
+  "keywords": [
+    "enrollment",
+    "onboarding",
+    "swiftui"
+  ],
+  "author": "Jordy Thery",
+  "authorPicture": "https://github.com/JordyThery.png",
+  "githubUrl": "https://github.com/JordyThery",
+  "linkedinUrl": "https://www.linkedin.com/in/jeutie/",
+  "xUrl": "",
+  "repoUrl": "https://github.com/JordyThery/IntuneOnboard",
+  "downloadUrl": "https://github.com/JordyThery/IntuneOnboard/releases/latest",
+  "websiteUrl": "https://jordythery.be/intune-onboard.html",
+  "category": "configuration",
+  "type": "desktop-app",
+  "worksWith": [
+    "macos",
+    "configuration-profiles"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 6,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 29,
+    "forks": 4,
+    "license": "NOASSERTION",
+    "lastUpdated": "2026-12-16T15:38:07Z",
+    "archived": false
+  }
+}

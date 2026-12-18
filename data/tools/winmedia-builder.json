@@ -1,0 +1,62 @@
+{
+  "id": "winmedia-builder",
+  "name": "WinMedia Builder",
+  "description": "Prepare Windows installation media for FAT32 drives by splitting large WIM images, rebuilding bootable ISOs or creating UEFI USB drives.",
+  "keywords": [
+    "deployment",
+    "usb",
+    "iso",
+    "wim"
+  ],
+  "author": "Simon Hartmann Eriksen",
+  "authorPicture": "https://github.com/Simsen.png",
+  "githubUrl": "https://github.com/Simsen",
+  "linkedinUrl": "",
+  "xUrl": "",
+  "repoUrl": "https://github.com/Simsen/WinMedia-Builder",
+  "downloadUrl": "https://github.com/Simsen/WinMedia-Builder/blob/main/WinMediaBuilder.ps1",
+  "websiteUrl": "",
+  "category": "configuration",
+  "type": "desktop-app",
+  "worksWith": [
+    "windows"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 1,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 3,
+    "forks": 0,
+    "license": null,
+    "lastUpdated": "2026-11-28T02:46:32Z",
+    "archived": false
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "rmm-vs-intune-mdm-control-ownership-matrix",
+  "name": "RMM vs Intune/MDM Control Ownership Matrix",
+  "description": "Use an 18-domain CSV template to assign responsibility for tasks such as patching, compliance and device retirement across Intune and remote management tools.",
+  "keywords": [
+    "rmm",
+    "mdm",
+    "ownership",
+    "checklist"
+  ],
+  "author": "Kip Ecklund",
+  "authorPicture": "https://github.com/izikipizi.png",
+  "githubUrl": "https://github.com/izikipizi",
+  "linkedinUrl": "",
+  "xUrl": "",
+  "repoUrl": "https://github.com/izikipizi/nizlo-msp-operations-resources",
+  "downloadUrl": "https://izikipizi.github.io/nizlo-msp-operations-resources/downloads/rmm-vs-remote-support-vs-mdm-vs-endpoint-management.csv",
+  "websiteUrl": "https://izikipizi.github.io/nizlo-msp-operations-resources/rmm-vs-remote-support-vs-mdm-vs-endpoint-management.html",
+  "category": "other",
+  "type": "documentation",
+  "worksWith": [
+    "windows",
+    "macos",
+    "ios",
+    "android"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 8,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 0,
+    "forks": 0,
+    "license": null,
+    "lastUpdated": "2026-12-16T20:50:14Z",
+    "archived": false
+  }
+}

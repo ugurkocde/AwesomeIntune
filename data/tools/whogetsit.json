@@ -1,0 +1,62 @@
+{
+  "id": "whogetsit",
+  "name": "WhoGetsIt",
+  "description": "Model Intune assignments with sample users, devices, groups and filters. See why each device receives or misses an app or policy.",
+  "keywords": [
+    "assignments",
+    "exclusions",
+    "simulation"
+  ],
+  "author": "Maksymilian Olowski",
+  "authorPicture": "https://github.com/mjay1304.png",
+  "githubUrl": "https://github.com/mjay1304",
+  "linkedinUrl": "https://www.linkedin.com/in/maolo/",
+  "xUrl": "",
+  "repoUrl": "https://github.com/mjay1304/whogetsit",
+  "downloadUrl": "",
+  "websiteUrl": "https://whogetsit.app/",
+  "category": "troubleshooting",
+  "type": "web-app",
+  "worksWith": [
+    "device-filters",
+    "entra-id"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 39,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 0,
+    "forks": 0,
+    "license": "MIT",
+    "lastUpdated": "2026-12-09T23:21:49Z",
+    "archived": false
+  }
+}

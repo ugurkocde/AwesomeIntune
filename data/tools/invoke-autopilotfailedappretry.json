@@ -1,0 +1,64 @@
+{
+  "id": "invoke-autopilotfailedappretry",
+  "name": "Invoke-AutopilotFailedAppRetry",
+  "description": "Inspect Win32 app installation errors during Windows Autopilot and retry failed installs. Preview changes with -WhatIf and back up app state before retrying.",
+  "keywords": [
+    "esp",
+    "oobe",
+    "ime",
+    "retry"
+  ],
+  "author": "Wolfgang Bäck",
+  "authorPicture": "https://github.com/wbaeck.png",
+  "githubUrl": "https://github.com/wbaeck",
+  "linkedinUrl": "https://www.linkedin.com/in/wolfgang-baeck/",
+  "xUrl": "",
+  "repoUrl": "https://github.com/wbaeck/Invoke-AutopilotFailedAppRetry",
+  "downloadUrl": "https://github.com/wbaeck/Invoke-AutopilotFailedAppRetry/releases",
+  "websiteUrl": "https://www.powershellgallery.com/packages/Invoke-AutopilotFailedAppRetry",
+  "category": "troubleshooting",
+  "type": "powershell-script",
+  "worksWith": [
+    "windows",
+    "autopilot",
+    "win32-apps"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 2,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 0,
+    "forks": 0,
+    "license": null,
+    "lastUpdated": "2026-12-04T15:41:50Z",
+    "archived": false
+  }
+}

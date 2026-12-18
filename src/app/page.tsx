@@ -16,7 +16,7 @@ import {
   generateItemListStructuredData,
   generateHomepageFAQStructuredData,
 } from "~/lib/structured-data";
-import { SITE_CONFIG } from "~/lib/constants";
+import { SITE_CONFIG, SITE_SOCIAL_IMAGE } from "~/lib/constants";
 
 export function generateMetadata(): Metadata {
   const toolCount = getAllTools().length;
@@ -25,10 +25,16 @@ export function generateMetadata(): Metadata {
     description: `Discover ${toolCount}+ free Microsoft Intune tools, PowerShell scripts, and automation resources. The largest community-curated directory for IT professionals - troubleshooting, reporting, packaging, and endpoint management.`,
     alternates: { canonical: SITE_CONFIG.url },
     openGraph: {
+      type: "website",
+      siteName: SITE_CONFIG.name,
+      url: SITE_CONFIG.url,
+      images: [SITE_SOCIAL_IMAGE],
       title: `${toolCount}+ Free Microsoft Intune Tools & PowerShell Scripts`,
       description: `Discover ${toolCount}+ free Microsoft Intune tools and PowerShell scripts. The largest community-curated directory for IT professionals.`,
     },
     twitter: {
+      card: "summary_large_image",
+      images: [SITE_SOCIAL_IMAGE],
       title: `${toolCount}+ Free Microsoft Intune Tools & PowerShell Scripts`,
       description: `Discover ${toolCount}+ free Microsoft Intune tools and PowerShell scripts.`,
     },

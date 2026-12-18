@@ -1,0 +1,63 @@
+{
+  "id": "installscout",
+  "name": "InstallScout",
+  "description": "Inspect Windows installers to identify the installer engine and find silent installation switches without running the installer.",
+  "keywords": [
+    "silent install",
+    "msi",
+    "exe",
+    "msix"
+  ],
+  "author": "Michael T. Johansen",
+  "authorPicture": "https://github.com/mthorngaard.png",
+  "githubUrl": "https://github.com/mthorngaard",
+  "linkedinUrl": "",
+  "xUrl": "",
+  "repoUrl": "https://github.com/mthorngaard/InstallScout-releases",
+  "downloadUrl": "https://github.com/mthorngaard/InstallScout-releases/releases/latest",
+  "websiteUrl": "https://mthorngaard.github.io/InstallScout-releases/",
+  "category": "packaging",
+  "type": "desktop-app",
+  "worksWith": [
+    "windows",
+    "win32-apps"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 3,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 41,
+    "forks": 0,
+    "license": null,
+    "lastUpdated": "2026-12-18T08:42:51Z",
+    "archived": false
+  }
+}

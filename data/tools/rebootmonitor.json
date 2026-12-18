@@ -1,0 +1,61 @@
+{
+  "id": "rebootmonitor",
+  "name": "RebootMonitor",
+  "description": "Track reboots and uptime on shared Android devices. Set restart reminders through an Intune app configuration policy.",
+  "keywords": [
+    "kiosk",
+    "restart",
+    "uptime"
+  ],
+  "author": "Nordic Appworks",
+  "authorPicture": "https://github.com/vanderlindenno.png",
+  "githubUrl": "https://github.com/vanderlindenno",
+  "linkedinUrl": "",
+  "xUrl": "",
+  "repoUrl": "https://github.com/vanderlindenno/RebootMonitor-Intune",
+  "downloadUrl": "https://play.google.com/store/apps/details?id=app.rebootmonitor.mobile",
+  "websiteUrl": "https://rebootmonitor.com/intune-app-configuration.html",
+  "category": "monitoring",
+  "type": "other",
+  "worksWith": [
+    "android"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 0,
+    "total": 6,
+    "filesScanned": 0,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "not_applicable",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 0,
+    "forks": 0,
+    "license": null,
+    "lastUpdated": "2026-12-15T10:52:11Z",
+    "archived": false
+  }
+}

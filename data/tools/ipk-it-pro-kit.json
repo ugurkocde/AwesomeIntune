@@ -1,0 +1,62 @@
+{
+  "id": "ipk-it-pro-kit",
+  "name": "IPK - IT Pro Kit",
+  "description": "Run browser-based utilities for Intune, Windows Autopilot and Configuration Manager with processing on the local device.",
+  "keywords": [
+    "configmgr",
+    "utilities",
+    "diagnostics"
+  ],
+  "author": "Marius Wyss",
+  "authorPicture": "https://github.com/MrWyss-MSFT.png",
+  "githubUrl": "https://github.com/MrWyss-MSFT",
+  "linkedinUrl": "",
+  "xUrl": "",
+  "repoUrl": "https://github.com/MrWyss-MSFT/ipk",
+  "downloadUrl": "https://github.com/MrWyss-MSFT/ipk/releases/latest",
+  "websiteUrl": "https://ipk.ittips.ch/",
+  "category": "troubleshooting",
+  "type": "web-app",
+  "worksWith": [
+    "windows",
+    "autopilot"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 50,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 0,
+    "forks": 0,
+    "license": "MIT",
+    "lastUpdated": "2026-10-21T20:52:07Z",
+    "archived": false
+  }
+}

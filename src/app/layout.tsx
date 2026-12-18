@@ -14,7 +14,7 @@ import {
   generateOrganizationStructuredData,
   generateWebsiteWithSearchActionStructuredData,
 } from "~/lib/structured-data";
-import { STATIC_PAGES_LAST_MODIFIED } from "~/lib/constants";
+import { SITE_SOCIAL_IMAGE, STATIC_PAGES_LAST_MODIFIED } from "~/lib/constants";
 import { getAllTools } from "~/lib/tools.server";
 import { NEWSLETTER_NAME } from "~/lib/newsletter";
 import { THEME_STORAGE_KEY } from "~/lib/theme";
@@ -98,21 +98,14 @@ export const metadata: Metadata = {
     title: "Microsoft Intune Tools & PowerShell Scripts Directory",
     description:
       "Discover free Microsoft Intune tools and PowerShell scripts. The largest community-curated directory for IT professionals covering troubleshooting, reporting, packaging, and automation.",
-    images: [
-      {
-        url: "/api/og?title=Awesome%20Intune&category=automation",
-        width: 1200,
-        height: 630,
-        alt: "Awesome Intune: The Largest Microsoft Intune Tools Directory",
-      },
-    ],
+    images: [SITE_SOCIAL_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "Microsoft Intune Tools & PowerShell Scripts Directory",
     description:
       "Discover free Microsoft Intune tools and PowerShell scripts. The largest community-curated directory for IT professionals.",
-    images: ["/api/og?title=Awesome%20Intune&category=automation"],
+    images: [SITE_SOCIAL_IMAGE],
   },
   icons: {
     icon: [

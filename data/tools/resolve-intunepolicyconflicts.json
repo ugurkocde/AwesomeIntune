@@ -1,0 +1,63 @@
+{
+  "id": "resolve-intunepolicyconflicts",
+  "name": "Resolve-IntunePolicyConflicts",
+  "description": "Find conflicting and duplicate Settings Catalog policies, examine affected groups and assignments, and review remediation options in a browser.",
+  "keywords": [
+    "conflicts",
+    "duplicates",
+    "audit",
+    "powershell"
+  ],
+  "author": "Wolfgang Bäck",
+  "authorPicture": "https://github.com/wbaeck.png",
+  "githubUrl": "https://github.com/wbaeck",
+  "linkedinUrl": "https://www.linkedin.com/in/wolfgang-baeck/",
+  "xUrl": "",
+  "repoUrl": "https://github.com/wbaeck/Resolve-IntunePolicyConflicts",
+  "downloadUrl": "https://www.powershellgallery.com/packages/Resolve-IntunePolicyConflicts",
+  "websiteUrl": "",
+  "category": "troubleshooting",
+  "type": "powershell-script",
+  "worksWith": [
+    "settings-catalog",
+    "entra-id"
+  ],
+  "dateAdded": "2026-12-18",
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 1,
+    "lastChecked": "2026-12-18",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 2,
+    "forks": 0,
+    "license": "MIT",
+    "lastUpdated": "2026-11-12T19:49:52Z",
+    "archived": false
+  }
+}
