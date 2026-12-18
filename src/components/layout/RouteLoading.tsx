@@ -2,10 +2,14 @@ const CARD_GRID =
   "repeat(auto-fill, minmax(min(340px, 100%), 1fr))";
 
 /**
- * Route-level loading skeleton. Shown while a server route streams in, so
- * navigation to tool, author, collection, and stats pages is never blank.
+ * Loading skeleton shown while a server route streams in, so navigation to
+ * tool, author, collection, and stats pages is never blank.
+ *
+ * Each route opts in with its own `loading.tsx`. Dynamic routes place it below
+ * a layout that calls `notFound()` for unknown params: a loading boundary above
+ * that check would start streaming first and send a 200 for missing pages.
  */
-export default function Loading() {
+export function RouteLoading() {
   return (
     <div
       className="container-main py-24"
