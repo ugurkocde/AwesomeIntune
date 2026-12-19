@@ -47,7 +47,7 @@ Awesome Intune is a community-curated collection of the best tools, scripts, and
 | **Screenshot Galleries** | See tools in action before you download |
 | **Tool Details** | GitHub stats, security scan results, author info, and direct download links |
 | **Email Notifications** | Subscribe to get notified when new tools are added |
-| **Community Driven** | Anyone can submit tools through the simple form, and monthly Awesome Pick recognition rewards contributions |
+| **Community Driven** | Anyone can submit tools through the simple form |
 
 ---
 

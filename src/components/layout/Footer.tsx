@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
 import { COMMUNITY_URL, GITHUB_REPO_URL, SITE_CONFIG } from "~/lib/constants";
 import { SubscribeForm } from "~/components/newsletter/SubscribeForm";
 import { trackSponsorClick } from "~/lib/plausible";
@@ -16,8 +15,6 @@ export function Footer({
 }) {
   const mainUrl = newsletter ? SITE_CONFIG.url : "";
   const currentYear = new Date().getFullYear();
-  const pathname = usePathname();
-  const showDirectoryExtras = !newsletter && pathname !== "/pick";
 
   return (
     <footer
@@ -29,7 +26,7 @@ export function Footer({
     >
       <div className="container-main pt-12 pb-6 md:pt-16 md:pb-8">
         <div
-          className={`grid gap-8 md:grid-cols-2 ${showDirectoryExtras ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
+          className={`grid gap-8 md:grid-cols-2 ${!newsletter ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
         >
           {/* Brand Column */}
           <div className="space-y-4">
@@ -58,7 +55,7 @@ export function Footer({
             >
               {SITE_CONFIG.description}
             </p>
-            {showDirectoryExtras && !subscriptionPage && (
+            {!newsletter && !subscriptionPage && (
               <div className="pt-2">
                 <p
                   className="mb-2 text-xs font-medium tracking-wide uppercase"
@@ -100,13 +97,6 @@ export function Footer({
                 style={{ color: "var(--text-secondary)" }}
               >
                 Tool Ideas
-              </Link>
-              <Link
-                href={`${mainUrl}/pick`}
-                className="text-sm transition-colors hover:text-[var(--accent-primary)]"
-                style={{ color: "var(--text-secondary)" }}
-              >
-                Awesome Pick
               </Link>
               <Link
                 href={`${mainUrl}/stats`}
@@ -249,7 +239,7 @@ export function Footer({
           </div>
 
           {/* Sponsors Column */}
-          {showDirectoryExtras && (
+          {!newsletter && (
             <div className="space-y-4">
               <h3
                 className="font-display text-sm font-semibold tracking-wide uppercase"
