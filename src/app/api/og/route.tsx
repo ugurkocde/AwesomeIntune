@@ -50,15 +50,9 @@ export async function GET(request: NextRequest) {
   const category = searchParams.get("category") ?? "other";
   const type = searchParams.get("type") ?? "";
   const author = searchParams.get("author") ?? "";
-  const variant = searchParams.get("variant") ?? "default";
-  const isPick = variant === "pick";
 
-  const categoryColor = isPick
-    ? "#bceeff"
-    : (CATEGORY_COLORS[category] ?? "#6b7280");
-  const categoryLabel = isPick
-    ? "Monthly community recognition"
-    : (CATEGORY_LABELS[category] ?? "Other");
+  const categoryColor = CATEGORY_COLORS[category] ?? "#6b7280";
+  const categoryLabel = CATEGORY_LABELS[category] ?? "Other";
   const typeLabel = TYPE_LABELS[type] ?? "";
   const brandIconUrl = new URL("/awesome-a-512.png", request.url).toString();
 
@@ -71,9 +65,7 @@ export async function GET(request: NextRequest) {
         flexDirection: "column",
         justifyContent: "space-between",
         padding: "60px",
-        background: isPick
-          ? "linear-gradient(135deg, #005a9e 0%, #0078d4 55%, #19a7df 100%)"
-          : `linear-gradient(135deg, #0f172a 0%, #1e293b 50%, ${categoryColor}22 100%)`,
+        background: `linear-gradient(135deg, #0f172a 0%, #1e293b 50%, ${categoryColor}22 100%)`,
         fontFamily: "system-ui, sans-serif",
       }}
     >
@@ -110,7 +102,7 @@ export async function GET(request: NextRequest) {
             style={{
               fontSize: "24px",
               fontWeight: 600,
-              color: isPick ? "#ffffff" : "#94a3b8",
+              color: "#94a3b8",
             }}
           >
             Awesome Intune
@@ -128,13 +120,9 @@ export async function GET(request: NextRequest) {
             style={{
               padding: "8px 20px",
               borderRadius: "9999px",
-              background: isPick
-                ? "rgba(0, 90, 158, 0.35)"
-                : `${categoryColor}33`,
-              border: isPick
-                ? "2px solid rgba(255,255,255,0.55)"
-                : `2px solid ${categoryColor}`,
-              color: isPick ? "#ffffff" : categoryColor,
+              background: `${categoryColor}33`,
+              border: `2px solid ${categoryColor}`,
+              color: categoryColor,
               fontSize: "18px",
               fontWeight: 600,
             }}
@@ -208,7 +196,7 @@ export async function GET(request: NextRequest) {
         <span
           style={{
             fontSize: "20px",
-            color: isPick ? "rgba(255,255,255,0.75)" : "#475569",
+            color: "#475569",
           }}
         >
           awesomeintune.com
@@ -216,12 +204,10 @@ export async function GET(request: NextRequest) {
         <span
           style={{
             fontSize: "18px",
-            color: isPick ? "rgba(255,255,255,0.75)" : "#475569",
+            color: "#475569",
           }}
         >
-          {isPick
-            ? "Free, vendor-neutral community"
-            : "Community Tools Directory"}
+          Community Tools Directory
         </span>
       </div>
     </div>,

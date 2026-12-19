@@ -43,7 +43,7 @@ export function FloatingSubscribe() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const pathname = usePathname();
-  const isHiddenRoute = pathname === "/submit" || pathname === "/pick";
+  const isHiddenRoute = pathname === "/submit";
   const prefersReducedMotion = useReducedMotion();
   const { isMobile, isLoaded: mobileLoaded } = useIsMobile();
   const { hasScrolledPastThreshold } = useScrollDirection({
