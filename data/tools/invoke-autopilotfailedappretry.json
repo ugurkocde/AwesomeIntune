@@ -60,5 +60,9 @@
     "license": null,
     "lastUpdated": "2026-12-04T15:41:50Z",
     "archived": false
-  }
+  },
+  "screenshots": [
+    "screenshots/invoke-autopilotfailedappretry/screenshot-1.png",
+    "screenshots/invoke-autopilotfailedappretry/screenshot-2.png"
+  ]
 }

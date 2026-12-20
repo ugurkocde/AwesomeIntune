@@ -7,13 +7,17 @@
     "https://intunediff.com/",
     "https://eam.drung.dev/",
     "https://intuneguardian.com/",
+    "https://techeuc.com/configure-edge-favorites-using-intune/",
+    "https://intunescope.app/",
     "https://mertozsoy.com/IntuneWin32AppUninstall/",
     "https://www.kqlsearch.com/",
     "https://www.ssmacadmin.com/posts/2026-02-06-macos%20defender%20check/",
     "https://www.msiinfo.com",
     "https://openintunebaseline.com",
     "https://www.osdeploy.com/",
+    "https://settinglens.sastu-insights.com/",
     "https://wherethemlogs.app",
+    "https://whogetsit.app/",
     "https://www.wpninjas.ch/2021/05/automatic-intune-documentation-evolves-to-automatic-microsoft365-documentation/"
   ],
   "rejectedImages": [
@@ -93,6 +97,12 @@
       "reason": "No images in README"
     },
     {
+      "name": "Barkeep",
+      "id": "barkeep",
+      "url": "https://github.com/BenStreet365/barkeep",
+      "reason": "No images in README"
+    },
+    {
       "name": "Bulk Add Devices to Entra Group",
       "id": "bulk-add-devices-to-entra-group",
       "url": "https://github.com/V-ManCode/Add-DevicesToEntraGroup",
@@ -126,6 +136,12 @@
       "name": "Deploy Windows 365",
       "id": "deploy-windows-365",
       "url": "https://github.com/jonjarvis87/ImplementWindows365",
+      "reason": "No images in README"
+    },
+    {
+      "name": "Device Storage Analysis",
+      "id": "device-storage-analysis",
+      "url": "https://github.com/V-ManCode/Get-DeviceStorageAnalysis",
       "reason": "No images in README"
     },
     {
@@ -255,6 +271,12 @@
       "reason": "No images in README"
     },
     {
+      "name": "Intune Managed Edge Browser Favorites",
+      "id": "intune-managed-edge-browser-favorites",
+      "url": "https://techeuc.com/configure-edge-favorites-using-intune/",
+      "reason": "Website blocked"
+    },
+    {
       "name": "Intune Mermaid",
       "id": "intune-mermaid",
       "url": "https://intunemermaid.com/",
@@ -343,6 +365,12 @@
       "id": "intuneomator",
       "url": "https://github.com/gilburns/Intuneomator",
       "reason": "No images in README"
+    },
+    {
+      "name": "IntuneScope",
+      "id": "intunescope",
+      "url": "https://intunescope.app/",
+      "reason": "Website blocked; No images in README"
     },
     {
       "name": "IntuneStatefulDeviceFingerprinting",
@@ -483,6 +511,12 @@
       "reason": "No images in README"
     },
     {
+      "name": "Setting Lens for Intune",
+      "id": "setting-lens-for-intune",
+      "url": "https://settinglens.sastu-insights.com/",
+      "reason": "Website blocked; No images in README"
+    },
+    {
       "name": "Toast Notification Creator for Intune",
       "id": "toast-notification-creator-for-intune",
       "url": "https://github.com/AntoPorter/Intune-ToastNotifications",
@@ -492,6 +526,12 @@
       "name": "Where Them Logs App",
       "id": "where-them-logs-app",
       "url": "https://wherethemlogs.app",
+      "reason": "Website blocked; No images in README"
+    },
+    {
+      "name": "WhoGetsIt",
+      "id": "whogetsit",
+      "url": "https://whogetsit.app/",
       "reason": "Website blocked; No images in README"
     },
     {

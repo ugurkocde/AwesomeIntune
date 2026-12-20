@@ -62,5 +62,8 @@
     "license": "MIT",
     "lastUpdated": "2026-12-15T02:17:06Z",
     "archived": false
-  }
+  },
+  "screenshots": [
+    "screenshots/intune-server-readiness/screenshot-1.png"
+  ]
 }

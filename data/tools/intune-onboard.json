@@ -58,5 +58,9 @@
     "license": "NOASSERTION",
     "lastUpdated": "2026-12-16T15:38:07Z",
     "archived": false
-  }
+  },
+  "screenshots": [
+    "screenshots/intune-onboard/screenshot-1.png",
+    "screenshots/intune-onboard/screenshot-2.jpg"
+  ]
 }

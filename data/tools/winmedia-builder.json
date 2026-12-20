@@ -58,5 +58,8 @@
     "license": null,
     "lastUpdated": "2026-11-28T02:46:32Z",
     "archived": false
-  }
+  },
+  "screenshots": [
+    "screenshots/winmedia-builder/screenshot-1.png"
+  ]
 }

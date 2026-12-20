@@ -60,5 +60,12 @@
     "license": "MIT",
     "lastUpdated": "2026-12-14T08:49:39Z",
     "archived": false
-  }
+  },
+  "screenshots": [
+    "screenshots/m365-toolbelt/screenshot-1.png",
+    "screenshots/m365-toolbelt/screenshot-2.png",
+    "screenshots/m365-toolbelt/screenshot-3.png",
+    "screenshots/m365-toolbelt/screenshot-4.png",
+    "screenshots/m365-toolbelt/screenshot-5.png"
+  ]
 }

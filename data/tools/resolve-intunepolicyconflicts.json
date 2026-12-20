@@ -59,5 +59,12 @@
     "license": "MIT",
     "lastUpdated": "2026-11-12T19:49:52Z",
     "archived": false
-  }
+  },
+  "screenshots": [
+    "screenshots/resolve-intunepolicyconflicts/screenshot-1.png",
+    "screenshots/resolve-intunepolicyconflicts/screenshot-2.png",
+    "screenshots/resolve-intunepolicyconflicts/screenshot-3.png",
+    "screenshots/resolve-intunepolicyconflicts/screenshot-4.png",
+    "screenshots/resolve-intunepolicyconflicts/screenshot-5.png"
+  ]
 }

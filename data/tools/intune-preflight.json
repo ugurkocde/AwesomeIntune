@@ -59,5 +59,12 @@
     "license": "MIT",
     "lastUpdated": "2026-12-17T13:40:42Z",
     "archived": false
-  }
+  },
+  "screenshots": [
+    "screenshots/intune-preflight/screenshot-1.png",
+    "screenshots/intune-preflight/screenshot-2.gif",
+    "screenshots/intune-preflight/screenshot-3.png",
+    "screenshots/intune-preflight/screenshot-4.gif",
+    "screenshots/intune-preflight/screenshot-5.gif"
+  ]
 }

@@ -57,5 +57,8 @@
     "license": "MIT",
     "lastUpdated": "2026-12-14T10:08:24Z",
     "archived": false
-  }
+  },
+  "screenshots": [
+    "screenshots/windows-365-cloud-pc-dashboard/screenshot-1.gif"
+  ]
 }

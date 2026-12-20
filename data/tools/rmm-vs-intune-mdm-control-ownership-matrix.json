@@ -61,5 +61,8 @@
     "license": null,
     "lastUpdated": "2026-12-16T20:50:14Z",
     "archived": false
-  }
+  },
+  "screenshots": [
+    "screenshots/rmm-vs-intune-mdm-control-ownership-matrix/screenshot-1.png"
+  ]
 }

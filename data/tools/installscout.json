@@ -59,5 +59,9 @@
     "license": null,
     "lastUpdated": "2026-12-18T08:42:51Z",
     "archived": false
-  }
+  },
+  "screenshots": [
+    "screenshots/installscout/screenshot-1.png",
+    "screenshots/installscout/screenshot-2.gif"
+  ]
 }

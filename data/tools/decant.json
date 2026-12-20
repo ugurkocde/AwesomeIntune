@@ -57,5 +57,9 @@
     "license": "Apache-2.0",
     "lastUpdated": "2026-10-28T20:53:39Z",
     "archived": false
-  }
+  },
+  "screenshots": [
+    "screenshots/decant/screenshot-1.png",
+    "screenshots/decant/screenshot-2.png"
+  ]
 }
