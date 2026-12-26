@@ -50,5 +50,10 @@
   "ct3aMetadata": {
     "initVersion": "7.40.0"
   },
-  "packageManager": "npm@11.6.2"
+  "packageManager": "npm@11.6.2",
+  "overrides": {
+    "htmlparser2": {
+      "domutils": "^4.1.0"
+    }
+  }
 }
