@@ -1,0 +1,61 @@
+{
+  "id": "intune-app-deployment-health",
+  "name": "Intune App Deployment Health",
+  "description": "Monthly health review of the apps in Intune: installs that fail and their error codes, detection rules that do not match the installer, unassigned or superseded packages and missing owners. Builds an HTML report, a review page and CSV files. Python, standard library only, with a read-only Microsoft Graph export script and fictional demo data.",
+  "keywords": [],
+  "author": "Iñigo González",
+  "authorPicture": "https://github.com/inigogonzalezgarcia.png",
+  "githubUrl": "https://github.com/inigogonzalezgarcia",
+  "linkedinUrl": "",
+  "xUrl": "",
+  "repoUrl": "https://github.com/inigogonzalezgarcia/68-intune-app-deployment-health",
+  "downloadUrl": "",
+  "websiteUrl": "",
+  "category": "reporting",
+  "type": "cli-tool",
+  "dateAdded": "2026-12-27",
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 8,
+    "lastChecked": "2026-12-27",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 0,
+    "forks": 0,
+    "license": "MIT",
+    "lastUpdated": "2026-12-23T21:42:24Z",
+    "archived": false
+  },
+  "authors": [
+    {
+      "name": "Iñigo González",
+      "githubUrl": "https://github.com/inigogonzalezgarcia",
+      "picture": "https://github.com/inigogonzalezgarcia.png"
+    }
+  ]
+}
