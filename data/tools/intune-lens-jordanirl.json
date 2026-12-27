@@ -1,0 +1,61 @@
+{
+  "id": "intune-lens-jordanirl",
+  "name": "Intune Lens (JordanIRL)",
+  "description": "Intune Lens is a interactive HTML workbench that computes the resultant settings for Microsoft Intune-managed devices and tenant inventories: every policy, setting, and app that applies, why it applies, and where it conflicts.",
+  "keywords": [],
+  "author": "JordanIRL",
+  "authorPicture": "https://github.com/JordanIRL.png",
+  "githubUrl": "https://github.com/JordanIRL",
+  "linkedinUrl": "",
+  "xUrl": "",
+  "repoUrl": "https://github.com/JordanIRL/IntuneLens",
+  "downloadUrl": "",
+  "websiteUrl": "",
+  "category": "reporting",
+  "type": "other",
+  "dateAdded": "2026-12-27",
+  "securityCheck": {
+    "passed": 0,
+    "total": 6,
+    "filesScanned": 0,
+    "lastChecked": "2026-12-27",
+    "forceApproved": false,
+    "status": "not_applicable",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 0,
+    "forks": 0,
+    "license": "NOASSERTION",
+    "lastUpdated": "2026-12-26T21:18:24Z",
+    "archived": false
+  },
+  "authors": [
+    {
+      "name": "JordanIRL",
+      "githubUrl": "https://github.com/JordanIRL",
+      "picture": "https://github.com/JordanIRL.png"
+    }
+  ]
+}
