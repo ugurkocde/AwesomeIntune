@@ -1,0 +1,63 @@
+{
+  "id": "intunetroubleshooter",
+  "name": "IntuneTroubleshooter",
+  "description": "Intune Troubleshooter is a free PowerShell module that turns Microsoft Intune diagnostic data into one clear HTML report. Run it on a device, or point it at a Collect diagnostics ZIP. It follows each app, script, policy, update, enrollment and Autopilot step through the logs, and shows what failed, where it stopped, how sure that is, and what to do next. It runs locally, uploads nothing and uses no AI. It works in Windows PowerShell 5.1 and PowerShell 7.",
+  "keywords": [],
+  "author": "Maurice Daly",
+  "authorPicture": "https://github.com/maurice-daly.png",
+  "githubUrl": "https://github.com/maurice-daly/",
+  "linkedinUrl": "https://www.linkedin.com/in/mauricedaly/",
+  "xUrl": "https://x.com/modaly_it",
+  "repoUrl": "https://github.com/maurice-daly/IntuneTroubleshooter",
+  "downloadUrl": "",
+  "websiteUrl": "",
+  "category": "troubleshooting",
+  "type": "powershell-module",
+  "dateAdded": "2026-12-27",
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 50,
+    "lastChecked": "2026-12-27",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 15,
+    "forks": 0,
+    "license": "NOASSERTION",
+    "lastUpdated": "2026-12-24T02:02:09Z",
+    "archived": false
+  },
+  "authors": [
+    {
+      "name": "Maurice Daly",
+      "githubUrl": "https://github.com/maurice-daly/",
+      "picture": "https://github.com/maurice-daly.png",
+      "linkedinUrl": "https://www.linkedin.com/in/mauricedaly/",
+      "xUrl": "https://x.com/modaly_it"
+    }
+  ]
+}
