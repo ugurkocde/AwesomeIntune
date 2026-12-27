@@ -1,0 +1,21 @@
+{
+  "id": "packman",
+  "name": "Packman",
+  "description": "Windows desktop app that wraps MSI or EXE installers in a PSADT v4 package, lets you edit with v4 IntelliSense, test as SYSTEM in Windows Sandbox with the live log, then builds the .intunewin and publishes to Intune with detection, assignments and supersedence. Includes version upgrades that carry script edits forward.",
+  "keywords": [
+    "psadt",
+    "psadt v4",
+    "win32 apps",
+    "intunewin",
+    "app packaging",
+    "windows sandbox",
+    "supersedence"
+  ],
+  "author": "rsx7dev",
+  "githubUrl": "https://github.com/rsx7dev",
+  "repoUrl": "https://github.com/rsx7dev/Packman",
+  "websiteUrl": "https://rsx7dev.github.io/Packman/",
+  "category": "packaging",
+  "type": "desktop-app",
+  "dateAdded": "2026-12-21"
+}
