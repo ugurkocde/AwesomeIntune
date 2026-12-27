@@ -57,5 +57,8 @@
       "githubUrl": "https://github.com/inigogonzalezgarcia",
       "picture": "https://github.com/inigogonzalezgarcia.png"
     }
+  ],
+  "screenshots": [
+    "screenshots/intune-app-deployment-health/screenshot-1.webp"
   ]
 }
