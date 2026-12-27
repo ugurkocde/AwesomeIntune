@@ -20,20 +20,19 @@
   "type": "desktop-app",
   "dateAdded": "2026-09-13",
   "securityCheck": {
-    "passed": 5,
+    "passed": 6,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-11-22",
+    "lastChecked": "2026-12-27",
     "forceApproved": false,
-    "status": "failed",
-    "aiSummary": "No obfuscated code or direct credential harvesting evident. The codebase primarily uses standard admin tooling for building and packaging artifacts. The primary security concern centers on the Velopack workflow (Publish-FoundryVelopack.ps1) due to supply-chain risk and potential credential exposure when using tokens on the command line. Recommend adding integrity/signature checks and safer token handling. Other scripts appear to perform local build/publish tasks without remote execution or data exfiltration.",
+    "status": "passed",
+    "aiSummary": null,
     "checks": {
       "noObfuscatedCode": {
         "passed": true
       },
       "noRemoteExecution": {
-        "passed": false,
-        "reason": "Velopack packaging workflow downloads previous releases from a remote Velopack feed and builds MSI packages without explicit integrity verification or signature checks. If the feed is compromised or serves tainted artifacts, malicious installers could be produced and distributed, enabling potential compromise on target endpoints. Recommend implementing artifact signing, hash verification, TLS pinning, and explicit integrity checks before packaging or deployment."
+        "passed": true
       },
       "noCredentialTheft": {
         "passed": true
@@ -51,10 +50,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 99,
+    "stars": 103,
     "forks": 8,
     "license": "MIT",
-    "lastUpdated": "2026-11-19T20:01:48Z",
+    "lastUpdated": "2026-12-21T10:26:01Z",
     "archived": false
   },
   "authors": [

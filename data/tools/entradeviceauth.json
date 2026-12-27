@@ -23,10 +23,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 7,
-    "lastChecked": "2026-11-22",
+    "lastChecked": "2026-12-27",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "The EntraDeviceAuth module implements a certificate-based device attestation workflow with Graph-backed validation. No obfuscated code, remote code execution, or hardcoded secrets detected. Data exchange includes certificate material (PublicKey, Certificate) as part of the attestation handshake, which should be protected in transit and at rest. Private keys are accessed for signing, which is standard but requires strict access controls and secure storage. Overall, design is appropriate for Intune/Entra device authentication, with explicit attention needed to key protections and TLS/configuration around data transmission.",
+    "aiSummary": null,
     "checks": {
       "noObfuscatedCode": {
         "passed": true
