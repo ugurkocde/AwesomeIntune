@@ -1,7 +1,7 @@
 {
   "id": "installscout",
   "name": "InstallScout",
-  "description": "Inspect Windows installers to identify the installer engine and find silent installation switches without running the installer.",
+  "description": "InstallScout takes a Windows installer all the way to a Win32 app in Intune. It reads an EXE, MSI, COM, or MSIX without running it, names the installer engine, and writes the silent command. You can try that command and the detection script in Windows Sandbox, then it builds a PSADT .intunewin package and uploads the app with install, uninstall, detection, and a logo.",
   "keywords": [
     "silent install",
     "msi",
