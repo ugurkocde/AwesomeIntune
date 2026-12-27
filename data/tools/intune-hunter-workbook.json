@@ -1,0 +1,62 @@
+{
+  "id": "intune-hunter-workbook",
+  "name": "Intune Hunter Workbook",
+  "description": "A KQL workbook to make it easy to answer relatively recurring questions from Intune and Entra ID logs, who changed this policy, what did a device's enrollment look like before a given change, are Autopilot deployments actually performing better now, without turning every one of those questions into a fresh KQL query.",
+  "keywords": [],
+  "author": "Pierre-Elei CARLOT",
+  "authorPicture": "https://github.com/MonsieurPec.png",
+  "githubUrl": "https://github.com/MonsieurPec/IntuneHunterWorkbook",
+  "linkedinUrl": "https://www.linkedin.com/in/pierre-elie-c-6aa903155/",
+  "xUrl": "",
+  "repoUrl": "https://github.com/MonsieurPec/IntuneHunterWorkbook",
+  "downloadUrl": "https://raw.githubusercontent.com/MonsieurPec/IntuneHunterWorkbook/refs/heads/main/workbook/IntuneHunter.workbook",
+  "websiteUrl": "",
+  "category": "reporting",
+  "type": "other",
+  "dateAdded": "2026-12-27",
+  "securityCheck": {
+    "passed": 0,
+    "total": 6,
+    "filesScanned": 0,
+    "lastChecked": "2026-12-27",
+    "forceApproved": false,
+    "status": "not_applicable",
+    "aiSummary": null,
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 7,
+    "forks": 0,
+    "license": "MIT",
+    "lastUpdated": "2026-10-06T19:24:23Z",
+    "archived": false
+  },
+  "authors": [
+    {
+      "name": "Pierre-Elei CARLOT",
+      "githubUrl": "https://github.com/MonsieurPec/IntuneHunterWorkbook",
+      "picture": "https://github.com/MonsieurPec.png",
+      "linkedinUrl": "https://www.linkedin.com/in/pierre-elie-c-6aa903155/"
+    }
+  ]
+}
