@@ -55,10 +55,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 2,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No code provided for analysis. Please provide the Get-IntuneManagementExtensionDiagnostics code to assess for potential security issues.",
+    "aiSummary": "No security issues detected. The shown code uses Microsoft Graph to retrieve Intune policy/script content for diagnostic reporting and decodes Base64 content for display; it does not execute that content. No suspicious obfuscation, credential theft, exfiltration, malicious behavior, or hardcoded secrets are evident.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -82,7 +82,7 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 317,
+    "stars": 319,
     "forks": 26,
     "license": null,
     "lastUpdated": "2026-04-22T23:06:48Z",

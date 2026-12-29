@@ -43,10 +43,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "Analysis identified one security pattern: execution policy bypass in makeapp.cmd. No evidence of remote code execution, credential theft, data exfiltration, obfuscated code, hardcoded secrets, or other malicious patterns within the provided Autopilot Branding tooling. The code loads modules from local paths (expected for an Intune branding tool) and does not fetch or execute code from external URLs. Recommendations include reducing or removing the bypass, signing scripts, and enforcing stricter execution policies, along with maintaining proper access controls to the module folders.",
+    "aiSummary": "No security issues detected in the provided code. The local PowerShell launch uses ExecutionPolicy Bypass, but it runs a fixed build command against the adjacent module and is consistent with this tool’s build workflow; no obfuscation, credential theft, data exfiltration, or malicious execution patterns are visible.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -70,7 +70,7 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 510,
+    "stars": 514,
     "forks": 110,
     "license": "MIT",
     "lastUpdated": "2026-11-13T00:15:02Z",

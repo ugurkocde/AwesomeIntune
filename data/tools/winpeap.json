@@ -24,19 +24,20 @@
   "type": "other",
   "dateAdded": "2026-01-13",
   "securityCheck": {
-    "passed": 6,
+    "passed": 5,
     "total": 6,
     "filesScanned": 5,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
-    "status": "passed",
-    "aiSummary": "The codebase presents a significant risk due to runtime remote script retrieval and execution from GitHub, which can enable remote code execution if the remote script is manipulated. The usage of a Graph beta endpoint also carries cautionary considerations regarding stability and security posture. No evident credential theft, data exfiltration, hardcoded secrets, or malicious tooling patterns were detected beyond the remote script execution mechanism. Consider tightening remote script sourcing, implementing code-signing checks, and validating API endpoint choices.",
+    "status": "failed",
+    "aiSummary": "The Autopilot Graph calls and device-code flow are consistent with the tool’s stated purpose. The main risks are unverified runtime code/binary downloads executed in a privileged environment and plaintext client-secret storage on boot media.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
       },
       "noRemoteExecution": {
-        "passed": true
+        "passed": false,
+        "reason": "The tool downloads PowerShell scripts from a configurable GitHub repository/ref and executes them (`& $up` and the OSDCloud workflow). Initialize-WinPEAP also fetches `oa3tool.exe` from that repository when the ADK copy is unavailable; the hash-upload script then runs it. Downloads use HTTPS, but there is no signature, checksum, or immutable commit verification. A compromised repository/branch or untrusted Repo/Ref can therefore supply code that runs with WinPE/build-machine privileges."
       },
       "noCredentialTheft": {
         "passed": true

@@ -24,13 +24,13 @@
   "type": "other",
   "dateAdded": "2026-01-12",
   "securityCheck": {
-    "passed": 6,
+    "passed": 5,
     "total": 6,
     "filesScanned": 1,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
-    "status": "passed",
-    "aiSummary": "Overall assessment: The Toast Notification Creator for Intune appears to be a legitimate administrative tool designed to generate toast notifications and remediation scripts. It does not download or execute remote code, nor does it exfiltrate data or contain hardcoded secrets. The primary security concern is input handling: unescaped user-supplied content is embedded into XML and generated scripts, which can lead to malformed XML or injection-like issues. Mitigations include proper escaping/encoding of Title, Message, and URL values, input validation, and safer templating when exporting remediation scripts. Also consider user education about ActionButtonUrl pointing to external sites to mitigate phishing risks.",
+    "status": "failed",
+    "aiSummary": "The tool's intended toast and Intune functionality appears legitimate, but unescaped input in generated remediation scripts creates a command-injection risk if crafted values are exported and the resulting scripts are run.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -45,7 +45,8 @@
         "passed": true
       },
       "noMaliciousPatterns": {
-        "passed": true
+        "passed": false,
+        "reason": "User-controlled values (Title, Message, AppId, ActionButtonText, and ActionButtonUrl) are interpolated directly into PowerShell double-quoted assignments in the exported remediation scripts without escaping. A value containing quotes and PowerShell syntax can break out of the assignment and inject commands that execute when the exported script runs, potentially in the Intune remediation context. The same values are also inserted unescaped into toast XML, allowing malformed or injected XML. Use safe serialization or properly escape values for both PowerShell and XML contexts."
       },
       "noHardcodedSecrets": {
         "passed": true

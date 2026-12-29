@@ -56,11 +56,11 @@
   "securityCheck": {
     "passed": 6,
     "total": 6,
-    "filesScanned": 10,
-    "lastChecked": "2026-11-29",
+    "filesScanned": 14,
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "Overall assessment: The Intune-App-Sandbox tool contains legitimate components for Intune/Win32 app sandboxing, but there are notable concerns. The module manifest appears obfuscated or corrupted, which warrants integrity validation. Execution policy bypass usage in login-related scripts is risky outside controlled environments and should be minimized or restricted. Additionally, the software inventory data export (detection.csv) warrants governance to prevent potential data exposure. Recommend reconstructing the manifest with clean encoding, auditing or removing bypass policies in production flows, and applying strict data-handling controls for any inventory data generated during sandbox runs.",
+    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -84,10 +84,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 61,
+    "stars": 62,
     "forks": 2,
     "license": "MIT",
-    "lastUpdated": "2026-11-18T15:47:31Z",
+    "lastUpdated": "2026-12-15T12:07:11Z",
     "archived": false
   }
 }

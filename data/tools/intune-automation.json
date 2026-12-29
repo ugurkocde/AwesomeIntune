@@ -53,10 +53,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No obfuscated code or remote code execution detected. The script is a legitimate admin utility for Intune automation with external service integrations. Primary security considerations: secure management of API keys in environment variables, safeguarding subscriber data, escaping HTML in generated emails, and ensuring robust URL construction across platforms.",
+    "aiSummary": "No security issues detected in the requested categories. The code uses environment-provided credentials and sends update notifications through expected services; no obfuscation, remote execution, credential theft, suspicious exfiltration, or hardcoded secrets are evident.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -80,10 +80,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 146,
-    "forks": 25,
+    "stars": 148,
+    "forks": 27,
     "license": "MIT",
-    "lastUpdated": "2026-11-29T02:10:53Z",
+    "lastUpdated": "2026-12-29T08:19:15Z",
     "archived": false
   }
 }

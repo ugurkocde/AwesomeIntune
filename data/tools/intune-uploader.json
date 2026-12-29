@@ -41,10 +41,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 9,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No evidence of obfuscated code, remote code execution, credential theft, data exfiltration, or attacker-controlled activity. The code relies on standard Microsoft Graph API usage and environment-based credentials to manage Intune apps. The issues identified are benign logic/flow problems in two modules (IconGetter and AppPromoter) that could affect reliability but do not constitute security breaches. Recommended fixes: correct the app_path check after DMG mounting and remove the redundant match_version call for clarity.",
+    "aiSummary": "No security issues detected. The code uses Microsoft Graph for expected Intune management operations and contains no evident obfuscation, credential theft, unauthorized exfiltration, hardcoded secrets, or malicious execution patterns. The uploader’s optional preinstall and postinstall scripts are an explicitly documented app-deployment feature.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

@@ -43,10 +43,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 10,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
+    "aiSummary": "No obfuscation, credential theft, hardcoded secrets, or outbound data exfiltration is visible. The main concern is that remotely sourced manifest data controls registry changes without visible integrity checks or path restrictions. Geolocation is collected in Failure.ps1, but no transmission of that data is shown.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -70,7 +70,7 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 25,
+    "stars": 26,
     "forks": 2,
     "license": "MIT",
     "lastUpdated": "2025-10-29T10:43:59Z",

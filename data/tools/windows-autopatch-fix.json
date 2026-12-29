@@ -43,10 +43,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 3,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No code provided to analyze. Please supply the PowerShell/Intune tool code (e.g., PowerShell script, Intune policy, or related deployment script) to assess against obfuscation, remote code execution, credential theft, data exfiltration, malicious patterns, and hardcoded secrets.",
+    "aiSummary": "No security issues detected in the provided code. It performs local Windows Update, Intune, service, registry, and system-health checks and writes diagnostic logs locally. No obfuscation, credential theft, data exfiltration, remote code execution, malicious behavior, or hardcoded secrets are evident.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -70,7 +70,7 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 13,
+    "stars": 14,
     "forks": 1,
     "license": null,
     "lastUpdated": "2026-11-11T05:47:49Z",

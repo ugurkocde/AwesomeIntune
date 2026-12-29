@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 8,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
+    "aiSummary": "No obfuscation, remote code execution, credential harvesting, external data exfiltration, hardcoded secrets, or security-disabling behavior is evident in the supplied code. The automatic clipboard copy is an unexpected local data exposure; review its call sites.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

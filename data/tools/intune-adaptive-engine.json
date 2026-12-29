@@ -27,10 +27,10 @@
     "passed": 5,
     "total": 6,
     "filesScanned": 10,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": true,
     "status": "failed",
-    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
+    "aiSummary": "No obfuscation, credential harvesting, embedded secrets, or clearly malicious behavior is visible. The DevOps access is consistent with the tool's purpose, with a token-endpoint validation risk and an unpinned dependency supply-chain risk.",
     "checks": {
       "noObfuscatedCode": {
         "passed": false,

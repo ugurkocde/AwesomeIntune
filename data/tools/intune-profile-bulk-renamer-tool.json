@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 1,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
+    "aiSummary": "No security issues detected in the provided code. The visible behavior is consistent with an Intune management tool: it requests delegated Microsoft Graph permissions and defines Graph endpoints for profile management. No obfuscation, credential theft, data exfiltration, remote code execution, malicious behavior, or hardcoded secrets were found.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

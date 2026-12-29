@@ -50,17 +50,16 @@
   ],
   "dateAdded": "2026-01-03",
   "securityCheck": {
-    "passed": 5,
+    "passed": 6,
     "total": 6,
     "filesScanned": 37,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
-    "status": "failed",
-    "aiSummary": "Two clear high-severity concerns: (1) heavily obfuscated module content that could conceal malicious logic, and (2) a script enabling privilege assignment to a managed identity which, if misused, could grant broad device-management permissions. Additional medium-risk items include plaintext-secret handling for Graph authentication and broad Graph scopes, plus potential exposure of sensitive device/Certificate data via detection scripts. No explicit hardcoded secrets or external data exfiltration spotted, but enforce code signing, input validation, least-privilege principles, and robust auditing.",
+    "status": "passed",
+    "aiSummary": "No security issues detected. The code uses expected Microsoft Graph and Intune management operations, including an explicit managed-identity permission assignment. No obfuscated execution, remote script execution, credential theft, external data exfiltration, hardcoded secrets, or malicious persistence/security-disabling behavior was identified.",
     "checks": {
       "noObfuscatedCode": {
-        "passed": false,
-        "reason": "Module manifest appears heavily obfuscated/encoded with non-printable characters and mixed binary-like content. This pattern is unusual for auditable, secure PowerShell modules and could hide malicious payloads or unauthorized code. Requires integrity verification, code signing, and potentially replacing with a clean, readable version."
+        "passed": true
       },
       "noRemoteExecution": {
         "passed": true

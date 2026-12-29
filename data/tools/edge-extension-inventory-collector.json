@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 9,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "Key security concerns: hardcoded client secret in ClientSecretAuth script; exposure of sensitive health and message data via email; use of Graph Beta endpoints for sign-in data. No evidence of obfuscated code, remote code execution, credential theft, data exfiltration to external domains, or malware-like behavior.",
+    "aiSummary": "The scripts otherwise show expected Microsoft Graph reporting and authentication behavior. No obfuscated code, remote script execution, credential theft, suspicious exfiltration, or actual hardcoded secrets were found; the client-secret values shown are placeholders. The main concern is unescaped dynamic content in HTML email reports.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -55,7 +55,7 @@
   },
   "repoStats": {
     "stars": 61,
-    "forks": 9,
+    "forks": 8,
     "license": "MIT",
     "lastUpdated": "2026-10-10T17:32:29Z",
     "archived": false

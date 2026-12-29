@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 2,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No code provided for analysis. Please supply the code for Autopilot Assistant to review for security issues (obfuscation, remote code execution, credential theft, data exfiltration, malicious patterns, hardcoded secrets).",
+    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -57,7 +57,7 @@
     "stars": 8,
     "forks": 0,
     "license": "MIT",
-    "lastUpdated": "2026-11-22T10:25:58Z",
+    "lastUpdated": "2026-12-29T21:13:44Z",
     "archived": false
   },
   "authors": [

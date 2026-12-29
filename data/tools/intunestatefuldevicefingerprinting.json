@@ -53,10 +53,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 3,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "The codebase includes encoding/obfuscation practices, telemetry/data exfiltration to external webhooks in Cloud mode, and SYSTEM-level persistence via Scheduled Tasks. It also handles certificates for webhook authentication. While many patterns align with enterprise management tooling, they warrant careful review: minimize or document encoded commands, ensure cloud endpoints are trusted and consented, enforce least-privilege for scheduled tasks, and tightly control certificate access and webhook trust.",
+    "aiSummary": "The watchdog’s encoded command is generated from visible inline code and is not meaningfully obfuscated. Scheduled-task creation, IMDS queries, certificate-based authentication, and registry baseline handling appear consistent with the stated Intune tool. The configurable cloud webhook is the main security concern.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

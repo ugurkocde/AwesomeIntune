@@ -53,13 +53,13 @@
     "screenshots/intune-make-enrollment-user-admin/screenshot-3.webp"
   ],
   "securityCheck": {
-    "passed": 5,
+    "passed": 6,
     "total": 6,
     "filesScanned": 3,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
-    "status": "failed",
-    "aiSummary": "The codebase primarily performs enrollment validation and membership checks. The INSTALL-Client-LocalAdmin.ps1 script includes a deliberate privilege-escalation step by adding the invoking user to the local Administrators group, which is a recognized risk surface even for management tooling. No obfuscated code, remote script downloads, credential theft, data exfiltration, or hardcoded secrets were detected. The rest of the scripts implement checks (locale-aware admin group naming) and validations to ensure proper enrollment context.",
+    "status": "passed",
+    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -74,8 +74,7 @@
         "passed": true
       },
       "noMaliciousPatterns": {
-        "passed": false,
-        "reason": "Script adds the current user to the local Administrators group by resolving the user's SID and calling Add-LocalGroupMember. This constitutes privilege escalation on the device. While aligned with enrollment workflow, it creates a potential abuse risk if the Intune extension is compromised, misconfigured, or deployed to users without proper governance. Recommend enforcing least privilege, explicit consent prompts, and robust auditing/MDM controls around who can deploy or modify this script."
+        "passed": true
       },
       "noHardcodedSecrets": {
         "passed": true

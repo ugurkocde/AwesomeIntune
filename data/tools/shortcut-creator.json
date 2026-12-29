@@ -45,10 +45,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No obfuscated code, remote code execution, credential theft, or hardcoded secrets detected. Graph API usage and Intune management patterns align with expected admin tooling. A potential persistence mechanism via the scheduled task in the Rename automation should be reviewed for policy compliance. Data collection in the Intune categorization script should be protected (restrict access to the generated CSV). Overall the code appears to safe for an Intune management context when properly authorized.",
+    "aiSummary": "No security issues detected. The code uses expected Microsoft Graph and Intune management operations, installs a scheduled task for the stated device-renaming purpose, and contains no apparent obfuscation, credential theft, external code execution, data exfiltration, or hardcoded secrets.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

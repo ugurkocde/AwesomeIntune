@@ -27,14 +27,14 @@
     "passed": 5,
     "total": 6,
     "filesScanned": 18,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "failed",
-    "aiSummary": "No remote code execution, credential theft, data exfiltration, or hardcoded secrets detected in the provided code. The GUI wrapper performs dynamic loading of Private/Public scripts, which constitutes the primary security risk. This should be addressed with stricter source control, signing, and explicit module loading to prevent tampering.",
+    "aiSummary": "No security issues detected in the provided code. The Base64 usage is for encoding Intune detection-script content in Microsoft Graph payloads, and the process/file inspection is consistent with the tool’s packaging diagnostics.",
     "checks": {
       "noObfuscatedCode": {
         "passed": false,
-        "reason": "String building obfuscation in Private/IWAPG-Hlp-IntuneWindow.ps1 ([lines: 239](https://github.com/gioxx/IntuneWinAppUtilGUI/blob/main/Private/IWAPG-Hlp-IntuneWindow.ps1#L239))"
+        "reason": "String building obfuscation in Private/IWAPG-Hlp-IntuneWindow.ps1 ([lines: 240](https://github.com/gioxx/IntuneWinAppUtilGUI/blob/main/Private/IWAPG-Hlp-IntuneWindow.ps1#L240))"
       },
       "noRemoteExecution": {
         "passed": true
@@ -55,10 +55,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 13,
+    "stars": 14,
     "forks": 1,
     "license": "MIT",
-    "lastUpdated": "2026-11-26T13:08:57Z",
+    "lastUpdated": "2026-12-14T11:26:58Z",
     "archived": false
   },
   "authors": [

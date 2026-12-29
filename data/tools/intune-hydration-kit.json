@@ -57,10 +57,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No obfuscation, no remote script execution, and no credential harvesting or data exfiltration patterns detected beyond standard token handling. The only notable concerns are a hardcoded clientId default and an in-memory token handling approach for Graph authentication. These should be reviewed for safer parameterization and memory hygiene.",
+    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -87,7 +87,7 @@
     "stars": 152,
     "forks": 15,
     "license": "MIT",
-    "lastUpdated": "2026-11-10T04:24:33Z",
+    "lastUpdated": "2026-12-29T15:01:12Z",
     "archived": false
   }
 }

@@ -67,13 +67,13 @@
     "screenshots/autopilotgrouptagger/screenshot-5.gif"
   ],
   "securityCheck": {
-    "passed": 6,
+    "passed": 5,
     "total": 6,
     "filesScanned": 1,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
-    "status": "passed",
-    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
+    "status": "failed",
+    "aiSummary": "The visible code otherwise shows expected Microsoft Graph and Intune management behavior, with no apparent obfuscation, suspicious remote execution, credential theft, or data exfiltration.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -91,7 +91,8 @@
         "passed": true
       },
       "noHardcodedSecrets": {
-        "passed": true
+        "passed": false,
+        "reason": "The app-authentication example embeds a client-secret-shaped value (`g708Q~uof4xo9dU_1EjGQIuUr0UyBHNZmY2mcdy6`). If this is a real credential, it is exposed in the script and should be revoked and rotated; remove it from the example and use a placeholder instead."
       }
     },
     "notes": []

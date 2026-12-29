@@ -55,10 +55,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 16,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "The IntuneFirewallMigration suite primarily functions as an admin tool to migrate Windows Firewall rules to Intune via Microsoft Graph. Security considerations include remote module acquisition from PSGallery (remote code execution risk) and handling of Graph app secrets provided by CLI parameters (credential exposure risk). No evidence of data exfiltration or hardcoded secrets in the visible code. A manifest misconfiguration (RootModule mismatch) could hamper proper module loading and should be corrected.",
+    "aiSummary": "The main script contains a command-injection risk in its PowerShell 5 relaunch path. No obfuscation, credential theft, suspicious exfiltration, embedded secrets, or other malicious behavior was identified in the provided code.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

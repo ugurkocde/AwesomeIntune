@@ -17,11 +17,11 @@
   "securityCheck": {
     "passed": 6,
     "total": 6,
-    "filesScanned": 2,
-    "lastChecked": "2026-11-29",
+    "filesScanned": 3,
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
+    "aiSummary": "No security issues detected in the provided code. The visible functionality is consistent with an Intune network diagnostics tool; proxy configuration discovery and native WinHTTP calls are used to identify network routes, with no apparent obfuscation, credential theft, data exfiltration, remote code execution, malicious behavior, or hardcoded secrets.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -45,10 +45,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 35,
+    "stars": 36,
     "forks": 2,
     "license": null,
-    "lastUpdated": "2026-09-12T23:06:00Z",
+    "lastUpdated": "2026-12-08T21:59:10Z",
     "archived": false
   },
   "authors": [

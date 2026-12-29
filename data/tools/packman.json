@@ -21,5 +21,42 @@
   "screenshots": [
     "screenshots/packman/screenshot-1.png",
     "screenshots/packman/screenshot-2.webp"
-  ]
+  ],
+  "securityCheck": {
+    "passed": 6,
+    "total": 6,
+    "filesScanned": 50,
+    "lastChecked": "2026-12-29",
+    "forceApproved": false,
+    "status": "passed",
+    "aiSummary": "No obfuscation, suspicious remote execution, credential theft, exfiltration, or malicious behavior is apparent. The signing flow uses CI-provided secrets and removes its temporary PFX; the only noted concern is brief local visibility of the signing password in signtool's process arguments.",
+    "checks": {
+      "noObfuscatedCode": {
+        "passed": true
+      },
+      "noRemoteExecution": {
+        "passed": true
+      },
+      "noCredentialTheft": {
+        "passed": true
+      },
+      "noDataExfiltration": {
+        "passed": true
+      },
+      "noMaliciousPatterns": {
+        "passed": true
+      },
+      "noHardcodedSecrets": {
+        "passed": true
+      }
+    },
+    "notes": []
+  },
+  "repoStats": {
+    "stars": 18,
+    "forks": 2,
+    "license": "Apache-2.0",
+    "lastUpdated": "2026-12-21T21:47:15Z",
+    "archived": false
+  }
 }

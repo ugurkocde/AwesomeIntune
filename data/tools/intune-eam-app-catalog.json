@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 3,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No code provided for analysis. Please supply the Intune EAM App Catalog related script or module for review. If sharing is restricted, provide a sanitized version highlighting obfuscated patterns, network calls, credentials handling, and any API usage.",
+    "aiSummary": "No security issues detected. The visible code generates documentation and reads a fixed Git remote value; it contains no obfuscated commands, credential harvesting, suspicious execution, or hardcoded secrets.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -57,7 +57,7 @@
     "stars": 4,
     "forks": 0,
     "license": "MIT",
-    "lastUpdated": "2026-11-28T19:53:38Z",
+    "lastUpdated": "2026-12-29T19:52:29Z",
     "archived": false
   },
   "authors": [

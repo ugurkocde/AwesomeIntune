@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No active malicious activity detected. The scripts align with legitimate admin tooling for Intune/Graph/Azure Storage usage. The primary security concerns are potential token leakage from Get-StorageAuthHeaders.ps1 if logs capture the token, and ensuring endpoint configuration remains secured and rotatable without embedding secrets in code.",
+    "aiSummary": "No security issues detected. The scripts use expected CI, Azure authentication, endpoint probing, scheduled-task testing, and script-publishing patterns. No hardcoded credentials, credential theft, obfuscation, or suspicious exfiltration or remote-execution behavior was found.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -54,10 +54,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 100,
-    "forks": 5,
+    "stars": 115,
+    "forks": 8,
     "license": "AGPL-3.0",
-    "lastUpdated": "2026-11-27T12:32:00Z",
+    "lastUpdated": "2026-12-29T01:05:09Z",
     "archived": false
   },
   "authors": [

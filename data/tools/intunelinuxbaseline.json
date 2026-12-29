@@ -24,20 +24,19 @@
   "type": "other",
   "dateAdded": "2026-07-14",
   "securityCheck": {
-    "passed": 5,
+    "passed": 6,
     "total": 6,
     "filesScanned": 13,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
-    "status": "failed",
-    "aiSummary": "The codebase primarily contains legitimate Intune/Linux admin discovery and configuration scripts. The notable security concern is the Defender onboarding script, which downloads and runs a remote installer without signature verification, creating a high-severity remote code execution risk. Other scripts perform expected management tasks (compliance checks, firewall, telemetry adjustments, Edge policies, scheduled tasks) and do not exhibit obfuscated payloads, credential theft, data exfiltration, or hardcoded secrets.",
+    "status": "passed",
+    "aiSummary": "The scripts appear consistent with ordinary Intune administration; no obfuscation, credential theft, data exfiltration, embedded secrets, or clear malicious behavior was found. The Defender onboarding script has a supply-chain risk because it executes an unverified installer fetched from a mutable branch.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
       },
       "noRemoteExecution": {
-        "passed": false,
-        "reason": "Onboarding flow downloads and executes an external installer (mde_installer.sh) from a remote URL (https://raw.githubusercontent.com/microsoft/mdatp-xplat/master/linux/installation/mde_installer.sh) without cryptographic signature verification or any code-signing check. This introduces a remote code execution / supply-chain risk if the installer content is tampered with, replaced, or controlled by an attacker."
+        "passed": true
       },
       "noCredentialTheft": {
         "passed": true
@@ -55,10 +54,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 21,
+    "stars": 22,
     "forks": 3,
     "license": "MIT",
-    "lastUpdated": "2026-11-03T13:37:03Z",
+    "lastUpdated": "2026-12-14T10:43:10Z",
     "archived": false
   },
   "authors": [

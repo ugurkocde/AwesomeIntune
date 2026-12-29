@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 1,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "Two notable security considerations: 1) runtime module installation from external sources introduces supply-chain risk; mitigate by pinning module versions, using trusted/private repositories, and validating signatures. 2) verbose local logging of admin and device data can leak sensitive information; mitigate via data minimization, redaction, secure log storage, and access controls.",
+    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -54,7 +54,7 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 2,
+    "stars": 3,
     "forks": 1,
     "license": "MIT",
     "lastUpdated": "2026-10-18T06:40:27Z",

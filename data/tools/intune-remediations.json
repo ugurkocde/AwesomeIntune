@@ -49,10 +49,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
+    "aiSummary": "No security issues detected. The scripts perform expected Intune administration and compliance tasks. No obfuscation, credential theft, external data exfiltration, hardcoded secrets, or suspicious remote code execution is present.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -76,8 +76,8 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 123,
-    "forks": 24,
+    "stars": 121,
+    "forks": 25,
     "license": null,
     "lastUpdated": "2026-01-13T22:14:55Z",
     "archived": true

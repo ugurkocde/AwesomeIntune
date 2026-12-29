@@ -52,10 +52,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 2,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool. Note: There is a potential logic bug where a break statement is used outside of a loop when add-keys.csv is newly created; this could terminate the script unexpectedly in some environments.",
+    "aiSummary": "No obfuscation, remote code execution, credential theft, exfiltration, security-software disabling, or hardcoded secrets detected. The main concern is untrusted CSV input being inserted into generated policy XML without escaping.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -79,7 +79,7 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 8,
+    "stars": 9,
     "forks": 0,
     "license": "MIT",
     "lastUpdated": "2026-04-30T07:19:27Z",

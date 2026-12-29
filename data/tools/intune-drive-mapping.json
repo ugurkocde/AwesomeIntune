@@ -45,10 +45,10 @@
     "passed": 5,
     "total": 6,
     "filesScanned": 16,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "failed",
-    "aiSummary": "The Intune Drive Mapping Generator demonstrates legitimate management capabilities but includes suspicious patterns in the bundled PowerShell script (hidden execution, logon persistence) and logs that could expose environment data. Server-side code appears cautious about not executing uploaded scripts, but input validation and logging practices should be tightened to avoid potential abuse or leakage. No hardcoded secrets or external remote code execution are present in the server code.",
+    "aiSummary": "The mapping and scheduled-task behavior is consistent with an Intune drive-mapping tool, but the script-generation path exposes a code-injection risk through caller-controlled mapping values. No credential theft, exfiltration, hardcoded secrets, or remote script download behavior was identified.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -64,7 +64,7 @@
       },
       "noMaliciousPatterns": {
         "passed": false,
-        "reason": "PowerShell script contains stealth/persistence patterns: Start-Transcript, a VBScript wrapper to hide the PowerShell window, and creation of a scheduled task to run on user logon. This combination is commonly used for covert persistence and can be abused if not properly controlled or consented."
+        "reason": "GeneratePs inserts serialized, caller-supplied DriveMapping values directly into a PowerShell template. The provided generated-script sample shows the JSON assigned inside a single-quoted PowerShell string; JSON serialization does not escape PowerShell single quotes, so a crafted field can break out of that string and add executable PowerShell to the generated script. The generated script also passes paths containing `$env:` to ExpandString, which can evaluate `$()` subexpressions in attacker-controlled path text. An attacker able to submit mappings to this endpoint could induce code execution when a recipient runs the generated script. Escape or safely encode values for the PowerShell context, avoid evaluating mapping data with ExpandString, and validate inputs."
       },
       "noHardcodedSecrets": {
         "passed": true

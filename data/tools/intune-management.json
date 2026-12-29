@@ -53,11 +53,11 @@
   "securityCheck": {
     "passed": 6,
     "total": 6,
-    "filesScanned": 30,
-    "lastChecked": "2026-11-29",
+    "filesScanned": 29,
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "The CloudAPIPowerShellManagement module appears to be an Intune/Graph API management tool with standard admin functionality. Security concerns are modest but notable around in-memory credential handling and stealthy UI behaviors (Hide-Console, Unblock-AllFiles). Credentials supplied at runtime should be protected, and the Unblock-AllFiles path should be carefully controlled to prevent misuse. No remote code execution, data exfiltration, or hardcoded secrets were observed. Recommended mitigations include: use secure vaults or managed identities for credentials, add strict auditing around console/UI hiding and file-unblocking behavior, and ensure verbose logging does not reveal sensitive information.",
+    "aiSummary": "No clear evidence of obfuscation, credential theft, data exfiltration, hardcoded secrets, or remote code execution in the shown code. The GitHub request retrieves release notes rather than executing downloaded content. The main concern is the broad removal of Mark-of-the-Web protections combined with automatic extension imports.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -81,10 +81,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 2143,
+    "stars": 2166,
     "forks": 390,
     "license": "MIT",
-    "lastUpdated": "2026-11-22T10:25:28Z",
+    "lastUpdated": "2026-12-03T11:18:11Z",
     "archived": false
   }
 }

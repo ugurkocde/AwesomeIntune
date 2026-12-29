@@ -59,10 +59,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "The codebase largely implements admin UI and Graph/Intune integration with standard authentication flows. The primary security concerns are hardcoded secret (SAS-like URL) embedded in code and the translation submission sending data to an external service. There are no clear indicators of obfuscated code, remote code execution, credential theft, or malware behavior beyond the benign submission workflow. Mitigations focus on removing hardcoded secrets, securing configuration/keys, and auditing data transmitted to external endpoints.",
+    "aiSummary": "No obfuscation, remote script execution, credential theft, or security-disabling behavior is apparent. The main concern is an exposed workflow signature in the translation submission endpoint.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -86,8 +86,8 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 641,
-    "forks": 83,
+    "stars": 644,
+    "forks": 82,
     "license": "NOASSERTION",
     "lastUpdated": "2026-10-09T16:42:55Z",
     "archived": false

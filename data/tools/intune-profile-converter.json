@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 1,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No evidence of remote code execution, hardcoded secrets, or data exfiltration to external endpoints. The script adheres to normal Graph API usage for an Intune management context. The main security concern is the token extraction pattern from an existing Graph session, which, while common for admin tools, could be misused if the script is tampered with or logs/memory are compromised. Recommendations: (1) Avoid exposing or reusing tokens when possible; use dedicated, scoped authentication flows or managed identities; (2) minimize token handling in memory and avoid logging sensitive data; (3) consider using v1.0 Graph endpoints unless beta features are strictly required and documented.",
+    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

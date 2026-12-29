@@ -24,13 +24,13 @@
   "type": "web-app",
   "dateAdded": "2026-10-26",
   "securityCheck": {
-    "passed": 5,
+    "passed": 6,
     "total": 6,
     "filesScanned": 12,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
-    "status": "failed",
-    "aiSummary": "The codebase shows a significant security concern: tokens stored in localStorage via MSAL (risk of theft via XSS). Other aspects align with legitimate Intune/Graph usage (no remote code execution, no hardcoded secrets). Privileged Graph scopes are used; ensure admin consent governance, CSP hardening, and ongoing security reviews for this admin tool.",
+    "status": "passed",
+    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -39,8 +39,7 @@
         "passed": true
       },
       "noCredentialTheft": {
-        "passed": false,
-        "reason": "MSAL is configured to cache tokens in localStorage (cacheLocation: 'localStorage'). This exposes tokens to potential XSS-based token theft if an attacker injects scripts. Mitigations: consider using sessionStorage or a secure storage approach, enable strict Content Security Policy (CSP), and ensure input sanitization to minimize XSS risk."
+        "passed": true
       },
       "noDataExfiltration": {
         "passed": true
@@ -55,10 +54,10 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 16,
-    "forks": 5,
+    "stars": 17,
+    "forks": 6,
     "license": "MIT",
-    "lastUpdated": "2026-11-22T09:59:44Z",
+    "lastUpdated": "2026-11-30T02:15:03Z",
     "archived": false
   },
   "authors": [

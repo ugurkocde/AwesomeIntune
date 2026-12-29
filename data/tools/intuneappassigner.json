@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 1,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No code provided for analysis. Please provide the IntuneAppAssigner code sample to assess for obfuscated code, remote execution, credential theft, data exfiltration, malicious patterns and hardcoded secrets.",
+    "aiSummary": "The visible code primarily performs expected Microsoft Graph and Intune management operations. No clear obfuscation, remote script execution, credential theft, or exfiltration is evident; the client-secret-looking example value should be verified and treated as exposed if genuine.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

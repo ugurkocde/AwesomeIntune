@@ -24,13 +24,13 @@
   "type": "powershell-module",
   "dateAdded": "2026-04-22",
   "securityCheck": {
-    "passed": 5,
+    "passed": 6,
     "total": 6,
     "filesScanned": 5,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
-    "status": "failed",
-    "aiSummary": "The codebase appears to be a legitimate Intune/Graph-based device migration tool with standard authentication flows and device management operations. Key security concerns include plaintext secrets in config.json (credential exposure risk), aggressive cleanup actions (disabling/unregistering tasks and removing a local user) that could be abused or disrupt security baselines, and logging of sensitive identifiers in transcripts. Recommend: secure credential storage (certificate-based or managed identities), thorough audit logging and RBAC controls for cleanup steps, and hardened logging practices to redact sensitive IDs.",
+    "status": "passed",
+    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool. It uses Microsoft Graph for expected device-management operations, reads credentials from configuration rather than embedding them, and shows no obfuscation, external script execution, credential theft, or suspicious data exfiltration.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -48,15 +48,14 @@
         "passed": true
       },
       "noHardcodedSecrets": {
-        "passed": false,
-        "reason": "Plaintext credentials (clientSecret, clientID, tenantName) are read from a JSON configuration file (config.json) and used to obtain OAuth tokens for Microsoft Graph. If config.json is exposed, misused, or not adequately protected, credentials could be compromised. Recommendation: move away from plaintext secrets in config files; use managed identities, certificate-based authentication, or a secure secret store with strict access controls."
+        "passed": true
       }
     },
     "notes": []
   },
   "repoStats": {
-    "stars": 33,
-    "forks": 8,
+    "stars": 34,
+    "forks": 9,
     "license": "GPL-3.0",
     "lastUpdated": "2025-11-12T14:59:28Z",
     "archived": false

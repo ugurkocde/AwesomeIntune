@@ -61,10 +61,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 1,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No code snippet provided. Please provide the Autopilot Management code (PowerShell/Intune tool) to perform a security assessment focused on obfuscation, remote execution, credential theft, data exfiltration, malicious patterns, and hardcoded secrets.",
+    "aiSummary": "The visible code shows a token-handling exposure, but no clear obfuscation, malicious exfiltration, hardcoded secrets, or malicious execution. The authentication and Intune management behavior otherwise appears consistent with the tool's stated purpose.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -88,7 +88,7 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 51,
+    "stars": 50,
     "forks": 3,
     "license": "MIT",
     "lastUpdated": "2026-08-29T16:27:38Z",

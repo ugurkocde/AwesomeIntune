@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 11,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "Overall assessment: No active exploitation or malicious code detected. The codebase implements a legitimate Intune/LAPS self-service flow with Graph API access, auditing, and proper authentication flows. The primary security consideration is the exposure of the LAPS password in the API response; ensure strict RBAC, transport security (TLS), and minimal surface exposure to limit risk.",
+    "aiSummary": "No obfuscation, remote script execution, hardcoded secrets, or apparent malicious behavior detected. The Graph access and password return are consistent with the stated LAPS self-service purpose; the display-name lookup creates a conditional cross-device credential disclosure risk.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

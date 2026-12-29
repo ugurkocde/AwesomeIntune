@@ -42,13 +42,13 @@
     "screenshots/deployment-editor/screenshot-1.webp"
   ],
   "securityCheck": {
-    "passed": 6,
+    "passed": 5,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
-    "status": "passed",
-    "aiSummary": "The Deployment Editor components reviewed are largely legitimate admin tooling for packaging and uploading PSADT apps to Microsoft Intune. Key security concerns include: (1) plaintext credential handling in memory when connecting to Graph API, (2) potential code injection/RCE via Invoke-Expression on metadata extracted from PSADT files, and (3) policy-evasion risk from Set-ExecutionPolicy ByPass in MSI extraction script. No obfuscated code or external downloads observed. Recommend tightening credential handling (avoid converting SecureString to plaintext, use secure auth flows), removing or sanitizing any dynamic code execution paths, and removing execution policy bypasses or constraining them to controlled environments.",
+    "status": "failed",
+    "aiSummary": "No obfuscation, credential theft, exfiltration, hardcoded secrets, or suspicious remote execution was found. The Intune/Graph upload and module installation behavior appears consistent with the tool’s stated purpose; the main concern is evaluating project-controlled PowerShell while extracting metadata.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -63,7 +63,8 @@
         "passed": true
       },
       "noMaliciousPatterns": {
-        "passed": true
+        "passed": false,
+        "reason": "The script evaluates the right-hand side of an assignment taken from the project’s Invoke-AppDeployToolkit.ps1 using Invoke-Expression. This is intended to obtain adtSession metadata, but the expression can contain arbitrary PowerShell code and will run locally with the user’s privileges. Prefer parsing only expected literal metadata without evaluation, or clearly restrict this operation to trusted project files."
       },
       "noHardcodedSecrets": {
         "passed": true
@@ -72,8 +73,8 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 167,
-    "forks": 16,
+    "stars": 170,
+    "forks": 18,
     "license": "GPL-3.0",
     "lastUpdated": "2026-11-16T19:44:08Z",
     "archived": false

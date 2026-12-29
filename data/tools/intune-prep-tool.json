@@ -57,13 +57,13 @@
     "screenshots/intune-prep-tool/screenshot-5.webp"
   ],
   "securityCheck": {
-    "passed": 6,
+    "passed": 5,
     "total": 6,
     "filesScanned": 5,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
-    "status": "passed",
-    "aiSummary": "Overall assessment: The IntunePrepTool codebase includes legitimate Graph/Intune automation patterns, but also notable security concerns. Key issues are credential handling risk (secret material stored in plaintext or in credential vault without clear access controls) and remote code execution risk (downloading and executing payloads without integrity checks in MicrosoftDesktopApp.ps1). A code quality issue is present in addAppReg.ps1 due to an erroneous nested catch block. Recommendations: avoid storing secrets in plaintext or exposing them via CSVs; use a secure vault with access controls (e.g., Azure Key Vault) and minimize plaintext secret exposure; add integrity verification (hashes/signatures) for downloaded components and consider using signed installers; fix the catch block structure to ensure reliable error handling. Graph/Intune usage itself is appropriate for admin tooling.",
+    "status": "failed",
+    "aiSummary": "No obfuscation, credential harvesting, or suspicious data exfiltration patterns are evident. The main concern is the plaintext storage of a tenant application secret; the Microsoft Graph operations and official Winget download appear consistent with the tool’s stated administrative purpose.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -81,7 +81,8 @@
         "passed": true
       },
       "noHardcodedSecrets": {
-        "passed": true
+        "passed": false,
+        "reason": "Writes the newly created application client secret in plaintext to C:\\Users\\$env:username\\.IntunePrepTool\\$customername.csv. The secret is used with an app registration granted Microsoft Graph application permissions, so disclosure could enable access to the tenant until the secret expires or is revoked. Prefer the credential store used by addAppReg.ps1 or another protected secret store, and restrict access to any existing CSV files."
       }
     },
     "notes": []
@@ -90,7 +91,7 @@
     "stars": 97,
     "forks": 14,
     "license": "MIT",
-    "lastUpdated": "2026-01-29T13:29:54Z",
+    "lastUpdated": "2026-12-29T15:41:20Z",
     "archived": false
   }
 }

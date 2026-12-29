@@ -57,10 +57,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 1,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "The code is a largely benign macOS inventory script for SupportCompanion. Primary concerns are privacy implications from collecting hardware identifiers and WiFi information, and the use of shell=True in subprocess calls. No credentials or hardcoded secrets are present, and there is no remote code execution or data exfiltration observed beyond local storage. Mitigations: obtain user consent for data collection, restrict access to the generated JSON, and replace subprocess with explicit argument lists where feasible.",
+    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -84,7 +84,7 @@
     "notes": []
   },
   "repoStats": {
-    "stars": 193,
+    "stars": 196,
     "forks": 12,
     "license": "Apache-2.0",
     "lastUpdated": "2026-09-28T08:21:15Z",

@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 8,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No critical security issues identified. The script uses standard Intune/Graph authentication patterns (managed identity or service principal) and performs diagnostic API calls without downloading or executing remote code. Be aware of potential sensitive data exposure in logs (partial IDs, secret length, and error bodies). To reduce risk, mask sensitive values in logs, avoid printing error responses, and store secrets in a secure vault or leverage managed identities with minimal permissions.",
+    "aiSummary": "No security issues detected in the provided code. Authentication uses Azure Automation variables or managed identity, Microsoft Graph calls are expected for Intune management, and public API requests retrieve version data rather than execute code. No obfuscation, credential theft, exfiltration, malicious behavior, or hardcoded secrets were identified.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

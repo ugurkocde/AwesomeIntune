@@ -45,13 +45,13 @@
     "screenshots/intune-log-collector/screenshot-1.webp"
   ],
   "securityCheck": {
-    "passed": 5,
+    "passed": 6,
     "total": 6,
     "filesScanned": 12,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
-    "status": "failed",
-    "aiSummary": "Overall assessment: The Intune Log Collector code paths show legitimate functionality for authenticated access to Azure storage and Graph APIs. However, there are notable security concerns primarily around data exfiltration and secret exposure: (1) returning a SAS token with write permissions to the logs container, which can be misused; (2) returning blob contents to clients, which may leak sensitive data; (3) potential path traversal risks when BlobName is not sanitized; (4) storage account access key usage for SAS token generation, which should be minimized or replaced with more secure approaches; and (5) potential leakage of sensitive fields in verbose logging. Remediation should include tighter scoping and expiry for SAS tokens, input sanitization, content sanitization, stronger access control, prefer managed identities over direct key usage, and ensure sensitive information is redacted in all logs.",
+    "status": "passed",
+    "aiSummary": "The MSI authentication, Graph device lookup, and storage operations appear consistent with the tool’s intended functionality. The main concern is that blob retrieval authorization is not cryptographically bound to the requested resource.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -63,8 +63,7 @@
         "passed": true
       },
       "noDataExfiltration": {
-        "passed": false,
-        "reason": "Generates a SAS token for the logs container with read/write permissions (policy: UploadLogs) and returns it to the caller. This enables the client to upload data to or modify the logs container for the token's lifetime. If the token is misused or exposed, it can lead to data exfiltration or tampering. Recommend scope-limiting, shorter expiry, unique per-usage tokens, and avoiding exposing tokens to untrusted callers."
+        "passed": true
       },
       "noMaliciousPatterns": {
         "passed": true

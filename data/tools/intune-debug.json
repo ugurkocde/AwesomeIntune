@@ -44,11 +44,11 @@
   "securityCheck": {
     "passed": 6,
     "total": 6,
-    "filesScanned": 38,
-    "lastChecked": "2026-11-29",
+    "filesScanned": 40,
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "The IntuneDebug codebase appears to be a diagnostic/reporting module with normal admin tooling usage. Main concerns are potential exposure of certificate metadata via Get-CertificateDetailsByThumbprint and the base64 decoding path used for ScriptBody in HTML reports. No remote download/execution, no hardcoded secrets, and no explicit malicious patterns detected. Recommend access controls on where HTML reports and cert data are stored, and consider auditing any exposure of certificate details to untrusted users.",
+    "aiSummary": "No evidence of obfuscated payloads, remote code execution, credential theft, data exfiltration, hardcoded secrets, or security-disabling behavior appears in the provided code. Certificate-store inspection and Base64 decoding for report display appear consistent with the tool’s stated purpose; the main concern is unescaped data in generated HTML.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
@@ -75,7 +75,7 @@
     "stars": 11,
     "forks": 1,
     "license": "MIT",
-    "lastUpdated": "2025-12-11T16:19:16Z",
+    "lastUpdated": "2026-12-21T19:45:56Z",
     "archived": false
   }
 }

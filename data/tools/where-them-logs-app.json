@@ -27,10 +27,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 50,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
+    "aiSummary": "No security issues detected. The provided code contains no obfuscated commands, remote code execution, credential theft, suspicious data exfiltration, malicious patterns, or hardcoded secrets.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

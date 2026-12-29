@@ -56,10 +56,10 @@
     "passed": 6,
     "total": 6,
     "filesScanned": 3,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "passed",
-    "aiSummary": "The code appears to be a legitimate Intune/Windows domain-user run helper with local persistence and logging. Key security considerations are the use of ExecutionPolicy bypass for the local PowerShell script, the persistence mechanism via a Start Menu shortcut, and transcript-based logging that could expose sensitive information. No remote code downloads, no obvious credential harvesting, and no hardcoded secrets were found. Recommend: sign and restrict the PowerShell execution policy, secure and minimize transcript logging, validate and trust ShellRunas.exe source, ensure uninstall/removal is reliable, and review logging/telemetry policies to avoid leaking sensitive data.",
+    "aiSummary": "No security issues detected in the provided code. It launches the intended local Run as Domain User workflow; no credential harvesting, external code execution, data exfiltration, or embedded secrets are apparent.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true

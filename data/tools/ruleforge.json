@@ -45,10 +45,10 @@
     "passed": 5,
     "total": 6,
     "filesScanned": 26,
-    "lastChecked": "2026-11-29",
+    "lastChecked": "2026-12-29",
     "forceApproved": false,
     "status": "failed",
-    "aiSummary": "No security issues detected. Code appears safe for an Intune management tool.",
+    "aiSummary": "No security issues detected. The ESET removal is explicit and scoped to a named uninstaller and fixed product paths; the visible RuleForge code performs expected firewall-rule capture and export operations.",
     "checks": {
       "noObfuscatedCode": {
         "passed": true
