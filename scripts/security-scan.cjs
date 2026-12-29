@@ -48,6 +48,9 @@ function isSkippedPath(p) {
   );
 }
 
+// How many lines after a match `requiresNearby` patterns are looked for.
+const NEARBY_LINES = 60;
+
 const CHECK_KEYS = [
   "noObfuscatedCode",
   "noRemoteExecution",
@@ -246,8 +249,16 @@ function runPatternChecks(files, repoInfo = {}) {
     ],
     // Genuinely malicious - these FAIL noMaliciousPatterns.
     maliciousPatterns: [
-      { pattern: "New-Object\\s+Net\\.Sockets\\.TCPClient\\s*\\([^)]+\\d+", desc: "TCP reverse shell" },
-      { pattern: "\\$client\\s*=\\s*New-Object\\s+System\\.Net\\.Sockets", desc: "Socket-based backdoor" },
+      // A socket alone is normal (port and TLS checks). Only flag it when the code
+      // right after it also reads from a stream and executes commands.
+      {
+        pattern: "(New-Object\\s+(-TypeName\\s+)?[\"']?(System\\.)?Net\\.Sockets\\.|\\[(System\\.)?Net\\.Sockets\\.\\w+\\]::new)",
+        requiresNearby: [
+          "\\.(Read|ReadAsync|ReadLine|ReadToEnd|Receive|BeginRead)\\s*\\(",
+          "\\b(iex|Invoke-Expression)\\b|\\[(System\\.Management\\.Automation\\.)?ScriptBlock\\]::Create|\\.InvokeScript\\s*\\(|\\.AddScript\\s*\\(|RedirectStandardInput",
+        ],
+        desc: "Socket-based backdoor",
+      },
       { pattern: "Set-MpPreference\\s+-DisableRealtimeMonitoring\\s+\\$true", desc: "Disable Defender realtime" },
       { pattern: "Set-MpPreference\\s+-DisableIOAVProtection\\s+\\$true", desc: "Disable Defender IOAV" },
       { pattern: "Stop-Service\\s+[\"']?WinDefend", desc: "Stop Windows Defender" },
@@ -274,7 +285,15 @@ function runPatternChecks(files, repoInfo = {}) {
   };
 
   const failCheck = (checkKey, file, p, flags = "gi") => {
-    const lineNumbers = findLineNumbers(file.content, p.pattern, flags);
+    let lineNumbers = findLineNumbers(file.content, p.pattern, flags);
+    if (p.requiresNearby && lineNumbers.length > 0) {
+      // Every extra pattern must occur on the matched line or shortly after it.
+      const lines = file.content.split("\n");
+      lineNumbers = lineNumbers.filter((n) => {
+        const nearby = lines.slice(n - 1, n + NEARBY_LINES).join("\n");
+        return p.requiresNearby.every((extra) => new RegExp(extra, "i").test(nearby));
+      });
+    }
     if (lineNumbers.length === 0) return;
     results[checkKey].passed = false;
     const githubLink = generateGitHubLink(file.path, lineNumbers);
@@ -311,6 +330,24 @@ function runPatternChecks(files, repoInfo = {}) {
   return { checks: results, notes };
 }
 
+/**
+ * Join file contents for the AI prompt, up to `maxSize` characters of code. The
+ * file that crosses the limit is truncated rather than dropped, so a large first
+ * file can't leave the prompt without any code.
+ */
+function buildCodeContext(files, maxSize = 30000) {
+  let context = "";
+  let remaining = maxSize;
+  for (const file of files) {
+    if (remaining <= 0) break;
+    const truncated = file.content.length > remaining;
+    const code = truncated ? file.content.slice(0, remaining) : file.content;
+    context += "\n--- " + file.path + (truncated ? " (truncated)" : "") + " ---\n" + code + "\n";
+    remaining -= code.length;
+  }
+  return context;
+}
+
 async function runAISecurityCheck(files, toolName, openaiApiKey) {
   if (!openaiApiKey || files.length === 0) return null;
 
@@ -323,14 +360,7 @@ async function runAISecurityCheck(files, toolName, openaiApiKey) {
   }
   const openai = new OpenAI({ apiKey: openaiApiKey });
 
-  let codeContext = "";
-  let totalSize = 0;
-  const maxContextSize = 30000;
-  for (const file of files) {
-    if (totalSize + file.content.length > maxContextSize) break;
-    codeContext += "\n--- " + file.path + " ---\n" + file.content + "\n";
-    totalSize += file.content.length;
-  }
+  const codeContext = buildCodeContext(files);
 
   const prompt =
     'You are a security analyst reviewing code for a Microsoft Intune tool called "' + toolName + '".\n\n' +
@@ -343,6 +373,7 @@ async function runAISecurityCheck(files, toolName, openaiApiKey) {
     "6. Hardcoded secrets (API keys, tokens, passwords embedded in code)\n\n" +
     "Be strict about malicious patterns but do not flag legitimate admin tools. Microsoft Graph API usage, " +
     "Intune management, scheduled tasks, registry Run keys, and proper authentication flows are expected and normal.\n\n" +
+    "The code may be cut off at a size limit; do not report truncation as an issue.\n\n" +
     "Code to analyze:\n" + codeContext + "\n\n" +
     'Respond with JSON only:\n' +
     '{"findings": [{"type": "obfuscation|remote_exec|cred_theft|exfiltration|malicious|secrets", "severity": "high|medium|low", "file": "filename", "description": "what was found"}], "summary": "brief overall assessment"}\n\n' +
@@ -476,5 +507,6 @@ module.exports = {
   fetchRepoMetadata,
   fetchRepoFiles,
   runPatternChecks,
+  buildCodeContext,
   CHECK_KEYS,
 };
