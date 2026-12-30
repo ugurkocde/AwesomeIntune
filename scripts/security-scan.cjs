@@ -190,11 +190,12 @@ function runPatternChecks(files, repoInfo = {}) {
   const results = emptyChecks();
   const notes = [];
 
-  const findLineNumbers = (content, patternStr, flags = "gi") => {
+  const findLineNumbers = (content, patternStr, flags = "gi", ignore = null) => {
     const lines = content.split("\n");
     const lineNumbers = [];
     lines.forEach((line, index) => {
-      if (new RegExp(patternStr, flags).test(line)) lineNumbers.push(index + 1);
+      const text = ignore ? line.replace(new RegExp(ignore, "gi"), "") : line;
+      if (new RegExp(patternStr, flags).test(text)) lineNumbers.push(index + 1);
     });
     return lineNumbers;
   };
@@ -216,7 +217,12 @@ function runPatternChecks(files, repoInfo = {}) {
       { pattern: "(IEX|Invoke-Expression)[^\\n]{0,60}FromBase64String", desc: "Base64 decoded and executed" },
       { pattern: "FromBase64String[^\\n]{0,60}\\|\\s*(IEX|Invoke-Expression)", desc: "Base64 piped to execution" },
       { pattern: "-enc(odedcommand)?\\s+[A-Za-z0-9+\\/=]{50,}", desc: "Encoded PowerShell command" },
-      { pattern: "\\[char\\]\\s*\\d+.*\\[char\\]\\s*\\d+.*\\[char\\]\\s*\\d+", desc: "Character code obfuscation" },
+      {
+        pattern: "\\[char\\]\\s*\\d+.*\\[char\\]\\s*\\d+.*\\[char\\]\\s*\\d+",
+        // Character lists passed to string methods, e.g. .Trim([char]0x20, [char]0x09).
+        ignore: "\\.(TrimStart|TrimEnd|Trim|Split|IndexOfAny)\\((\\s*\\[char\\]\\s*(0x[0-9a-f]+|\\d+)\\s*,?)+\\)",
+        desc: "Character code obfuscation",
+      },
       { pattern: "-join\\s*\\(.*\\[char\\]", desc: "String building obfuscation" },
       { pattern: "\\$[a-z]\\s*=\\s*[\"'][^\"']{1,3}[\"']\\s*;\\s*\\$[a-z]\\s*\\+", desc: "Variable concatenation obfuscation" },
     ],
@@ -285,7 +291,7 @@ function runPatternChecks(files, repoInfo = {}) {
   };
 
   const failCheck = (checkKey, file, p, flags = "gi") => {
-    let lineNumbers = findLineNumbers(file.content, p.pattern, flags);
+    let lineNumbers = findLineNumbers(file.content, p.pattern, flags, p.ignore);
     if (p.requiresNearby && lineNumbers.length > 0) {
       // Every extra pattern must occur on the matched line or shortly after it.
       const lines = file.content.split("\n");
@@ -348,6 +354,74 @@ function buildCodeContext(files, maxSize = 30000) {
   return context;
 }
 
+const REDACTED = "[redacted]";
+
+// Credential shapes that must never be copied from scanned code into a listing.
+const SECRET_SHAPES = [
+  /[\w~.-]{3}\dQ~[\w~.-]{31,34}/g, // Entra ID client secret
+  /\bAKIA[0-9A-Z]{16}\b/g, // AWS access key ID
+  /\b(gh[pousr]_|github_pat_)\w{20,}/g, // GitHub token
+  /\bsk-[\w-]{20,}/g, // OpenAI API key
+  /\bxox[baprs]-[\w-]{10,}/g, // Slack token
+  /\beyJ[\w-]{10,}\.[\w-]+(\.[\w-]+)?/g, // JWT
+];
+
+/**
+ * Remove credentials from AI-written text. Results are committed to a public
+ * repository, so the model must not be trusted to leave the values out.
+ * With `quoted`, every quoted value goes too: used for findings about secrets,
+ * where a short password has no recognizable shape.
+ */
+function redactSecrets(text, { quoted = false } = {}) {
+  let out = String(text ?? "");
+  for (const shape of SECRET_SHAPES) out = out.replace(shape, REDACTED);
+  // Long random-looking values: upper case, lower case and digits combined.
+  out = out.replace(/[\w~+=-]{32,}/g, (value) =>
+    /[a-z]/.test(value) && /[A-Z]/.test(value) && /\d/.test(value) ? REDACTED : value
+  );
+  if (quoted) {
+    out = out
+      .replace(/`[^`\n]+`/g, "`" + REDACTED + "`")
+      .replace(/"[^"\n]+"/g, '"' + REDACTED + '"')
+      .replace(/(^|[^\w])'[^'\n]+'(?!\w)/g, "$1'" + REDACTED + "'");
+  }
+  return out;
+}
+
+const AI_TYPE_TO_CHECK = {
+  obfuscation: "noObfuscatedCode",
+  remote_exec: "noRemoteExecution",
+  cred_theft: "noCredentialTheft",
+  exfiltration: "noDataExfiltration",
+  malicious: "noMaliciousPatterns",
+  secrets: "noHardcodedSecrets",
+};
+
+/**
+ * Merge AI findings into the pattern results. Malicious code and exposed secrets
+ * fail a check; ordinary weaknesses become informational notes. A high-severity
+ * finding without a known category still fails, so a malformed answer can't turn
+ * a serious finding into a note.
+ */
+function applyAIFindings(checks, notes, findings) {
+  if (!Array.isArray(findings)) return;
+  for (const finding of findings) {
+    const checkKey = AI_TYPE_TO_CHECK[finding?.type];
+    if (!checkKey) continue;
+    const description = redactSecrets(finding.description, { quoted: finding.type === "secrets" });
+
+    if (finding.category === "weakness") {
+      if (finding.severity !== "low") {
+        notes.push({ check: checkKey, pattern: description, file: finding.file, githubLink: null });
+      }
+    } else if (finding.severity === "high" && checks[checkKey].passed) {
+      checks[checkKey].passed = false;
+      checks[checkKey].reason = description;
+      checks[checkKey].details.push({ file: finding.file, pattern: description, source: "AI" });
+    }
+  }
+}
+
 async function runAISecurityCheck(files, toolName, openaiApiKey) {
   if (!openaiApiKey || files.length === 0) return null;
 
@@ -373,10 +447,15 @@ async function runAISecurityCheck(files, toolName, openaiApiKey) {
     "6. Hardcoded secrets (API keys, tokens, passwords embedded in code)\n\n" +
     "Be strict about malicious patterns but do not flag legitimate admin tools. Microsoft Graph API usage, " +
     "Intune management, scheduled tasks, registry Run keys, and proper authentication flows are expected and normal.\n\n" +
+    "Give every finding a category:\n" +
+    '- "malicious": the code is built to harm or deceive the person running it, for example a backdoor, credential theft, hidden behavior or exfiltration.\n' +
+    '- "exposed_secret": a credential that could be real is written in the code, including in comments and examples. Obvious placeholders such as "your-secret" are not findings.\n' +
+    '- "weakness": anything else, such as missing input escaping, unverified downloads from the tool\'s own source, or storing a secret the user created in an unsafe place.\n' +
+    "Never repeat a secret, password, key or token in your answer, not even partly. Say where it is instead.\n\n" +
     "The code may be cut off at a size limit; do not report truncation as an issue.\n\n" +
     "Code to analyze:\n" + codeContext + "\n\n" +
     'Respond with JSON only:\n' +
-    '{"findings": [{"type": "obfuscation|remote_exec|cred_theft|exfiltration|malicious|secrets", "severity": "high|medium|low", "file": "filename", "description": "what was found"}], "summary": "brief overall assessment"}\n\n' +
+    '{"findings": [{"type": "obfuscation|remote_exec|cred_theft|exfiltration|malicious|secrets", "category": "malicious|exposed_secret|weakness", "severity": "high|medium|low", "file": "filename", "description": "what was found"}], "summary": "brief overall assessment"}\n\n' +
     'If no issues found, return: {"findings": [], "summary": "No security issues detected. Code appears safe for an Intune management tool."}';
 
   try {
@@ -465,26 +544,7 @@ async function performSecurityScan(repoUrl, toolName, options = {}) {
   const { checks: patternResults, notes } = runPatternChecks(files, repoInfo);
 
   const aiResults = await runAISecurityCheck(files, toolName, openaiApiKey);
-  if (aiResults?.findings?.length > 0) {
-    const typeMap = {
-      obfuscation: "noObfuscatedCode",
-      remote_exec: "noRemoteExecution",
-      cred_theft: "noCredentialTheft",
-      exfiltration: "noDataExfiltration",
-      malicious: "noMaliciousPatterns",
-      secrets: "noHardcodedSecrets",
-    };
-    for (const finding of aiResults.findings) {
-      if (finding.severity === "high") {
-        const checkKey = typeMap[finding.type];
-        if (checkKey && patternResults[checkKey].passed) {
-          patternResults[checkKey].passed = false;
-          patternResults[checkKey].reason = finding.description;
-          patternResults[checkKey].details.push({ file: finding.file, pattern: finding.description, source: "AI" });
-        }
-      }
-    }
-  }
+  applyAIFindings(patternResults, notes, aiResults?.findings);
 
   const passed = Object.values(patternResults).filter((c) => c.passed).length;
   const total = Object.keys(patternResults).length;
@@ -498,7 +558,7 @@ async function performSecurityScan(repoUrl, toolName, options = {}) {
     status: passed === total ? "passed" : "failed",
     branch,
     repoMetadata: repoMeta,
-    aiSummary: aiResults?.summary || null,
+    aiSummary: aiResults?.summary ? redactSecrets(aiResults.summary) : null,
   };
 }
 
@@ -508,5 +568,7 @@ module.exports = {
   fetchRepoFiles,
   runPatternChecks,
   buildCodeContext,
+  redactSecrets,
+  applyAIFindings,
   CHECK_KEYS,
 };

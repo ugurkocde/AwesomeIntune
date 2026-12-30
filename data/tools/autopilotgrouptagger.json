@@ -92,7 +92,7 @@
       },
       "noHardcodedSecrets": {
         "passed": false,
-        "reason": "The app-authentication example embeds a client-secret-shaped value (`g708Q~uof4xo9dU_1EjGQIuUr0UyBHNZmY2mcdy6`). If this is a real credential, it is exposed in the script and should be revoked and rotated; remove it from the example and use a placeholder instead."
+        "reason": "The app-authentication example embeds a client-secret-shaped value (`[redacted]`). If this is a real credential, it is exposed in the script and should be revoked and rotated; remove it from the example and use a placeholder instead."
       }
     },
     "notes": []

@@ -17,6 +17,11 @@ on:
         required: false
         default: '0'
         type: string
+      tool_ids:
+        description: 'Only rescan these tool IDs, comma-separated (ignores lastChecked date)'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -47,6 +52,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           FORCE_RESCAN: ${{ inputs.force_rescan }}
           MAX_TOOLS: ${{ inputs.max_tools }}
+          TOOL_IDS: ${{ inputs.tool_ids }}
         with:
           script: |
             const fs = require('fs');
@@ -68,7 +74,16 @@ jobs:
             const { performSecurityScan } = require(path.join(process.env.GITHUB_WORKSPACE, 'scripts', 'security-scan.cjs'));
 
             // Main backfill logic
-            const toolFiles = fs.readdirSync(toolsDir).filter(f => f.endsWith('.json'));
+            const toolIds = (process.env.TOOL_IDS || '').split(',').map(id => id.trim()).filter(Boolean);
+            const allToolFiles = fs.readdirSync(toolsDir).filter(f => f.endsWith('.json'));
+            const unknownIds = toolIds.filter(id => !allToolFiles.includes(id + '.json'));
+            if (unknownIds.length > 0) {
+              core.setFailed('Unknown tool IDs: ' + unknownIds.join(', '));
+              return;
+            }
+            const toolFiles = toolIds.length > 0
+              ? allToolFiles.filter(f => toolIds.includes(f.slice(0, -'.json'.length)))
+              : allToolFiles;
             console.log('Found ' + toolFiles.length + ' tools to process\n');
 
             let processed = 0;
@@ -96,7 +111,7 @@ jobs:
               }
 
               // Skip if already has recent security check (unless force rescan)
-              if (!forceRescan && tool.securityCheck?.lastChecked) {
+              if (!forceRescan && toolIds.length === 0 && tool.securityCheck?.lastChecked) {
                 const lastChecked = new Date(tool.securityCheck.lastChecked);
                 const daysSince = (Date.now() - lastChecked.getTime()) / (1000 * 60 * 60 * 24);
                 if (daysSince < 30) {
