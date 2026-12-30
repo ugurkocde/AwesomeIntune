@@ -1,0 +1,60 @@
+.nl-row:has(.nl-row-link:focus-visible) {
+  --nl-read-background: transparent;
+  --nl-read-color: var(--accent-primary);
+  --nl-thumbnail-clip: inset(2%);
+  --nl-thumbnail-scale: scale(1.02);
+  --nl-thumbnail-brightness: brightness(0.85);
+  --nl-indicator-animation: nl-blink 0.4s infinite;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nl-row:hover {
+    --nl-read-background: transparent;
+    --nl-read-color: var(--accent-primary);
+    --nl-thumbnail-clip: inset(2%);
+    --nl-thumbnail-scale: scale(1.02);
+    --nl-thumbnail-brightness: brightness(0.85);
+    --nl-indicator-animation: nl-blink 0.4s infinite;
+  }
+}
+
+.nl-row .nl-read {
+  background-color: var(--nl-read-background, var(--accent-solid));
+  color: var(--nl-read-color, #ffffff);
+  transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nl-thumbnail {
+    clip-path: var(--nl-thumbnail-clip, inset(0));
+    transition: clip-path 0.4s ease-out;
+  }
+
+  .nl-thumbnail-image {
+    transform: var(--nl-thumbnail-scale, scale(1));
+    filter: var(--nl-thumbnail-brightness, brightness(1));
+    transition:
+      transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      filter 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .nl-row .nl-read {
+    transition:
+      background-color 0.25s ease-out,
+      color 0.25s ease-out;
+  }
+
+  .nl-indicator {
+    animation: var(--nl-indicator-animation, none);
+  }
+
+  @keyframes nl-blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0;
+    }
+  }
+}
