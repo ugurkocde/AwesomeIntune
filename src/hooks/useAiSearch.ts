@@ -57,6 +57,12 @@ export function useAiSearch(query: string): UseAiSearchReturn {
 
   const isAiMode = shouldUseAiSearch(query);
 
+  useEffect(() => {
+    if (!retryAfterSeconds) return;
+    const timer = setTimeout(() => setRetryAfterSeconds(null), retryAfterSeconds * 1000);
+    return () => clearTimeout(timer);
+  }, [retryAfterSeconds]);
+
   const clearAiSearch = useCallback(() => {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();

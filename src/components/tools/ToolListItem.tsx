@@ -6,7 +6,7 @@ import Image from "next/image";
 import type { Tool } from "~/types/tool";
 import { TYPE_CONFIG, CATEGORY_CONFIG } from "~/lib/constants";
 import { trackToolClick, trackOutboundLink } from "~/lib/plausible";
-import { getToolAuthors, getToolSlug } from "~/lib/tools";
+import { getToolLinks, getToolAuthors, getToolSlug } from "~/lib/tools";
 import { formatViewCount } from "~/hooks/useViewTracking";
 import { UpvoteButton } from "./UpvoteButton";
 
@@ -41,6 +41,7 @@ export const ToolListItem = memo(function ToolListItem({
 }: ToolListItemProps) {
   const itemRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
+  const { repoUrl } = getToolLinks(tool);
   const typeConfig = TYPE_CONFIG[tool.type];
   const categoryConfig = CATEGORY_CONFIG[tool.category];
   const authors = getToolAuthors(tool);
@@ -154,7 +155,7 @@ export const ToolListItem = memo(function ToolListItem({
                 className="flex-shrink-0 rounded px-2 py-0.5 text-xs font-medium"
                 style={{
                   background: `${categoryConfig.color}15`,
-                  color: categoryConfig.color,
+                  color: "var(--text-primary)",
                 }}
               >
                 {categoryConfig.label}
@@ -207,7 +208,7 @@ export const ToolListItem = memo(function ToolListItem({
                     className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold"
                     style={{
                       background: `${categoryConfig.color}20`,
-                      color: categoryConfig.color,
+                      color: "var(--text-primary)",
                     }}
                   >
                     {primaryAuthor.name.charAt(0).toUpperCase()}
@@ -283,12 +284,12 @@ export const ToolListItem = memo(function ToolListItem({
               </svg>
               View
             </Link>
-            {tool.repoUrl && (
+            {repoUrl && (
               <a
-                href={tool.repoUrl}
+                href={repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => handleOutboundClick(tool.repoUrl!)}
+                onClick={() => handleOutboundClick(repoUrl)}
                 className="relative z-10 hidden h-8 w-8 items-center justify-center rounded-lg transition-colors before:absolute before:top-1/2 before:left-1/2 before:h-11 before:w-11 before:-translate-x-1/2 before:-translate-y-1/2 before:content-[''] hover:bg-[var(--surface-hover)] sm:flex"
                 style={{
                   background: "var(--bg-tertiary)",

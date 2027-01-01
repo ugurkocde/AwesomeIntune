@@ -1,22 +1,13 @@
+import { getApiSecurityStatus } from "~/lib/tools";
 import { NextResponse, type NextRequest } from "next/server";
 import { getToolById } from "~/lib/tools.server";
-import { supabase } from "~/lib/supabase";
+import { readMetrics, metricsUnavailable } from "~/app/api/v1/metrics";
 import {
   validateApiKey,
   getApiKeyFromRequest,
   createApiErrorResponse,
   API_SECURITY_HEADERS,
 } from "~/lib/api-auth";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-function readCount(value: unknown, column: string): number {
-  if (!isRecord(value)) return 0;
-  const count = value[column];
-  return typeof count === "number" ? count : 0;
-}
 
 export async function GET(
   request: NextRequest,
@@ -46,44 +37,8 @@ export async function GET(
       );
     }
 
-    // Get vote and view counts
-    const [voteResult, viewResult] = await Promise.all([
-      supabase
-        .from("tool_vote_counts")
-        .select("vote_count")
-        .eq("tool_id", id)
-        .single(),
-      supabase
-        .from("tool_view_counts")
-        .select("view_count")
-        .eq("tool_id", id)
-        .single(),
-    ]);
-
-    const votes = readCount(voteResult.data, "vote_count");
-    const views = readCount(viewResult.data, "view_count");
-
-    // Compute security status
-    const getSecurityStatus = () => {
-      // No source code available (e.g., web apps without repo)
-      if (!tool.repoUrl) {
-        return "curated";
-      }
-      // No security check data
-      if (!tool.securityCheck) {
-        return "pending";
-      }
-      // No files were scanned
-      if (tool.securityCheck.filesScanned === 0) {
-        return "not_scanned";
-      }
-      // All checks passed
-      if (tool.securityCheck.passed === tool.securityCheck.total) {
-        return "verified";
-      }
-      // Some checks failed
-      return "warning";
-    };
+    const metrics = await readMetrics(id);
+    if (!metrics) return metricsUnavailable();
 
     // Format response
     const formattedTool = {
@@ -100,13 +55,14 @@ export async function GET(
       websiteUrl: tool.websiteUrl,
       keywords: tool.keywords,
       screenshots: tool.screenshots,
-      votes,
-      views,
-      securityStatus: getSecurityStatus(),
+      votes: metrics.votes.get(id) ?? 0,
+      views: metrics.views.get(id) ?? 0,
+      securityStatus: getApiSecurityStatus(tool),
       securityCheck: tool.securityCheck ? {
         passed: tool.securityCheck.passed,
         total: tool.securityCheck.total,
         filesScanned: tool.securityCheck.filesScanned,
+        coverage: tool.securityCheck.coverage,
         lastChecked: tool.securityCheck.lastChecked,
         forceApproved: tool.securityCheck.forceApproved,
         aiSummary: tool.securityCheck.aiSummary,
@@ -119,7 +75,6 @@ export async function GET(
       {
         headers: {
           ...API_SECURITY_HEADERS,
-          "Cache-Control": "public, max-age=60, stale-while-revalidate=30",
           "X-RateLimit-Remaining": String(authResult.remainingRequests ?? 0),
         },
       }

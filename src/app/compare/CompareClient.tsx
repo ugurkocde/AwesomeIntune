@@ -8,24 +8,20 @@ import {
   TYPE_CONFIG,
   WORKS_WITH_CONFIG,
 } from "~/lib/constants";
-import { getToolSlug } from "~/lib/tools";
+import { getToolLinks, getApiSecurityStatus, getToolSlug } from "~/lib/tools";
 import { listingLink } from "~/lib/house-ad";
 
 const MAX_TOOLS = 3;
 
 function securityLabel(tool: Tool): string {
-  const check = tool.securityCheck;
-  if (!check) return tool.repoUrl ? "Not scanned" : "Curated";
-  const status =
-    check.status ??
-    (check.filesScanned > 0 && check.passed === check.total
-      ? "passed"
-      : undefined);
-  if (status === "passed") return "Verified";
-  if (status === "failed") return "Checks failed";
-  if (status === "scan_error") return "Scan error";
-  if (check.filesScanned === 0) return "Not applicable";
-  return `${check.passed}/${check.total} checks passed`;
+  return {
+    verified: "Verified",
+    partial: tool.securityCheck?.coverage ? "Partially scanned" : "Coverage unknown",
+    warning: "Check warnings",
+    pending: "Scan pending",
+    curated: "Curated",
+    not_scanned: "Not scanned",
+  }[getApiSecurityStatus(tool)];
 }
 
 function formatUpdated(tool: Tool): string {
@@ -61,35 +57,31 @@ const ROWS: Array<{ label: string; value: (tool: Tool) => React.ReactNode }> = [
   { label: "Last updated", value: (tool) => formatUpdated(tool) },
   {
     label: "Links",
-    value: (tool) => (
-      <div className="flex flex-wrap gap-x-3 gap-y-1">
-        <Link
-          href={`/tools/${getToolSlug(tool)}`}
-          className="font-semibold text-[var(--accent-primary)] hover:underline"
-        >
-          Details
-        </Link>
-        {tool.repoUrl && (
-          <a
-            href={tool.repoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+    value: (tool) => {
+      const { repoUrl, websiteUrl, projectUrl } = getToolLinks(tool);
+      return (
+        <div className="flex flex-wrap gap-x-3 gap-y-1">
+          <Link
+            href={`/tools/${getToolSlug(tool)}`}
             className="font-semibold text-[var(--accent-primary)] hover:underline"
           >
-            GitHub
-          </a>
-        )}
-        {tool.websiteUrl && (
-          <a
-            {...listingLink(tool.websiteUrl, "compare")}
-            target="_blank"
-            className="font-semibold text-[var(--accent-primary)] hover:underline"
-          >
-            Website
-          </a>
-        )}
-      </div>
-    ),
+            Details
+          </Link>
+          {([["GitHub", repoUrl], ["Website", websiteUrl], ["Project page", projectUrl]] as const).map(
+            ([label, url]) => url && (
+              <a
+                key={label}
+                {...listingLink(url, "compare")}
+                target="_blank"
+                className="font-semibold text-[var(--accent-primary)] hover:underline"
+              >
+                {label}
+              </a>
+            ),
+          )}
+        </div>
+      );
+    },
   },
 ];
 

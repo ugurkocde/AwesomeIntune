@@ -23,23 +23,23 @@
   --panel-inset: rgba(255, 255, 255, 0.8);
 
   /* Microsoft blue accent */
-  --accent-primary: #0078d4;
+  --accent-primary: #005fa8;
   --accent-secondary: #005a9e;
-  --accent-solid: #0078d4;
+  --accent-solid: #006cbe;
   --accent-solid-hover: #005a9e;
   --accent-glow: rgba(0, 120, 212, 0.1);
   --accent-glow-strong: rgba(0, 120, 212, 0.2);
 
   /* Signal Colors */
-  --signal-success: #059669;
-  --signal-warning: #b45309;
+  --signal-success: #047047;
+  --signal-warning: #954408;
   --signal-error: #dc2626;
   --signal-purple: #7c3aed;
 
   /* Text Hierarchy */
   --text-primary: #0f172a;
   --text-secondary: #475569;
-  --text-tertiary: #64748b;
+  --text-tertiary: #526379;
 
   /* Borders & Lines */
   --border-subtle: rgba(15, 23, 42, 0.08);
@@ -125,22 +125,22 @@
   );
   --panel-inset: rgba(255, 255, 255, 0.8);
 
-  --accent-primary: #0078d4;
+  --accent-primary: #005fa8;
   --accent-secondary: #005a9e;
-  --accent-solid: #0078d4;
+  --accent-solid: #006cbe;
   --accent-solid-hover: #005a9e;
   --accent-glow: rgba(0, 120, 212, 0.1);
   --accent-glow-strong: rgba(0, 120, 212, 0.2);
 
   /* Signal colors tuned for contrast on light surfaces */
-  --signal-success: #059669;
-  --signal-warning: #b45309;
+  --signal-success: #047047;
+  --signal-warning: #954408;
   --signal-error: #dc2626;
   --signal-purple: #7c3aed;
 
   --text-primary: #0f172a;
   --text-secondary: #475569;
-  --text-tertiary: #64748b;
+  --text-tertiary: #526379;
 
   --border-subtle: rgba(0, 0, 0, 0.06);
   --border-medium: rgba(0, 0, 0, 0.12);
@@ -175,7 +175,7 @@
 
   --accent-primary: #4eb5f7;
   --accent-secondary: #84cefb;
-  --accent-solid: #0078d4;
+  --accent-solid: #006cbe;
   --accent-solid-hover: #106ebe;
   --accent-glow: rgba(78, 181, 247, 0.14);
   --accent-glow-strong: rgba(78, 181, 247, 0.25);

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { ToolCategory, ToolType, Tool, WorksWithTag } from "~/types/tool";
 import { CATEGORIES, TYPES, WORKS_WITH_TAGS } from "~/lib/constants";
+import { ModalDialog } from "~/components/ModalDialog";
 import type { SortOption } from "~/hooks/useUrlFilters";
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
@@ -52,7 +53,7 @@ export function FilterSidebar({
       acc[tool.category] = (acc[tool.category] ?? 0) + 1;
       return acc;
     },
-    {} as Record<ToolCategory, number>
+    {} as Record<ToolCategory, number>,
   );
 
   const typeCounts = tools.reduce(
@@ -60,7 +61,7 @@ export function FilterSidebar({
       acc[tool.type] = (acc[tool.type] ?? 0) + 1;
       return acc;
     },
-    {} as Record<ToolType, number>
+    {} as Record<ToolType, number>,
   );
 
   const worksWithCounts = tools.reduce(
@@ -70,7 +71,7 @@ export function FilterSidebar({
       });
       return acc;
     },
-    {} as Record<WorksWithTag, number>
+    {} as Record<WorksWithTag, number>,
   );
 
   const toggleSection = (section: keyof typeof expandedSections) => {
@@ -93,7 +94,7 @@ export function FilterSidebar({
         {/* Header */}
         <div className="mb-5 flex items-center justify-between">
           <h2
-            className="font-display text-sm font-semibold uppercase tracking-wide"
+            className="font-display text-sm font-semibold tracking-wide uppercase"
             style={{ color: "var(--text-primary)" }}
           >
             Filters
@@ -125,16 +126,18 @@ export function FilterSidebar({
         {/* Sort Dropdown */}
         <div className="mb-6">
           <label
-            className="mb-2 block text-xs font-medium uppercase tracking-wide"
+            htmlFor="sidebar-sort"
+            className="mb-2 block text-xs font-medium tracking-wide uppercase"
             style={{ color: "var(--text-tertiary)" }}
           >
             Sort by
           </label>
           <div className="relative">
             <select
+              id="sidebar-sort"
               value={sortBy}
               onChange={(e) => onSortChange(e.target.value as SortOption)}
-              className="w-full cursor-pointer appearance-none rounded-lg py-2.5 pl-3 pr-8 text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/50"
+              className="w-full cursor-pointer appearance-none rounded-lg py-2.5 pr-8 pl-3 text-sm font-medium transition-all focus:ring-2 focus:ring-[var(--accent-primary)]/50 focus:outline-none"
               style={{
                 background: "var(--bg-tertiary)",
                 border: "1px solid var(--border-medium)",
@@ -148,7 +151,7 @@ export function FilterSidebar({
               ))}
             </select>
             <svg
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
+              className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
               width="14"
               height="14"
               viewBox="0 0 24 24"
@@ -274,11 +277,12 @@ function FilterSection({
   return (
     <div>
       <button
+        aria-expanded={isExpanded}
         onClick={onToggle}
         className="flex w-full items-center justify-between py-1 text-left"
       >
         <span
-          className="text-xs font-medium uppercase tracking-wide"
+          className="text-xs font-medium tracking-wide uppercase"
           style={{ color: "var(--text-tertiary)" }}
         >
           {title}
@@ -330,6 +334,7 @@ function FilterCheckbox({
 }: FilterCheckboxProps) {
   return (
     <button
+      aria-pressed={isSelected}
       onClick={onClick}
       className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-[var(--surface-hover)]"
     >
@@ -338,7 +343,9 @@ function FilterCheckbox({
         className="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded transition-all"
         style={{
           background: isSelected ? color : "transparent",
-          border: isSelected ? `1px solid ${color}` : "1px solid var(--border-medium)",
+          border: isSelected
+            ? `1px solid ${color}`
+            : "1px solid var(--border-medium)",
         }}
       >
         {isSelected && (
@@ -372,7 +379,7 @@ function FilterCheckbox({
         className="rounded-full px-2 py-0.5 text-xs font-medium"
         style={{
           background: isSelected ? `${color}20` : "var(--bg-tertiary)",
-          color: isSelected ? color : "var(--text-tertiary)",
+          color: "var(--text-secondary)",
         }}
       >
         {count}
@@ -392,93 +399,65 @@ export function FilterDrawer({
   onClose,
   ...filterProps
 }: FilterDrawerProps) {
+  if (!isOpen) return null;
+
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
-          />
-
-          {/* Drawer */}
-          <motion.div
-            initial={{ x: "-100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "-100%" }}
-            transition={{ type: "spring", damping: 30, stiffness: 300 }}
-            className="fixed bottom-0 left-0 top-0 z-50 w-[320px] overflow-y-auto"
-            style={{
-              background: "var(--bg-primary)",
-              borderRight: "1px solid var(--border-medium)",
-            }}
+    <ModalDialog
+      titleId="filters-heading"
+      onClose={onClose}
+      className="inset-y-0 left-0 m-0 h-dvh w-[320px]"
+    >
+      <div className="flex h-full flex-col border-r border-[var(--border-medium)] bg-[var(--bg-primary)]">
+        {/* Drawer Header */}
+        <div
+          className="flex shrink-0 items-center justify-between px-5 py-3"
+          style={{
+            background: "var(--bg-primary)",
+            borderBottom: "1px solid var(--border-subtle)",
+          }}
+        >
+          <h2
+            id="filters-heading"
+            className="font-display text-lg font-semibold"
+            style={{ color: "var(--text-primary)" }}
           >
-            {/* Drawer Header */}
-            <div
-              className="sticky top-0 z-10 flex items-center justify-between p-5"
-              style={{
-                background: "var(--bg-primary)",
-                borderBottom: "1px solid var(--border-subtle)",
-              }}
+            Filters
+          </h2>
+          <button
+            aria-label="Close filters"
+            onClick={onClose}
+            className="flex h-11 w-11 items-center justify-center rounded-lg transition-colors hover:bg-[var(--surface-hover)]"
+            style={{ color: "var(--text-secondary)" }}
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
             >
-              <h2
-                className="font-display text-lg font-semibold"
-                style={{ color: "var(--text-primary)" }}
-              >
-                Filters
-              </h2>
-              <button
-                onClick={onClose}
-                className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-[var(--surface-hover)]"
-                style={{ color: "var(--text-secondary)" }}
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </button>
-            </div>
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
 
-            {/* Filter Content */}
-            <div className="p-5">
-              <FilterSidebarContent {...filterProps} />
-            </div>
+        {/* Filter Content */}
+        <div className="flex-1 overflow-y-auto overscroll-contain p-5">
+          <FilterSidebarContent {...filterProps} />
+        </div>
 
-            {/* Apply Button (sticky at bottom) */}
-            <div
-              className="sticky bottom-0 p-5"
-              style={{
-                background:
-                  "linear-gradient(to top, var(--bg-primary) 80%, transparent)",
-              }}
-            >
-              <button
-                onClick={onClose}
-                className="w-full rounded-xl py-3 text-sm font-semibold transition-all hover:opacity-90"
-                style={{
-                  background:
-                    "linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))",
-                  color: "var(--bg-primary)",
-                }}
-              >
-                Apply Filters
-              </button>
-            </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+        <div className="shrink-0 border-t border-[var(--border-subtle)] p-5">
+          <button
+            onClick={onClose}
+            className="btn btn-primary w-full py-3 text-sm"
+          >
+            Apply Filters
+          </button>
+        </div>
+      </div>
+    </ModalDialog>
   );
 }
 
@@ -495,7 +474,7 @@ function FilterSidebarContent(props: FilterSidebarProps) {
       acc[tool.category] = (acc[tool.category] ?? 0) + 1;
       return acc;
     },
-    {} as Record<ToolCategory, number>
+    {} as Record<ToolCategory, number>,
   );
 
   const typeCounts = props.tools.reduce(
@@ -503,7 +482,7 @@ function FilterSidebarContent(props: FilterSidebarProps) {
       acc[tool.type] = (acc[tool.type] ?? 0) + 1;
       return acc;
     },
-    {} as Record<ToolType, number>
+    {} as Record<ToolType, number>,
   );
 
   const worksWithCounts = props.tools.reduce(
@@ -513,7 +492,7 @@ function FilterSidebarContent(props: FilterSidebarProps) {
       });
       return acc;
     },
-    {} as Record<WorksWithTag, number>
+    {} as Record<WorksWithTag, number>,
   );
 
   const toggleSection = (section: keyof typeof expandedSections) => {
@@ -556,16 +535,18 @@ function FilterSidebarContent(props: FilterSidebarProps) {
       {/* Sort */}
       <div className="mb-6">
         <label
-          className="mb-2 block text-xs font-medium uppercase tracking-wide"
+          htmlFor="drawer-sort"
+          className="mb-2 block text-xs font-medium tracking-wide uppercase"
           style={{ color: "var(--text-tertiary)" }}
         >
           Sort by
         </label>
         <div className="relative">
           <select
+            id="drawer-sort"
             value={props.sortBy}
             onChange={(e) => props.onSortChange(e.target.value as SortOption)}
-            className="w-full cursor-pointer appearance-none rounded-lg py-2.5 pl-3 pr-8 text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/50"
+            className="w-full cursor-pointer appearance-none rounded-lg py-2.5 pr-8 pl-3 text-sm font-medium transition-all focus:ring-2 focus:ring-[var(--accent-primary)]/50 focus:outline-none"
             style={{
               background: "var(--bg-tertiary)",
               border: "1px solid var(--border-medium)",
@@ -579,7 +560,7 @@ function FilterSidebarContent(props: FilterSidebarProps) {
             ))}
           </select>
           <svg
-            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
+            className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
             width="14"
             height="14"
             viewBox="0 0 24 24"
@@ -592,7 +573,10 @@ function FilterSidebarContent(props: FilterSidebarProps) {
         </div>
       </div>
 
-      <div className="mb-5 h-px" style={{ background: "var(--border-subtle)" }} />
+      <div
+        className="mb-5 h-px"
+        style={{ background: "var(--border-subtle)" }}
+      />
 
       {/* Categories */}
       <FilterSection
@@ -620,7 +604,10 @@ function FilterSidebarContent(props: FilterSidebarProps) {
         </div>
       </FilterSection>
 
-      <div className="my-5 h-px" style={{ background: "var(--border-subtle)" }} />
+      <div
+        className="my-5 h-px"
+        style={{ background: "var(--border-subtle)" }}
+      />
 
       {/* Types */}
       <FilterSection
@@ -648,7 +635,10 @@ function FilterSidebarContent(props: FilterSidebarProps) {
         </div>
       </FilterSection>
 
-      <div className="my-5 h-px" style={{ background: "var(--border-subtle)" }} />
+      <div
+        className="my-5 h-px"
+        style={{ background: "var(--border-subtle)" }}
+      />
 
       {/* Works With */}
       <FilterSection

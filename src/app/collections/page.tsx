@@ -43,7 +43,7 @@ export default function CollectionsPage() {
   ]);
 
   return (
-    <main className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-screen overflow-hidden">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
@@ -113,6 +113,6 @@ export default function CollectionsPage() {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

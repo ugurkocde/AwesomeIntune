@@ -69,7 +69,10 @@ function SelectChevron() {
 
 export default function RequestsPage() {
   const [requests, setRequests] = useState<ToolRequestWithVotes[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">(
+    "loading",
+  );
+  const [revision, setRevision] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Filter state
@@ -80,60 +83,44 @@ export default function RequestsPage() {
   // Voting hook
   const { voteCounts, hasVoted, isVotePending, vote } = useRequestVoting();
 
-  // Fetch requests
+  // Cancel stale requests when the filters change or a refresh starts.
   useEffect(() => {
-    const fetchRequests = async () => {
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    async function fetchRequests() {
+      const params = new URLSearchParams();
+      if (statusFilter) params.set("status", statusFilter);
+      if (categoryFilter) params.set("category", categoryFilter);
+      params.set("sort", sortBy);
+
       try {
-        const params = new URLSearchParams();
-        if (statusFilter) params.set("status", statusFilter);
-        if (categoryFilter) params.set("category", categoryFilter);
-        params.set("sort", sortBy);
-
-        const response = await fetch(`/api/ideas?${params.toString()}`);
-        if (response.ok) {
-          const data = (await response.json()) as {
-            requests: ToolRequestWithVotes[];
-          };
-          setRequests(data.requests);
-        }
-      } catch (error) {
-        console.error("Failed to fetch requests:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    void fetchRequests();
-  }, [statusFilter, categoryFilter, sortBy]);
-
-  // Refresh requests when modal closes (after submission)
-  const handleModalClose = () => {
-    setIsModalOpen(false);
-    // Refresh the list with cache bypass to ensure fresh data
-    setIsLoading(true);
-    const fetchRequests = async () => {
-      try {
-        const params = new URLSearchParams();
-        if (statusFilter) params.set("status", statusFilter);
-        if (categoryFilter) params.set("category", categoryFilter);
-        params.set("sort", sortBy);
-
         const response = await fetch(`/api/ideas?${params.toString()}`, {
+          signal,
           cache: "no-store",
         });
-        if (response.ok) {
-          const data = (await response.json()) as {
-            requests: ToolRequestWithVotes[];
-          };
-          setRequests(data.requests);
-        }
-      } catch (error) {
-        console.error("Failed to fetch requests:", error);
-      } finally {
-        setIsLoading(false);
+        if (!response.ok) throw new Error("Ideas request failed");
+        const data = (await response.json()) as {
+          requests: ToolRequestWithVotes[];
+        };
+        if (!Array.isArray(data.requests))
+          throw new Error("Invalid ideas response");
+        if (signal.aborted) return;
+        setRequests(data.requests);
+        setLoadState("ready");
+      } catch {
+        if (!signal.aborted) setLoadState("error");
       }
-    };
+    }
+
     void fetchRequests();
+    return () => controller.abort();
+  }, [statusFilter, categoryFilter, sortBy, revision]);
+
+  const handleModalClose = () => {
+    setIsModalOpen(false);
+    // Refresh in place so the trigger stays mounted for focus restoration.
+    setRevision((value) => value + 1);
   };
 
   // Merge vote counts with requests
@@ -185,6 +172,7 @@ export default function RequestsPage() {
               </p>
             </div>
             <motion.button
+              aria-haspopup="dialog"
               onClick={() => setIsModalOpen(true)}
               className="btn btn-primary inline-flex px-5 py-3"
               whileHover={{ scale: 1.02 }}
@@ -215,10 +203,12 @@ export default function RequestsPage() {
             {/* Status Filter */}
             <div className="relative">
               <select
+                aria-label="Filter by status"
                 value={statusFilter}
-                onChange={(e) =>
-                  setStatusFilter(e.target.value as RequestStatus | "")
-                }
+                onChange={(e) => {
+                  setLoadState("loading");
+                  setStatusFilter(e.target.value as RequestStatus | "");
+                }}
                 className="input appearance-none rounded-full py-1.5 pr-10 text-xs font-medium"
                 style={{ minWidth: "140px" }}
               >
@@ -234,8 +224,12 @@ export default function RequestsPage() {
             {/* Category Filter */}
             <div className="relative">
               <select
+                aria-label="Filter by category"
                 value={categoryFilter}
-                onChange={(e) => setCategoryFilter(e.target.value)}
+                onChange={(e) => {
+                  setLoadState("loading");
+                  setCategoryFilter(e.target.value);
+                }}
                 className="input appearance-none rounded-full py-1.5 pr-10 text-xs font-medium"
                 style={{ minWidth: "160px" }}
               >
@@ -252,8 +246,12 @@ export default function RequestsPage() {
             {/* Sort */}
             <div className="relative">
               <select
+                aria-label="Sort ideas"
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as SortOption)}
+                onChange={(e) => {
+                  setLoadState("loading");
+                  setSortBy(e.target.value as SortOption);
+                }}
                 className="input appearance-none rounded-full py-1.5 pr-10 text-xs font-medium"
                 style={{ minWidth: "140px" }}
               >
@@ -270,22 +268,38 @@ export default function RequestsPage() {
           {/* Results Count */}
           <motion.div
             variants={itemVariants}
+            role="status"
             className="mb-4 text-left text-xs"
             style={{ color: "var(--text-tertiary)" }}
           >
-            {isLoading ? (
+            {loadState === "loading" ? (
               "Loading ideas…"
-            ) : (
+            ) : loadState === "ready" ? (
               <>
                 {sortedRequests.length}{" "}
                 {sortedRequests.length === 1 ? "idea" : "ideas"} found
               </>
-            )}
+            ) : null}
           </motion.div>
 
           {/* Requests Grid */}
           <motion.div variants={itemVariants}>
-            {isLoading ? (
+            {loadState === "error" ? (
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-8 text-center">
+                <p role="alert" className="mb-4 text-[var(--text-primary)]">
+                  We couldn’t load the tool ideas. Please try again.
+                </p>
+                <button
+                  className="btn btn-secondary"
+                  onClick={() => {
+                    setLoadState("loading");
+                    setRevision((value) => value + 1);
+                  }}
+                >
+                  Try again
+                </button>
+              </div>
+            ) : loadState === "loading" ? (
               <div className="grid gap-5 md:grid-cols-2">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div
@@ -361,6 +375,7 @@ export default function RequestsPage() {
                     : "Be the first to submit a tool idea!"}
                 </p>
                 <button
+                  aria-haspopup="dialog"
                   onClick={() => setIsModalOpen(true)}
                   className="btn btn-primary inline-flex px-5 py-2.5"
                 >

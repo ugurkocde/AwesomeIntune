@@ -1,7 +1,9 @@
 import { createHash } from "crypto";
 import { NextResponse } from "next/server";
 import { supabase } from "~/lib/supabase";
-import { enforceRateLimit, getClientIp } from "~/lib/rate-limit";
+import { enforceDurableRateLimit } from "~/lib/rate-limit.server";
+import { getToolById } from "~/lib/tools.server";
+import { getClientIp } from "~/lib/rate-limit";
 import { getVoterIdentity } from "~/lib/voter-identity";
 
 interface ToolViewCountRow {
@@ -110,10 +112,10 @@ function isDuplicateView(toolId: string, viewerKey: string): boolean {
 // POST - Record a view for a tool using UPSERT on counter table
 export async function POST(request: Request) {
   try {
-    const limited = enforceRateLimit(request, "views", 60, 60 * 1000);
+    const limited = await enforceDurableRateLimit(request, "views", 60, 60 * 1000);
     if (limited) return limited;
 
-    const body = (await request.json()) as { toolId?: string };
+    const body = ((await request.json().catch(() => null)) ?? {}) as { toolId?: string };
     const { toolId } = body;
 
     if (!toolId || typeof toolId !== "string") {
@@ -122,6 +124,10 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+    if (!getToolById(toolId)) {
+      return NextResponse.json({ error: "Tool not found" }, { status: 404 });
+    }
+
 
     // Identify the viewer by the signed voter cookie when present,
     // otherwise by a hash of the client IP
@@ -134,12 +140,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true });
     }
 
+    const perTool = await enforceDurableRateLimit(request, "views:" + toolId, 10, VIEW_DEDUPE_WINDOW_MS);
+    if (perTool) {
+      recentViews.delete(`${toolId}:${viewerKey}`);
+      return perTool;
+    }
+
     // Use raw SQL for atomic increment via UPSERT
     const { error } = await supabase.rpc("increment_view_count", {
       p_tool_id: toolId,
     });
 
     if (error) {
+      recentViews.delete(`${toolId}:${viewerKey}`);
       console.error("Error recording view:", error);
       return NextResponse.json(
         { error: "Failed to record view" },

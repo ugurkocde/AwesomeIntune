@@ -21,3 +21,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - run: node --test scripts/*.test.mjs
+      - name: Install PostgREST for the disposable test database
+        run: |
+          curl -fsSL https://github.com/PostgREST/postgrest/releases/download/v18.0/postgrest-v18.0-linux-static-x86-64.tar.xz -o "$RUNNER_TEMP/postgrest.tar.xz"
+          echo "28729c0247706677e65ceeeea73f39601eddcd86006721593c888dc031e93776  $RUNNER_TEMP/postgrest.tar.xz" | sha256sum --check
+          tar xf "$RUNNER_TEMP/postgrest.tar.xz" -C "$RUNNER_TEMP" postgrest
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Run desktop, mobile and database integration tests
+        env:
+          PLAYWRIGHT_CHROME_CHANNEL: chrome
+        run: bash tests/fixtures/test-db.sh --workers=2
+      - name: Build and verify production routing
+        run: npx playwright test --config playwright.production.config.ts

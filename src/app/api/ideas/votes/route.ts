@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabase } from "~/lib/supabase";
-import { enforceRateLimit } from "~/lib/rate-limit";
+import { enforceDurableRateLimit } from "~/lib/rate-limit.server";
+
 import { getVoterIdentity, voterCookieHeader } from "~/lib/voter-identity";
 
 interface RequestVoteCountRow {
@@ -80,10 +81,10 @@ export async function GET() {
 // POST - Record or remove a vote for a request (action: "remove" toggles off)
 export async function POST(request: Request) {
   try {
-    const limited = enforceRateLimit(request, "ideas-votes", 30, 60 * 1000);
+    const limited = await enforceDurableRateLimit(request, "ideas-votes", 30, 60 * 1000);
     if (limited) return limited;
 
-    const body = (await request.json()) as {
+    const body = ((await request.json().catch(() => null)) ?? {}) as {
       requestId?: string;
       voterId?: string;
       action?: string;
@@ -166,6 +167,9 @@ export async function POST(request: Request) {
     });
 
     if (response.error) {
+      if (response.error.code === "23503") {
+        return NextResponse.json({ error: "Idea not found" }, { status: 404 });
+      }
       console.error("Error recording request vote:", response.error);
       return NextResponse.json(
         { error: "Failed to record vote" },

@@ -86,7 +86,7 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
   ]);
 
   return (
-    <main className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-screen overflow-hidden">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
@@ -303,6 +303,6 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

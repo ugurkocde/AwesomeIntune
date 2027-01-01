@@ -1,6 +1,6 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useState } from "react";
 import { formatVoteCount } from "~/hooks/useVoting";
 
 interface UpvoteButtonProps {
@@ -20,17 +20,20 @@ export const UpvoteButton = memo(function UpvoteButton({
   onVote,
   variant = "compact",
 }: UpvoteButtonProps) {
+  const [failed, setFailed] = useState(false);
   const handleClick = async (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
 
     if (isPending) return;
-    await onVote(toolId);
+    setFailed(false);
+    setFailed(!(await onVote(toolId)));
   };
 
   const isCompact = variant === "compact";
 
   return (
+    <span className="relative inline-flex">
     <button
       onClick={handleClick}
       disabled={isPending}
@@ -86,5 +89,11 @@ export const UpvoteButton = memo(function UpvoteButton({
         </span>
       )}
     </button>
+    {failed && (
+      <span role="alert" className="absolute right-0 bottom-full z-10 mb-1 w-max rounded-md bg-[var(--bg-tertiary)] px-2 py-1 text-xs text-[var(--text-primary)] shadow-sm">
+        Vote failed. Try again.
+      </span>
+    )}
+    </span>
   );
 });

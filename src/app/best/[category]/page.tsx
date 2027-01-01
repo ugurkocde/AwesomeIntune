@@ -207,7 +207,7 @@ export default async function BestCategoryPage({ params }: BestCategoryPageProps
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
       />
 
-      <main className="relative min-h-screen overflow-hidden">
+      <div className="relative min-h-screen overflow-hidden">
         {/* Background */}
         <div
           className="pointer-events-none absolute inset-0"
@@ -385,7 +385,7 @@ export default async function BestCategoryPage({ params }: BestCategoryPageProps
                           className="rounded-md px-2 py-0.5 text-xs font-medium"
                           style={{
                             background: `${typeConfig.color}15`,
-                            color: typeConfig.color,
+                            color: "var(--text-primary)",
                           }}
                         >
                           {typeConfig.label}
@@ -405,7 +405,7 @@ export default async function BestCategoryPage({ params }: BestCategoryPageProps
                         className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold"
                         style={{
                           background: "#f59e0b15",
-                          color: "#f59e0b",
+                          color: "var(--signal-warning)",
                         }}
                       >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
@@ -454,7 +454,7 @@ export default async function BestCategoryPage({ params }: BestCategoryPageProps
             </Link>
           </div>
         </div>
-      </main>
+      </div>
     </>
   );
 }

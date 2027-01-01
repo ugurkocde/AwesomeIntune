@@ -54,7 +54,7 @@ export async function GET() {
 
 Awesome Intune is a community-curated collection of free, open-source tools for Microsoft Intune and endpoint management. The directory helps IT professionals, system administrators, and DevOps engineers discover PowerShell scripts, automation tools, and utilities for managing Windows, macOS, iOS, and Android devices through Microsoft Intune.
 
-All tools listed are free to use. Most are open-source and available on GitHub, with automated security scanning for code quality and safety verification.
+All tools listed are free to use. Most are open-source and available on GitHub. Automated security checks examine supported files. See each tool page for results and scan coverage.
 
 ## Key Statistics
 
@@ -159,16 +159,19 @@ ${categories
 
 ## API Access
 
-For programmatic access to all tool data:
+Request an API key at ${SITE_CONFIG.url}/developers. Include it in the X-API-Key header or as a Bearer token on each request.
 
 GET ${SITE_CONFIG.url}/api/v1/tools
-Returns: JSON array of all ${tools.length}+ tools with metadata
+The data array contains 20 tools by default. Use limit (up to 100) and offset to paginate. The meta object includes total and hasMore.
 
 GET ${SITE_CONFIG.url}/api/v1/tools/{id}
-Returns: Single tool details
+The data object contains one tool's details.
 
 GET ${SITE_CONFIG.url}/api/v1/categories
-Returns: List of all categories
+The data array contains all categories.
+
+GET ${SITE_CONFIG.url}/api/v1/stats
+The data object contains catalog totals and category and type breakdowns.
 
 Documentation: ${SITE_CONFIG.url}/developers
 OpenAPI Specification: ${SITE_CONFIG.url}/openapi.json

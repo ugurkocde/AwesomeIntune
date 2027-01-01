@@ -1,4 +1,4 @@
-import type { Author, Tool, ToolCategory, ToolType } from "~/types/tool";
+import type { Author, SecurityCheck, Tool, ToolCategory, ToolType } from "~/types/tool";
 
 /**
  * Get the public URL slug for a tool while keeping its internal ID stable.
@@ -7,19 +7,42 @@ export function getToolSlug(tool: Tool): string {
   return tool.slug ?? tool.id;
 }
 
-/**
- * Whether a tool's source genuinely passed every automated security check.
- *
- * Single source of truth for the "verified" count (trust strip, stats). Honest
- * and conservative: prefers the explicit `status` when present, otherwise derives
- * from older records, and never counts a `filesScanned: 0` record (which the old
- * pipeline could fail open into a fake 6/6) or a maintainer force-approval.
- */
+/** Older submissions could put a product website in the repository field. */
+export function getToolLinks(tool: Tool) {
+  const repoUrl = /^https:\/\/(?:www\.)?github\.com\/[^/]+\/[^/]+/i.test(tool.repoUrl ?? "")
+    ? tool.repoUrl
+    : undefined;
+  const legacySite = repoUrl ? undefined : tool.repoUrl;
+  const websiteUrl = tool.websiteUrl?.length ? tool.websiteUrl : legacySite;
+  const projectUrl = legacySite && legacySite !== websiteUrl ? legacySite : undefined;
+  return { repoUrl, websiteUrl, projectUrl };
+}
+
+/** Passing checks describe the files inspected, even for a sampled scan. */
+export function passedChecks({ securityCheck: check }: Tool): boolean {
+  return !!check && check.filesScanned > 0 && !check.forceApproved &&
+    (!check.status || check.status === "passed") && check.total === 6 &&
+    check.passed === check.total;
+}
+
+export function hasCompleteCoverage(check: SecurityCheck): boolean {
+  const coverage = check.coverage;
+  return !!coverage && !coverage.treeTruncated &&
+    check.filesScanned > 0 && check.filesScanned === coverage.filesFound &&
+    coverage.aiStatus === "completed";
+}
+
+export function getApiSecurityStatus(tool: Tool) {
+  const check = tool.securityCheck;
+  if (!getToolLinks(tool).repoUrl) return "curated";
+  if (!check || check.status === "scan_error") return "pending";
+  if (check.status === "not_applicable" || !check.filesScanned) return "not_scanned";
+  if (!passedChecks(tool)) return "warning";
+  return hasCompleteCoverage(check) ? "verified" : "partial";
+}
+
 export function isVerified(tool: Tool): boolean {
-  const s = tool.securityCheck;
-  if (!s) return false;
-  if (s.status) return s.status === "passed";
-  return s.filesScanned > 0 && !s.forceApproved && s.passed === s.total;
+  return getApiSecurityStatus(tool) === "verified";
 }
 
 /**

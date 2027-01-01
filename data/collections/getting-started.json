@@ -7,8 +7,7 @@
     "intune-toolkit",
     "intune-debug",
     "get-intune-management-extension-diagnostics",
-    "get-autopilot-diagnostics-community",
-    "intune-policy-replicator"
+    "get-autopilot-diagnostics-community"
   ],
   "dateCreated": "2026-01-08"
 }

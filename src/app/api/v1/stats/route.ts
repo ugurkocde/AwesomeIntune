@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAllTools, getUniqueAuthorsCount } from "~/lib/tools.server";
-import { supabase } from "~/lib/supabase";
+import { readMetrics, metricsUnavailable } from "~/app/api/v1/metrics";
 import {
   validateApiKey,
   getApiKeyFromRequest,
@@ -13,22 +13,6 @@ import type { ToolCategory, ToolType } from "~/types/tool";
 let cachedStats: object | null = null;
 let cacheTimestamp = 0;
 const CACHE_DURATION_MS = 60 * 1000; // 60 seconds
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-function sumColumn(rows: unknown, column: string): number {
-  if (!Array.isArray(rows)) return 0;
-
-  let total = 0;
-  for (const row of rows as unknown[]) {
-    if (!isRecord(row)) continue;
-    const value = row[column];
-    if (typeof value === "number") total += value;
-  }
-  return total;
-}
 
 export async function GET(request: NextRequest) {
   // Validate API key
@@ -49,7 +33,6 @@ export async function GET(request: NextRequest) {
         {
           headers: {
             ...API_SECURITY_HEADERS,
-            "Cache-Control": "public, max-age=60, stale-while-revalidate=30",
             "X-RateLimit-Remaining": String(authResult.remainingRequests ?? 0),
           },
         }
@@ -90,19 +73,10 @@ export async function GET(request: NextRequest) {
       typeBreakdown[tool.type]++;
     }
 
-    // Get total views
-    const { data: viewResults } = await supabase
-      .from("tool_view_counts")
-      .select("view_count");
-
-    const totalViews = sumColumn(viewResults, "view_count");
-
-    // Get total votes
-    const { data: voteResults } = await supabase
-      .from("tool_vote_counts")
-      .select("vote_count");
-
-    const totalVotes = sumColumn(voteResults, "vote_count");
+    const metrics = await readMetrics();
+    if (!metrics) return metricsUnavailable();
+    const totalViews = [...metrics.views.values()].reduce((sum, n) => sum + n, 0);
+    const totalVotes = [...metrics.votes.values()].reduce((sum, n) => sum + n, 0);
 
     // Build stats object
     const stats = {
@@ -124,7 +98,6 @@ export async function GET(request: NextRequest) {
       {
         headers: {
           ...API_SECURITY_HEADERS,
-          "Cache-Control": "public, max-age=60, stale-while-revalidate=30",
           "X-RateLimit-Remaining": String(authResult.remainingRequests ?? 0),
         },
       }

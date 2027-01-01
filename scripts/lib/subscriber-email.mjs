@@ -52,7 +52,10 @@ export async function getConfirmedSubscribers(
     const query = supabase
       .from("subscribers")
       .select(
-        "id, email, unsubscribe_token, newsletter_token, newsletter_unsubscribe_token",
+        "id, email, unsubscribe_token, newsletter_token, newsletter_unsubscribe_token" +
+          (list === "tool_alerts" && !launch
+            ? ", tool_alerts_opted_in_at, tool_alerts_rejected_at"
+            : ""),
       )
       .eq("confirmed", true)
       .eq(list, true)

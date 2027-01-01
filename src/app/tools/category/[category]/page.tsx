@@ -148,7 +148,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqData) }}
       />
 
-      <main className="relative min-h-screen overflow-hidden">
+      <div className="relative min-h-screen overflow-hidden">
         {/* Atmospheric Background */}
         <div
           className="pointer-events-none absolute inset-0"
@@ -197,7 +197,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
               className="mb-6 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-widest"
               style={{
                 background: `${categoryConfig.color}15`,
-                color: categoryConfig.color,
+                color: "var(--text-primary)",
                 border: `1px solid ${categoryConfig.color}30`,
               }}
             >
@@ -214,7 +214,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
               </span>
               <span
                 className="ml-4 inline-block"
-                style={{ color: categoryConfig.color }}
+                style={{ color: "var(--text-primary)" }}
               >
                 Tools
               </span>
@@ -241,7 +241,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                   className="flex h-8 w-8 items-center justify-center rounded-lg"
                   style={{
                     background: `${categoryConfig.color}20`,
-                    color: categoryConfig.color,
+                    color: "var(--text-primary)",
                   }}
                 >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -273,7 +273,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                   className="group/best inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-all hover:scale-[1.02]"
                   style={{
                     background: `${categoryConfig.color}15`,
-                    color: categoryConfig.color,
+                    color: "var(--text-primary)",
                     border: `1px solid ${categoryConfig.color}30`,
                   }}
                 >
@@ -314,7 +314,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             </div>
           </section>
         </div>
-      </main>
+      </div>
     </>
   );
 }

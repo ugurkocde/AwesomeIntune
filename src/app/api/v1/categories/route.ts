@@ -44,7 +44,6 @@ export async function GET(request: NextRequest) {
         {
           headers: {
             ...API_SECURITY_HEADERS,
-            "Cache-Control": "public, max-age=300, stale-while-revalidate=60",
             "X-RateLimit-Remaining": String(authResult.remainingRequests ?? 0),
           },
         }
@@ -78,7 +77,6 @@ export async function GET(request: NextRequest) {
       {
         headers: {
           ...API_SECURITY_HEADERS,
-          "Cache-Control": "public, max-age=300, stale-while-revalidate=60",
           "X-RateLimit-Remaining": String(authResult.remainingRequests ?? 0),
         },
       }

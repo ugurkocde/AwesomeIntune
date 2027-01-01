@@ -1,4 +1,5 @@
 import type { Tool } from "~/types/tool";
+import { getToolLinks } from "~/lib/tools";
 import { listingLink } from "~/lib/house-ad";
 import { FavoriteButton } from "./FavoriteButton";
 
@@ -60,14 +61,16 @@ const LABELS: Record<ActionKind, string> = {
 export function ToolActionButtons({ tool }: ToolActionButtonsProps) {
   const available: Array<{ kind: ActionKind; url: string }> = [];
   if (tool.downloadUrl) available.push({ kind: "download", url: tool.downloadUrl });
-  if (tool.websiteUrl) available.push({ kind: "website", url: tool.websiteUrl });
-  if (tool.repoUrl) available.push({ kind: "repo", url: tool.repoUrl });
+  const { websiteUrl, repoUrl, projectUrl } = getToolLinks(tool);
+  if (projectUrl) available.push({ kind: "website", url: projectUrl });
+  if (websiteUrl) available.push({ kind: "website", url: websiteUrl });
+  if (repoUrl) available.push({ kind: "repo", url: repoUrl });
 
   return (
     <div className="flex flex-col gap-3">
       {available.map((action, index) => (
         <a
-          key={action.kind}
+          key={action.kind + action.url}
           {...(action.kind === "repo"
             ? { href: action.url, rel: "noopener noreferrer" }
             : listingLink(action.url, "tool_page"))}
@@ -75,7 +78,7 @@ export function ToolActionButtons({ tool }: ToolActionButtonsProps) {
           className={`btn ${index === 0 ? "btn-primary" : "btn-secondary"} w-full`}
         >
           {ICONS[action.kind]}
-          {LABELS[action.kind]}
+          {action.url === projectUrl ? "Project page" : LABELS[action.kind]}
         </a>
       ))}
       <FavoriteButton

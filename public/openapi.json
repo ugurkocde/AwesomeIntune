@@ -2,7 +2,7 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Awesome Intune API",
-    "description": "API for discovering Microsoft Intune tools and resources. Returns information about free community-built tools for Microsoft Intune and endpoint management.",
+    "description": "Read the Awesome Intune catalog with a key from https://www.awesomeintune.com/developers. Send it in X-API-Key or as a Bearer token. Usage resets at midnight UTC.",
     "version": "1.0.0",
     "contact": {
       "name": "Awesome Intune",
@@ -10,13 +10,13 @@
       "email": "support@ugurlabs.com"
     },
     "license": {
-      "name": "MIT",
-      "url": "https://opensource.org/licenses/MIT"
+      "name": "AGPL-3.0",
+      "url": "https://www.gnu.org/licenses/agpl-3.0.html"
     }
   },
   "servers": [
     {
-      "url": "https://awesomeintune.com",
+      "url": "https://www.awesomeintune.com",
       "description": "Production server"
     }
   ],
@@ -34,7 +34,17 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["automation", "troubleshooting", "packaging", "reporting", "security", "configuration", "monitoring", "migration", "other"]
+              "enum": [
+                "automation",
+                "troubleshooting",
+                "packaging",
+                "reporting",
+                "security",
+                "configuration",
+                "monitoring",
+                "migration",
+                "other"
+              ]
             }
           },
           {
@@ -44,7 +54,17 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["powershell-module", "powershell-script", "web-app", "desktop-app", "browser-extension", "cli-tool", "api-wrapper", "documentation", "other"]
+              "enum": [
+                "powershell-module",
+                "powershell-script",
+                "web-app",
+                "desktop-app",
+                "browser-extension",
+                "cli-tool",
+                "api-wrapper",
+                "documentation",
+                "other"
+              ]
             }
           },
           {
@@ -54,8 +74,13 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["name", "dateAdded", "stars"],
-              "default": "name"
+              "enum": [
+                "newest",
+                "popular",
+                "votes",
+                "name"
+              ],
+              "default": "newest"
             }
           },
           {
@@ -67,7 +92,16 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100,
-              "default": 50
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
             }
           }
         ],
@@ -78,21 +112,51 @@
               "application/json": {
                 "schema": {
                   "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
                   "properties": {
-                    "tools": {
+                    "data": {
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Tool"
                       }
                     },
-                    "total": {
-                      "type": "integer",
-                      "description": "Total number of tools"
+                    "meta": {
+                      "$ref": "#/components/schemas/Page"
                     }
                   }
                 }
               }
+            },
+            "headers": {
+              "X-RateLimit-Remaining": {
+                "description": "Requests remaining for this key today",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         }
       }
@@ -106,21 +170,12 @@
           {
             "name": "id",
             "in": "path",
-            "description": "The unique identifier of the tool (slug format)",
+            "description": "Stable tool ID from this API. This may differ from the website slug.",
             "required": true,
             "schema": {
               "type": "string"
             },
-            "examples": {
-              "intuneManagement": {
-                "value": "intune-management",
-                "summary": "IntuneManagement tool"
-              },
-              "wintuner": {
-                "value": "wintuner",
-                "summary": "WinTuner tool"
-              }
-            }
+            "example": "intunescope"
           }
         ],
         "responses": {
@@ -129,13 +184,45 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Tool"
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Tool"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-RateLimit-Remaining": {
+                "description": "Requests remaining for this key today",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
                 }
               }
             }
           },
           "404": {
-            "description": "Tool not found"
+            "$ref": "#/components/responses/Error404"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         }
       }
@@ -152,8 +239,11 @@
               "application/json": {
                 "schema": {
                   "type": "object",
+                  "required": [
+                    "data"
+                  ],
                   "properties": {
-                    "categories": {
+                    "data": {
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Category"
@@ -162,7 +252,31 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "X-RateLimit-Remaining": {
+                "description": "Requests remaining for this key today",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         }
       }
@@ -179,27 +293,112 @@
               "application/json": {
                 "schema": {
                   "type": "object",
+                  "required": [
+                    "data"
+                  ],
                   "properties": {
-                    "totalTools": {
-                      "type": "integer",
-                      "description": "Total number of tools"
+                    "data": {
+                      "$ref": "#/components/schemas/Stats"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-RateLimit-Remaining": {
+                "description": "Requests remaining for this key today",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/v1/keys": {
+      "post": {
+        "summary": "Request an API key by email",
+        "description": "The registration form requires a Cloudflare Turnstile challenge. Existing registrations and delivery failures produce the same acknowledgement.",
+        "operationId": "requestApiKey",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "email",
+                  "turnstileToken"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "turnstileToken": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registration acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
                     },
-                    "totalCategories": {
-                      "type": "integer",
-                      "description": "Total number of categories"
-                    },
-                    "totalAuthors": {
-                      "type": "integer",
-                      "description": "Total number of unique authors"
-                    },
-                    "categoryBreakdown": {
-                      "type": "object",
-                      "description": "Number of tools per category"
+                    "message": {
+                      "type": "string"
                     }
                   }
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         }
       }
@@ -209,11 +408,21 @@
     "schemas": {
       "Tool": {
         "type": "object",
-        "required": ["id", "name", "description", "category", "type"],
+        "required": [
+          "id",
+          "name",
+          "description",
+          "category",
+          "type",
+          "votes",
+          "views",
+          "securityStatus",
+          "securityCheck"
+        ],
         "properties": {
           "id": {
             "type": "string",
-            "description": "Unique identifier (slug format)"
+            "description": "Stable tool ID from this API. This may differ from the website slug."
           },
           "name": {
             "type": "string",
@@ -225,12 +434,32 @@
           },
           "category": {
             "type": "string",
-            "enum": ["automation", "troubleshooting", "packaging", "reporting", "security", "configuration", "monitoring", "migration", "other"],
+            "enum": [
+              "automation",
+              "troubleshooting",
+              "packaging",
+              "reporting",
+              "security",
+              "configuration",
+              "monitoring",
+              "migration",
+              "other"
+            ],
             "description": "Primary category"
           },
           "type": {
             "type": "string",
-            "enum": ["powershell-module", "powershell-script", "web-app", "desktop-app", "browser-extension", "cli-tool", "api-wrapper", "documentation", "other"],
+            "enum": [
+              "powershell-module",
+              "powershell-script",
+              "web-app",
+              "desktop-app",
+              "browser-extension",
+              "cli-tool",
+              "api-wrapper",
+              "documentation",
+              "other"
+            ],
             "description": "Type of tool"
           },
           "author": {
@@ -239,17 +468,14 @@
           },
           "repoUrl": {
             "type": "string",
-            "format": "uri",
             "description": "GitHub repository URL"
           },
           "downloadUrl": {
             "type": "string",
-            "format": "uri",
             "description": "Direct download URL"
           },
           "websiteUrl": {
             "type": "string",
-            "format": "uri",
             "description": "Official website URL"
           },
           "keywords": {
@@ -264,21 +490,6 @@
             "format": "date",
             "description": "Date the tool was added"
           },
-          "repoStats": {
-            "type": "object",
-            "properties": {
-              "stars": {
-                "type": "integer"
-              },
-              "forks": {
-                "type": "integer"
-              },
-              "license": {
-                "type": "string"
-              }
-            },
-            "description": "GitHub repository statistics"
-          },
           "securityCheck": {
             "type": "object",
             "properties": {
@@ -291,31 +502,298 @@
               "lastChecked": {
                 "type": "string",
                 "format": "date"
+              },
+              "filesScanned": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "forceApproved": {
+                "type": "boolean"
+              },
+              "aiSummary": {
+                "type": "string",
+                "nullable": true
+              },
+              "checks": {
+                "type": "object"
+              },
+              "coverage": {
+                "type": "object",
+                "required": [
+                  "filesFound",
+                  "treeTruncated",
+                  "aiStatus"
+                ],
+                "properties": {
+                  "filesFound": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "treeTruncated": {
+                    "type": "boolean"
+                  },
+                  "aiStatus": {
+                    "type": "string",
+                    "enum": [
+                      "completed",
+                      "truncated",
+                      "failed",
+                      "skipped"
+                    ]
+                  }
+                }
               }
             },
-            "description": "Security verification status"
+            "description": "Security verification status",
+            "nullable": true
+          },
+          "votes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "views": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "securityStatus": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "partial",
+              "warning",
+              "pending",
+              "curated",
+              "not_scanned"
+            ]
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "picture": {
+                  "type": "string"
+                },
+                "githubUrl": {
+                  "type": "string"
+                },
+                "linkedinUrl": {
+                  "type": "string"
+                },
+                "xUrl": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "screenshots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
       "Category": {
         "type": "object",
+        "required": [
+          "name",
+          "label",
+          "count"
+        ],
         "properties": {
-          "id": {
-            "type": "string",
-            "description": "Category identifier"
+          "name": {
+            "type": "string"
           },
           "label": {
-            "type": "string",
-            "description": "Display label"
+            "type": "string"
           },
           "count": {
             "type": "integer",
-            "description": "Number of tools in this category"
+            "minimum": 0
+          }
+        }
+      },
+      "Page": {
+        "type": "object",
+        "required": [
+          "total",
+          "limit",
+          "offset",
+          "hasMore"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
           },
-          "url": {
+          "limit": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Stats": {
+        "type": "object",
+        "required": [
+          "totalTools",
+          "totalAuthors",
+          "totalViews",
+          "totalVotes",
+          "categoryBreakdown",
+          "typeBreakdown",
+          "lastUpdated"
+        ],
+        "properties": {
+          "totalTools": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalAuthors": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalViews": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalVotes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "categoryBreakdown": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "typeBreakdown": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "lastUpdated": {
             "type": "string",
-            "format": "uri",
-            "description": "URL to browse this category"
+            "format": "date-time"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "name": "X-API-Key",
+        "in": "header"
+      },
+      "BearerKey": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "Invalid request",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error401": {
+        "description": "Missing or invalid API key",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error403": {
+        "description": "Disabled API key",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error404": {
+        "description": "Tool not found",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error429": {
+        "description": "Daily API key quota exceeded",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error500": {
+        "description": "Internal server error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error503": {
+        "description": "A required service is unavailable",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
           }
         }
       }
@@ -329,6 +807,14 @@
     {
       "name": "categories",
       "description": "Tool categories"
+    }
+  ],
+  "security": [
+    {
+      "ApiKey": []
+    },
+    {
+      "BearerKey": []
     }
   ]
 }

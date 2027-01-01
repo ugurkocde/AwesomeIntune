@@ -1,5 +1,6 @@
 "use client";
 
+import { hasCompleteCoverage } from "~/lib/tools";
 import type { SecurityCheck, SecurityStatus } from "~/types/tool";
 
 interface SecurityBadgeProps {
@@ -27,8 +28,12 @@ export function SecurityBadge({
           : "failed")
     : undefined;
 
-  // Curated: closed-source tools, or repos with no scannable source.
+  // A repository can be public and still have no supported files.
   if (!hasSourceCode || effectiveStatus === "not_applicable") {
+    const label = hasSourceCode ? "Not scanned" : "Curated";
+    const explanation = hasSourceCode
+      ? "The scanner found no supported files in this repository."
+      : "This listing has no linked GitHub repository for automated scanning.";
     if (variant === "compact") {
       return (
         <div
@@ -38,7 +43,7 @@ export function SecurityBadge({
             color: "var(--text-secondary)",
             border: "1px solid var(--border-medium)",
           }}
-          title={showTooltip ? "Curated tool - source code is not publicly available for automated scanning" : undefined}
+          title={showTooltip ? explanation : undefined}
         >
           <svg
             width="12"
@@ -54,7 +59,7 @@ export function SecurityBadge({
             <line x1="12" y1="16" x2="12" y2="12" />
             <line x1="12" y1="8" x2="12.01" y2="8" />
           </svg>
-          <span>Curated</span>
+          <span>{label}</span>
         </div>
       );
     }
@@ -118,11 +123,11 @@ export function SecurityBadge({
                   <line x1="12" y1="8" x2="12.01" y2="8" />
                 </svg>
                 <span className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
-                  Curated Tool
+                  {label}
                 </span>
               </div>
               <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>
-                This tool has been reviewed and selected for inclusion in our collection. Source code is not publicly available for security scanning.
+                {explanation}
               </p>
             </div>
           </div>
@@ -135,14 +140,29 @@ export function SecurityBadge({
     return null;
   }
 
-  // Scan couldn't read the repo - show nothing rather than a misleading badge;
-  // the next scheduled scan retries.
   if (effectiveStatus === "scan_error") {
-    return null;
+    return (
+      <p className="rounded-lg bg-[var(--bg-tertiary)] px-3 py-2 text-sm text-[var(--text-secondary)]">
+        {variant === "compact" ? "Scan pending" : "Scan pending. The scanner could not read the repository. No results are available yet."}
+      </p>
+    );
   }
 
-  const { passed, total, forceApproved } = securityCheck;
-  const isPerfect = passed === total;
+  const { passed, total, forceApproved, coverage } = securityCheck;
+  const isPerfect = effectiveStatus === "passed" && passed === total && total === 6 &&
+    !forceApproved && hasCompleteCoverage(securityCheck);
+  const incompleteLabel = coverage ? "Partially scanned" : "Coverage unknown";
+  const coverageNote = coverage
+    ? [
+        coverage.treeTruncated ? "The repository file list was incomplete." : "",
+        {
+          completed: "AI review covered all scanned files.",
+          truncated: "AI review covered the first 30,000 code characters.",
+          skipped: "AI review was skipped.",
+          failed: "AI review did not complete.",
+        }[coverage.aiStatus],
+      ].filter(Boolean).join(" ")
+    : "This earlier scan did not record total file count or AI coverage.";
   const percentage = Math.round((passed / total) * 100);
 
   if (variant === "compact") {
@@ -179,33 +199,14 @@ export function SecurityBadge({
       );
     }
 
-    // Force approved with perfect score
-    if (isPerfect && forceApproved) {
+    if (passed === total) {
       return (
-        <div
-          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide"
-          style={{
-            background: "linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(245, 158, 11, 0.08))",
-            color: "var(--signal-warning)",
-            border: "1px solid rgba(245, 158, 11, 0.25)",
-          }}
-          title={showTooltip ? `Passed ${passed} of ${total} automated code checks (force approved)` : undefined}
+        <span
+          className="rounded-full bg-[var(--bg-tertiary)] px-2.5 py-1 text-[11px] font-semibold tracking-wide text-[var(--text-secondary)] uppercase"
+          title={showTooltip ? coverageNote : undefined}
         >
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-            <polyline points="9 12 11 14 15 10" />
-          </svg>
-          <span>Verified</span>
-        </div>
+          {forceApproved ? "Override" : incompleteLabel}
+        </span>
       );
     }
 
@@ -246,7 +247,7 @@ export function SecurityBadge({
   // Full variant for detail page - Premium Security Report Card
 
   const statusColor = isPerfect ? "var(--signal-success)" : "var(--signal-warning)";
-  const statusLabel = isPerfect ? "All Checks Passed" : `${total - passed} Issue${total - passed > 1 ? "s" : ""} Found`;
+  const statusLabel = isPerfect ? "All Checks Passed" : passed === total ? incompleteLabel : `${total - passed} Issue${total - passed > 1 ? "s" : ""} Found`;
 
   return (
     <div
@@ -367,13 +368,15 @@ export function SecurityBadge({
               className="text-sm"
               style={{ color: "var(--text-tertiary)" }}
             >
-              {securityCheck.filesScanned} files scanned on{" "}
+              {securityCheck.filesScanned}{coverage && ` of ${coverage.filesFound}`} files scanned on{" "}
               {new Date(securityCheck.lastChecked).toLocaleDateString("en-US", {
+                timeZone: "UTC",
                 year: "numeric",
                 month: "short",
                 day: "numeric",
               })}
             </p>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">{coverageNote}</p>
           </div>
         </div>
       </div>

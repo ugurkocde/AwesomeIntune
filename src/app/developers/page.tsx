@@ -1,10 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import { Turnstile } from "@marsidev/react-turnstile";
-import { env } from "~/env";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 
 type FormState = "idle" | "loading" | "success" | "error";
 type DocTab = "quickstart" | "examples" | "reference";
@@ -47,7 +46,7 @@ const itemVariants = {
 };
 
 const codeBlockStyle = {
-  background: "rgba(0, 0, 0, 0.4)",
+  background: "var(--bg-tertiary)",
   border: "1px solid var(--border-subtle)",
   borderRadius: "8px",
   padding: "12px",
@@ -64,6 +63,7 @@ export default function DevelopersPage() {
   const [state, setState] = useState<FormState>("idle");
   const [message, setMessage] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
+  const challenge = useRef<TurnstileInstance>(null);
   const [activeTab, setActiveTab] = useState<DocTab>("quickstart");
   const [formData, setFormData] = useState<FormData>({
     name: "",
@@ -78,7 +78,7 @@ export default function DevelopersPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!isFormValid) return;
+    if (!isFormValid || state === "loading") return;
 
     setState("loading");
 
@@ -104,6 +104,10 @@ export default function DevelopersPage() {
     } catch {
       setState("error");
       setMessage("Failed to request API key. Please try again.");
+    } finally {
+      // Turnstile tokens are single-use, including when a later operation fails.
+      setTurnstileToken("");
+      challenge.current?.reset();
     }
   };
 
@@ -259,13 +263,18 @@ export default function DevelopersPage() {
                       </div>
 
                       <div className="pt-1">
-                        <Turnstile
-                          siteKey={env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
-                          onSuccess={setTurnstileToken}
-                          onError={() => setTurnstileToken("")}
-                          onExpire={() => setTurnstileToken("")}
-                          options={{ theme: "auto" }}
-                        />
+                        {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? (
+                          <Turnstile
+                            ref={challenge}
+                            siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+                            onSuccess={setTurnstileToken}
+                            onError={() => setTurnstileToken("")}
+                            onExpire={() => setTurnstileToken("")}
+                            options={{ theme: "auto" }}
+                          />
+                        ) : (
+                          <p role="status">Verification is unavailable. Please try again later.</p>
+                        )}
                       </div>
 
                       {state === "error" && message && (
@@ -416,6 +425,8 @@ export default function DevelopersPage() {
                   {tabs.map((tab) => (
                     <button
                       key={tab.id}
+                      aria-label={tab.label}
+                      aria-pressed={activeTab === tab.id}
                       onClick={() => setActiveTab(tab.id)}
                       className="flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-5 py-3 sm:py-3.5 text-xs sm:text-sm font-medium transition-all relative whitespace-nowrap flex-1"
                       style={{
@@ -456,7 +467,7 @@ export default function DevelopersPage() {
                           <p className="text-sm mb-3" style={{ color: "var(--text-tertiary)" }}>
                             Include your API key in the <code style={{ color: "var(--accent-primary)" }}>X-API-Key</code> header with every request.
                           </p>
-                          <pre style={codeBlockStyle}>
+                          <pre tabIndex={0} role="region" aria-label="Authentication example" style={codeBlockStyle}>
                             <code style={{ color: "var(--text-primary)" }}>
 {`curl -H "X-API-Key: ai_your-key-here" \\
   https://www.awesomeintune.com/api/v1/tools`}
@@ -470,9 +481,9 @@ export default function DevelopersPage() {
                             Response Format
                           </h3>
                           <p className="text-sm mb-3" style={{ color: "var(--text-tertiary)" }}>
-                            All responses follow a consistent JSON structure with <code style={{ color: "var(--accent-primary)" }}>data</code> and <code style={{ color: "var(--accent-primary)" }}>meta</code> fields.
+                            Successful GET requests return <code style={{ color: "var(--accent-primary)" }}>data</code>. The tools list also includes pagination in <code style={{ color: "var(--accent-primary)" }}>meta</code>.
                           </p>
-                          <pre style={codeBlockStyle}>
+                          <pre tabIndex={0} role="region" aria-label="Response format" style={codeBlockStyle}>
                             <code style={{ color: "var(--text-primary)" }}>
 {`{
   "data": [...],
@@ -533,7 +544,7 @@ export default function DevelopersPage() {
                               <div className="w-2 h-2 rounded-full" style={{ background: "#f97316" }} />
                               <span className="text-xs font-medium" style={{ color: "var(--text-secondary)" }}>cURL</span>
                             </div>
-                            <pre style={codeBlockStyle}>
+                            <pre tabIndex={0} role="region" aria-label="cURL example" style={codeBlockStyle}>
                               <code style={{ color: "var(--text-primary)" }}>
 {`curl -H "X-API-Key: YOUR_KEY" \\
   "https://www.awesomeintune.com/api/v1/tools?category=automation&limit=10"`}
@@ -545,7 +556,7 @@ export default function DevelopersPage() {
                               <div className="w-2 h-2 rounded-full" style={{ background: "#eab308" }} />
                               <span className="text-xs font-medium" style={{ color: "var(--text-secondary)" }}>JavaScript</span>
                             </div>
-                            <pre style={codeBlockStyle}>
+                            <pre tabIndex={0} role="region" aria-label="JavaScript example" style={codeBlockStyle}>
                               <code style={{ color: "var(--text-primary)" }}>
 {`const res = await fetch(url, {
   headers: { "X-API-Key": "YOUR_KEY" }
@@ -561,7 +572,7 @@ const { data } = await res.json();`}
                             <div className="w-2 h-2 rounded-full" style={{ background: "#3b82f6" }} />
                             <span className="text-xs font-medium" style={{ color: "var(--text-secondary)" }}>Python</span>
                           </div>
-                          <pre style={codeBlockStyle}>
+                          <pre tabIndex={0} role="region" aria-label="Python example" style={codeBlockStyle}>
                             <code style={{ color: "var(--text-primary)" }}>
 {`import requests
 response = requests.get("https://www.awesomeintune.com/api/v1/tools",
@@ -579,7 +590,7 @@ data = response.json()`}
                           <div className="grid sm:grid-cols-2 gap-3 sm:gap-4">
                             <div className="min-w-0">
                               <div className="text-xs mb-2" style={{ color: "var(--text-tertiary)" }}>GET /tools</div>
-                              <pre style={{ ...codeBlockStyle, fontSize: "11px" }}>
+                              <pre tabIndex={0} role="region" aria-label="Tools response" style={{ ...codeBlockStyle, fontSize: "11px" }}>
                                 <code style={{ color: "var(--text-primary)" }}>
 {`{
   "data": [{
@@ -596,7 +607,7 @@ data = response.json()`}
                             </div>
                             <div className="min-w-0">
                               <div className="text-xs mb-2" style={{ color: "var(--text-tertiary)" }}>GET /stats</div>
-                              <pre style={{ ...codeBlockStyle, fontSize: "11px" }}>
+                              <pre tabIndex={0} role="region" aria-label="Statistics response" style={{ ...codeBlockStyle, fontSize: "11px" }}>
                                 <code style={{ color: "var(--text-primary)" }}>
 {`{
   "data": {
@@ -635,7 +646,7 @@ data = response.json()`}
                               <div className="text-xs mb-2" style={{ color: "var(--text-secondary)" }}>category</div>
                               <div className="flex flex-wrap gap-1">
                                 {CATEGORIES.map((cat) => (
-                                  <code key={cat} className="px-1.5 py-0.5 rounded text-[11px]" style={{ background: "rgba(0, 0, 0, 0.3)", color: "var(--accent-primary)" }}>
+                                  <code key={cat} className="px-1.5 py-0.5 rounded text-[11px]" style={{ background: "var(--bg-tertiary)", color: "var(--accent-primary)" }}>
                                     {cat}
                                   </code>
                                 ))}
@@ -645,7 +656,7 @@ data = response.json()`}
                               <div className="text-xs mb-2" style={{ color: "var(--text-secondary)" }}>type</div>
                               <div className="flex flex-wrap gap-1">
                                 {TYPES.map((type) => (
-                                  <code key={type} className="px-1.5 py-0.5 rounded text-[11px]" style={{ background: "rgba(0, 0, 0, 0.3)", color: "var(--accent-primary)" }}>
+                                  <code key={type} className="px-1.5 py-0.5 rounded text-[11px]" style={{ background: "var(--bg-tertiary)", color: "var(--accent-primary)" }}>
                                     {type}
                                   </code>
                                 ))}
@@ -668,7 +679,7 @@ data = response.json()`}
                                 </tr>
                                 <tr className="border-t" style={{ borderColor: "var(--border-subtle)" }}>
                                   <td className="py-2 pr-4"><code style={{ color: "var(--accent-primary)" }}>Cache-Control</code></td>
-                                  <td className="py-2">Caching directives (varies by endpoint)</td>
+                                  <td className="py-2">private, no-store</td>
                                 </tr>
                               </tbody>
                             </table>
@@ -694,11 +705,13 @@ data = response.json()`}
                               </thead>
                               <tbody style={{ color: "var(--text-tertiary)" }}>
                                 {[
-                                  { http: "401", code: "INVALID_KEY", desc: "Missing or invalid API key" },
                                   { http: "400", code: "INVALID_PARAMS", desc: "Invalid query parameters" },
+                                  { http: "401", code: "INVALID_KEY", desc: "Missing or invalid API key" },
+                                  { http: "403", code: "KEY_DISABLED", desc: "Disabled API key" },
                                   { http: "404", code: "NOT_FOUND", desc: "Resource not found" },
-                                  { http: "429", code: "RATE_LIMITED", desc: "Rate limit exceeded" },
+                                  { http: "429", code: "RATE_LIMIT_EXCEEDED", desc: "Rate limit exceeded" },
                                   { http: "500", code: "INTERNAL_ERROR", desc: "Server error" },
+                                  { http: "503", code: "SERVICE_UNAVAILABLE", desc: "Service temporarily unavailable" },
                                 ].map((row) => (
                                   <tr key={row.code} className="border-t" style={{ borderColor: "var(--border-subtle)" }}>
                                     <td className="py-2 pr-4">{row.http}</td>

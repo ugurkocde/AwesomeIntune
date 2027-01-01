@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllTools, getAllCategories, getUniqueAuthorsCount } from "~/lib/tools.server";
-import { getToolSlug, isVerified } from "~/lib/tools";
+import { getToolSlug, passedChecks } from "~/lib/tools";
 import { CATEGORY_CONFIG, TYPE_CONFIG, SITE_CONFIG } from "~/lib/constants";
 import { generateStatsPageStructuredData, generateDataCatalogStructuredData } from "~/lib/structured-data";
 import type { ToolCategory, ToolType } from "~/types/tool";
@@ -88,8 +88,8 @@ export default function StatsPage() {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 8);
 
-  // Security verified tools
-  const verifiedTools = tools.filter(isVerified).length;
+  // Count results for the files scanned, including older scans.
+  const passedTools = tools.filter(passedChecks).length;
 
   const statsData = generateStatsPageStructuredData({
     totalTools: tools.length,
@@ -111,7 +111,7 @@ export default function StatsPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(catalogData) }}
       />
 
-      <main className="relative min-h-screen overflow-hidden">
+      <div className="relative min-h-screen overflow-hidden">
         {/* Background */}
         <div
           className="pointer-events-none absolute inset-0"
@@ -153,10 +153,10 @@ export default function StatsPage() {
           {/* Key Metrics */}
           <div className="mb-16 grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6">
             {[
-              { label: "Total Tools", value: tools.length, color: "#00d4ff" },
-              { label: "GitHub Stars", value: totalStars.toLocaleString(), color: "#f59e0b" },
-              { label: "Contributors", value: authorsCount, color: "#10b981" },
-              { label: "Verified Tools", value: verifiedTools, color: "#8b5cf6" },
+              { label: "Total Tools", value: tools.length, color: "var(--accent-primary)" },
+              { label: "GitHub Stars", value: totalStars.toLocaleString(), color: "var(--signal-warning)" },
+              { label: "Contributors", value: authorsCount, color: "var(--signal-success)" },
+              { label: "Passed Six Checks", value: passedTools, color: "var(--signal-purple)" },
             ].map((metric) => (
               <div
                 key={metric.label}
@@ -206,7 +206,7 @@ export default function StatsPage() {
                   >
                     <span
                       className="w-32 text-sm font-medium transition-colors group-hover:underline sm:w-40"
-                      style={{ color: cat.color }}
+                      style={{ color: "var(--text-primary)" }}
                     >
                       {cat.label}
                     </span>
@@ -254,7 +254,7 @@ export default function StatsPage() {
                   <div className="flex items-center justify-between">
                     <span
                       className="text-sm font-medium"
-                      style={{ color: type.color }}
+                      style={{ color: "var(--text-primary)" }}
                     >
                       {type.label}
                     </span>
@@ -311,7 +311,7 @@ export default function StatsPage() {
                       </span>
                       <span
                         className="flex items-center gap-1 text-sm"
-                        style={{ color: "#f59e0b" }}
+                        style={{ color: "var(--signal-warning)" }}
                       >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                           <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
@@ -427,7 +427,7 @@ export default function StatsPage() {
               >
                 <div
                   className="text-2xl font-bold"
-                  style={{ color: "#10b981" }}
+                  style={{ color: "var(--signal-success)" }}
                 >
                   {totalForks.toLocaleString()}
                 </div>
@@ -447,7 +447,7 @@ export default function StatsPage() {
               >
                 <div
                   className="text-2xl font-bold"
-                  style={{ color: "#3b82f6" }}
+                  style={{ color: "var(--accent-primary)" }}
                 >
                   {tools.length > 0 ? Math.round(totalStars / tools.length) : 0}
                 </div>
@@ -467,7 +467,7 @@ export default function StatsPage() {
               >
                 <div
                   className="text-2xl font-bold"
-                  style={{ color: "#f59e0b" }}
+                  style={{ color: "var(--signal-warning)" }}
                 >
                   {categories.length}
                 </div>
@@ -517,7 +517,7 @@ export default function StatsPage() {
             </div>
           </section>
         </div>
-      </main>
+      </div>
     </>
   );
 }

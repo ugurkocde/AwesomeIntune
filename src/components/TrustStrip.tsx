@@ -6,7 +6,7 @@ interface TrustStripProps {
 const PILLARS = [
   {
     title: "Automatically security-scanned",
-    body: "Every open-source tool's code is scanned for six classes of risk: obfuscation, remote execution, credential theft, data exfiltration, malicious patterns, and hardcoded secrets.",
+    body: "Automated checks examine supported files for six risks including obfuscation, remote execution, credential theft, data exfiltration, malicious patterns, and hardcoded secrets.",
     icon: (
       <>
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -58,11 +58,11 @@ export function TrustStrip({ verifiedCount, toolCount }: TrustStripProps) {
                 <span style={{ color: "var(--text-primary)", fontWeight: 700 }}>
                   {verifiedCount} of {toolCount}
                 </span>{" "}
-                listed tools passed every automated security check.
+                listed tools passed six checks on the files scanned.
               </>
             ) : (
               <>
-                Every open-source tool is automatically scanned before it ships.
+                See each tool’s detail page for scan results and coverage.
               </>
             )}
           </p>

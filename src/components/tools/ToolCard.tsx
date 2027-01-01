@@ -6,7 +6,7 @@ import Image from "next/image";
 import type { Tool } from "~/types/tool";
 import { TYPE_CONFIG, CATEGORY_CONFIG } from "~/lib/constants";
 import { trackToolClick, trackOutboundLink } from "~/lib/plausible";
-import { getToolAuthors, generateAuthorSlug, getToolSlug } from "~/lib/tools";
+import { getToolLinks, getToolAuthors, generateAuthorSlug, getToolSlug } from "~/lib/tools";
 import { listingLink } from "~/lib/house-ad";
 import { formatViewCount } from "~/hooks/useViewTracking";
 import { UpvoteButton } from "./UpvoteButton";
@@ -45,6 +45,7 @@ export const ToolCard = memo(function ToolCard({
 }: ToolCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
+  const { repoUrl, websiteUrl } = getToolLinks(tool);
   const typeConfig = TYPE_CONFIG[tool.type];
   const categoryConfig = CATEGORY_CONFIG[tool.category];
 
@@ -123,7 +124,7 @@ export const ToolCard = memo(function ToolCard({
                   className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold tracking-[0.05em] uppercase"
                   style={{
                     background: `${typeConfig.color}15`,
-                    color: typeConfig.color,
+                    color: "var(--text-primary)",
                     border: `1px solid ${typeConfig.color}25`,
                   }}
                 >
@@ -177,7 +178,7 @@ export const ToolCard = memo(function ToolCard({
                 <SecurityBadge
                   securityCheck={tool.securityCheck}
                   variant="compact"
-                  hasSourceCode={!!tool.repoUrl}
+                  hasSourceCode={!!repoUrl}
                 />
                 {viewCount !== undefined && viewCount > 0 && (
                   <span
@@ -318,7 +319,7 @@ export const ToolCard = memo(function ToolCard({
                           background: author.picture
                             ? "transparent"
                             : `linear-gradient(135deg, ${categoryConfig.color}40, ${categoryConfig.color}20)`,
-                          color: categoryConfig.color,
+                          color: "var(--text-primary)",
                           border: `1px solid ${categoryConfig.color}30`,
                           zIndex: visibleAuthors.length - idx,
                         }}
@@ -341,7 +342,7 @@ export const ToolCard = memo(function ToolCard({
                         className="relative flex h-8 w-8 flex-shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-bold ring-2 ring-[color:var(--bg-secondary)]"
                         style={{
                           background: `linear-gradient(135deg, ${categoryConfig.color}40, ${categoryConfig.color}20)`,
-                          color: categoryConfig.color,
+                          color: "var(--text-primary)",
                           border: `1px solid ${categoryConfig.color}30`,
                           zIndex: 0,
                         }}
@@ -453,12 +454,12 @@ export const ToolCard = memo(function ToolCard({
                 </svg>
                 Details
               </Link>
-              {tool.repoUrl && (
+              {repoUrl && (
                 <a
-                  href={tool.repoUrl}
+                  href={repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => handleOutboundClick(tool.repoUrl!)}
+                  onClick={() => handleOutboundClick(repoUrl)}
                   className="relative z-10 flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium transition-[background-color,color] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
                   style={{
                     background: "var(--bg-tertiary)",
@@ -504,11 +505,11 @@ export const ToolCard = memo(function ToolCard({
                   Download
                 </a>
               )}
-              {tool.websiteUrl && !tool.downloadUrl && (
+              {websiteUrl && !tool.downloadUrl && (
                 <a
-                  {...listingLink(tool.websiteUrl, "tool_card")}
+                  {...listingLink(websiteUrl, "tool_card")}
                   target="_blank"
-                  onClick={() => handleOutboundClick(tool.websiteUrl!)}
+                  onClick={() => handleOutboundClick(websiteUrl)}
                   className="relative z-10 flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium transition-[opacity,transform] hover:opacity-90 active:scale-[0.98]"
                   style={{
                     background: `linear-gradient(135deg, ${typeConfig.color}, ${typeConfig.color}cc)`,

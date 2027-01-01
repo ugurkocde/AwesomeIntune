@@ -14,7 +14,7 @@
 <br />
 
 <a href="https://awesomeintune.com">
-  <img src="screenshot.png" alt="Awesome Intune Preview" width="700" />
+  <img src="public/images/awesome-intune-social.png" alt="Awesome Intune" width="700" />
 </a>
 
 <br />
@@ -32,7 +32,7 @@ Awesome Intune is a community-curated collection of the best tools, scripts, and
 
 **Key Highlights:**
 - **AI-Powered Search** - Describe your problem in plain language and find the right tool instantly
-- **170+ Curated Tools** - Handpicked by the community, vetted for quality
+- **200+ Curated Tools** - Handpicked by the community, vetted for quality
 - **Public API** - Integrate the catalog through the keyed v1 API
 - **Always Growing** - New tools added regularly through community submissions
 
@@ -199,13 +199,17 @@ We welcome contributions! Here's how you can help:
 # Clone your fork
 git clone https://github.com/YOUR_USERNAME/awesomeintune.git
 cd awesomeintune
-
-# Install dependencies
-npm install
-
-# Start development server
-npm run dev
+npm ci
+cp .env.example .env.local
 ```
+
+Use Node.js 24 or newer. Set the server credentials and public site URL in `.env.local`. Use a development Supabase project and apply the SQL files in `supabase/migrations` in timestamp order before starting the website or notification jobs. Existing installations must also apply the catalog baseline for key registration and the tool alert eligibility migration for delivery tracking. Keep the service role key server-side. The GitHub token needs issue creation access for submissions. Use Cloudflare test keys for local forms. The optional `OPENAI_API_KEY` enables related results alongside keyword search.
+
+Run `npm run dev` and open http://localhost:3000. Use `npm run check` and `node --test scripts/*.test.mjs` for the catalog, TypeScript, lint and script checks. Browser tests use Playwright with Chromium. Install it with `npx playwright install chromium` or set `PLAYWRIGHT_CHROME_CHANNEL=chrome` for an installed Chrome.
+
+With PostgreSQL 15 or newer, `pg_config` and PostgREST 18 on your PATH, run `bash tests/fixtures/test-db.sh --workers=2` as a regular user. It creates a disposable cluster, applies the migrations, runs the browser and API tests with local mail fixtures and removes the cluster on exit. Run `npx playwright test --config playwright.production.config.ts` separately to build and check production routing.
+
+To supply your own disposable, freshly migrated local Supabase Data API on `http://127.0.0.1:3102`, set `NEWSLETTER_TEST_DB_URL` to that address and `NEWSLETTER_TEST_DB_KEY` to its local service role key before running `npm test`. Without those variables the browser suite skips database integration tests.
 
 ### Available Scripts
 
@@ -225,7 +229,7 @@ npm run dev
 
 Built with modern technologies for performance and developer experience:
 
-- **Framework:** Next.js 15, React 19, TypeScript
+- **Framework:** Next.js 16, React 19, TypeScript
 - **Styling:** Tailwind CSS, Framer Motion
 - **Backend:** Supabase (database), OpenAI (search), Resend (email)
 - **Deployment:** Vercel

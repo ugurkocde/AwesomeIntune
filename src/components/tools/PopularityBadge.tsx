@@ -60,7 +60,7 @@ export function PopularityBadge({ toolId, category }: PopularityBadgeProps) {
       className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold"
       style={{
         background: `${categoryConfig.color}15`,
-        color: categoryConfig.color,
+        color: "var(--text-primary)",
         border: `1px solid ${categoryConfig.color}25`,
       }}
     >

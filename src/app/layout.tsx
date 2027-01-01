@@ -157,6 +157,7 @@ export default async function RootLayout({
     <html
       lang="en"
       data-theme="light"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${outfit.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
     >
@@ -238,7 +239,11 @@ export default async function RootLayout({
         <main id="main-content" className="relative z-10 flex-1">
           {children}
         </main>
-        <Footer newsletter={newsletter} subscriptionPage={subscriptionPage} />
+        <Footer
+          currentYear={new Date().getUTCFullYear()}
+          newsletter={newsletter}
+          subscriptionPage={subscriptionPage}
+        />
         {!newsletter && !subscriptionPage && <FloatingSubscribe />}
       </body>
     </html>

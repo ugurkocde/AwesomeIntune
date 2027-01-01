@@ -234,8 +234,16 @@ function validateTool(tool, file, vocab) {
         }
       }
 
-      // isVerified trusts status === "passed", so a passing status must agree
-      // with the aggregate and individual check results.
+      if (security.coverage !== undefined) {
+        const c = security.coverage;
+        if (!Number.isInteger(c?.filesFound) || c.filesFound < security.filesScanned ||
+            typeof c.treeTruncated !== "boolean" ||
+            !["completed", "failed", "skipped", "truncated"].includes(c.aiStatus)) {
+          fail("securityCheck.coverage must describe the files found and AI review");
+        }
+      }
+
+      // Passing status must agree with the aggregate and individual results.
       if (security.status !== undefined && security.status !== null) {
         if (!SECURITY_STATUSES.has(security.status)) {
           fail(`securityCheck.status "${security.status}" is not a known status`);
@@ -245,7 +253,8 @@ function validateTool(tool, file, vocab) {
           );
           if (
             security.status === "passed" &&
-            (!allChecksPassed || security.passed !== security.total)
+            (!allChecksPassed || security.passed !== security.total || security.filesScanned < 1 ||
+              security.total !== SECURITY_CHECK_KEYS.length || security.forceApproved)
           ) {
             fail('securityCheck.status "passed" requires every check to pass');
           }
@@ -316,6 +325,19 @@ async function main() {
       } else {
         seenSlugs.set(effectiveSlug, file);
       }
+    }
+  }
+
+  const collections = join(TOOLS_DIR, "..", "collections");
+  for (const file of await readdir(collections)) {
+    if (!file.endsWith(".json")) continue;
+    const collection = JSON.parse(await readFile(join(collections, file), "utf8"));
+    if (!Array.isArray(collection.tools)) {
+      errors.push(`${file}: collection requires a tools array`);
+      continue;
+    }
+    for (const id of collection.tools) {
+      if (!seenIds.has(id)) errors.push(`${file}: unknown tool "${id}"`);
     }
   }
 

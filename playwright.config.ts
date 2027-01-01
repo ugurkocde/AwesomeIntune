@@ -17,6 +17,8 @@ export default defineConfig({
   reporter: "line",
   use: {
     baseURL: "http://localhost:3100",
+    channel: process.env.PLAYWRIGHT_CHROME_CHANNEL,
+    launchOptions: { chromiumSandbox: true },
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

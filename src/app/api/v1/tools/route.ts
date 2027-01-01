@@ -1,7 +1,8 @@
+import { getApiSecurityStatus } from "~/lib/tools";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getAllTools } from "~/lib/tools.server";
-import { supabase } from "~/lib/supabase";
+import { readMetrics, metricsUnavailable } from "~/app/api/v1/metrics";
 import {
   validateApiKey,
   getApiKeyFromRequest,
@@ -13,25 +14,6 @@ import {
 let cachedTools: ReturnType<typeof getAllTools> | null = null;
 let cacheTimestamp = 0;
 const CACHE_DURATION_MS = 60 * 1000; // 60 seconds
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-function countRowsByTool(
-  rows: unknown,
-  countColumn: string
-): Record<string, number> {
-  if (!Array.isArray(rows)) return {};
-
-  const counts: Record<string, number> = {};
-  for (const row of rows as unknown[]) {
-    if (!isRecord(row) || typeof row.tool_id !== "string") continue;
-    const count = row[countColumn];
-    if (typeof count === "number") counts[row.tool_id] = count;
-  }
-  return counts;
-}
 
 // Valid categories and types for validation
 const VALID_CATEGORIES = [
@@ -62,8 +44,8 @@ const VALID_TYPES = [
 const querySchema = z.object({
   category: z.enum(VALID_CATEGORIES).optional(),
   type: z.enum(VALID_TYPES).optional(),
-  limit: z.coerce.number().min(1).max(100).default(20),
-  offset: z.coerce.number().min(0).default(0),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  offset: z.coerce.number().int().min(0).default(0),
   sort: z.enum(["newest", "popular", "votes", "name"]).default("newest"),
 });
 
@@ -119,23 +101,9 @@ export async function GET(request: NextRequest) {
       tools = tools.filter((t) => t.type === type);
     }
 
-    // Get vote and view counts for sorting
-    let voteCounts: Record<string, number> = {};
-    let viewCounts: Record<string, number> = {};
-
-    if (sort === "votes" || sort === "popular") {
-      const { data: votes } = await supabase
-        .from("tool_vote_counts")
-        .select("tool_id, vote_count");
-      voteCounts = countRowsByTool(votes, "vote_count");
-    }
-
-    if (sort === "popular") {
-      const { data: views } = await supabase
-        .from("tool_view_counts")
-        .select("tool_id, view_count");
-      viewCounts = countRowsByTool(views, "view_count");
-    }
+    const metrics = await readMetrics();
+    if (!metrics) return metricsUnavailable();
+    const { votes: voteCounts, views: viewCounts } = metrics;
 
     // Apply sorting
     switch (sort) {
@@ -147,14 +115,14 @@ export async function GET(request: NextRequest) {
         break;
       case "votes":
         tools.sort(
-          (a, b) => (voteCounts[b.id] ?? 0) - (voteCounts[a.id] ?? 0)
+          (a, b) => (voteCounts.get(b.id) ?? 0) - (voteCounts.get(a.id) ?? 0)
         );
         break;
       case "popular":
         // Combine views and votes for popularity
         tools.sort((a, b) => {
-          const scoreA = (viewCounts[a.id] ?? 0) + (voteCounts[a.id] ?? 0) * 10;
-          const scoreB = (viewCounts[b.id] ?? 0) + (voteCounts[b.id] ?? 0) * 10;
+          const scoreA = (viewCounts.get(a.id) ?? 0) + (voteCounts.get(a.id) ?? 0) * 10;
+          const scoreB = (viewCounts.get(b.id) ?? 0) + (voteCounts.get(b.id) ?? 0) * 10;
           return scoreB - scoreA;
         });
         break;
@@ -167,28 +135,6 @@ export async function GET(request: NextRequest) {
 
     // Apply pagination
     tools = tools.slice(offset, offset + limit);
-
-    // Helper to compute security status
-    const getSecurityStatus = (tool: (typeof tools)[0]) => {
-      // No source code available (e.g., web apps without repo)
-      if (!tool.repoUrl) {
-        return "curated";
-      }
-      // No security check data
-      if (!tool.securityCheck) {
-        return "pending";
-      }
-      // No files were scanned
-      if (tool.securityCheck.filesScanned === 0) {
-        return "not_scanned";
-      }
-      // All checks passed
-      if (tool.securityCheck.passed === tool.securityCheck.total) {
-        return "verified";
-      }
-      // Some checks failed
-      return "warning";
-    };
 
     // Format response (exclude internal fields, add stats)
     const formattedTools = tools.map((tool) => ({
@@ -204,13 +150,14 @@ export async function GET(request: NextRequest) {
       downloadUrl: tool.downloadUrl,
       websiteUrl: tool.websiteUrl,
       keywords: tool.keywords,
-      votes: voteCounts[tool.id] ?? 0,
-      views: viewCounts[tool.id] ?? 0,
-      securityStatus: getSecurityStatus(tool),
+      votes: voteCounts.get(tool.id) ?? 0,
+      views: viewCounts.get(tool.id) ?? 0,
+      securityStatus: getApiSecurityStatus(tool),
       securityCheck: tool.securityCheck ? {
         passed: tool.securityCheck.passed,
         total: tool.securityCheck.total,
         filesScanned: tool.securityCheck.filesScanned,
+        coverage: tool.securityCheck.coverage,
         lastChecked: tool.securityCheck.lastChecked,
       } : null,
     }));
@@ -228,7 +175,6 @@ export async function GET(request: NextRequest) {
       {
         headers: {
           ...API_SECURITY_HEADERS,
-          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
           "X-RateLimit-Remaining": String(authResult.remainingRequests ?? 0),
         },
       }

@@ -307,7 +307,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
   ]);
 
   return (
-    <main className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-screen overflow-hidden">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
@@ -386,7 +386,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
             >
               <IconComponent
                 className="h-10 w-10"
-                style={{ color: iconConfig.color }}
+                style={{ color: "var(--text-primary)" }}
               />
             </div>
 
@@ -416,7 +416,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
             >
               <span
                 className="text-2xl font-bold"
-                style={{ color: iconConfig.color }}
+                style={{ color: "var(--text-primary)" }}
               >
                 {tools.length}
               </span>
@@ -503,7 +503,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
                               className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold tracking-wider uppercase"
                               style={{
                                 background: `${typeConfig.color}15`,
-                                color: typeConfig.color,
+                                color: "var(--text-primary)",
                                 border: `1px solid ${typeConfig.color}25`,
                               }}
                             >
@@ -513,7 +513,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
                               className="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium"
                               style={{
                                 background: `${categoryConfig.color}12`,
-                                color: categoryConfig.color,
+                                color: "var(--text-primary)",
                               }}
                             >
                               {categoryConfig.label}
@@ -567,7 +567,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
                                 className="flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold"
                                 style={{
                                   background: `${categoryConfig.color}30`,
-                                  color: categoryConfig.color,
+                                  color: "var(--text-primary)",
                                 }}
                               >
                                 {primaryAuthor?.name.charAt(0).toUpperCase()}
@@ -591,6 +591,6 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
           </div>
         </article>
       </div>
-    </main>
+    </div>
   );
 }
