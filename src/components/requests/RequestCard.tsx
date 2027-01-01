@@ -12,31 +12,27 @@ interface RequestCardProps {
   voteCount: number;
   hasVoted: boolean;
   isPending: boolean;
-  onVote: (requestId: string) => Promise<boolean>;
+  onVote: (requestId: string, count: number) => Promise<boolean>;
 }
 
 const STATUS_CONFIG: Record<
   RequestStatus,
-  { label: string; color: string; bgColor: string }
+  { label: string; bgColor: string }
 > = {
   open: {
     label: "Open",
-    color: "rgb(59, 130, 246)",
     bgColor: "rgba(59, 130, 246, 0.15)",
   },
   in_progress: {
     label: "In Progress",
-    color: "rgb(245, 158, 11)",
     bgColor: "rgba(245, 158, 11, 0.15)",
   },
   completed: {
     label: "Completed",
-    color: "rgb(16, 185, 129)",
     bgColor: "rgba(16, 185, 129, 0.15)",
   },
   closed: {
     label: "Closed",
-    color: "rgb(107, 114, 128)",
     bgColor: "rgba(107, 114, 128, 0.15)",
   },
 };
@@ -62,29 +58,16 @@ export const RequestCard = memo(function RequestCard({
     ? CATEGORY_CONFIG[request.category as ToolCategory]
     : null;
 
-  const handleCardClick = () => {
-    window.open(request.github_issue_url, "_blank", "noopener,noreferrer");
-  };
-
   return (
-    <motion.div
+    <motion.article
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      onClick={handleCardClick}
       className="group relative cursor-pointer rounded-xl p-5 transition-all duration-300 hover:translate-y-[-2px] hover:border-[var(--border-medium)]"
       style={{
         background: "var(--bg-secondary)",
         border: "1px solid var(--border-subtle)",
       }}
       whileHover={{ scale: 1.01 }}
-      role="link"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          handleCardClick();
-        }
-      }}
     >
       {/* Header with Status and Vote */}
       <div className="mb-3 flex items-start justify-between gap-3">
@@ -94,7 +77,7 @@ export const RequestCard = memo(function RequestCard({
             className="rounded-full px-2.5 py-0.5 text-xs font-medium"
             style={{
               background: statusConfig.bgColor,
-              color: statusConfig.color,
+              color: "var(--text-primary)",
             }}
           >
             {statusConfig.label}
@@ -106,7 +89,7 @@ export const RequestCard = memo(function RequestCard({
               className="rounded-full px-2.5 py-0.5 text-xs font-medium"
               style={{
                 background: `${categoryConfig.color}20`,
-                color: categoryConfig.color,
+                color: "var(--text-primary)",
               }}
             >
               {categoryConfig.label}
@@ -115,7 +98,7 @@ export const RequestCard = memo(function RequestCard({
         </div>
 
         {/* Vote Button */}
-        <div onClick={(e) => e.stopPropagation()}>
+        <div className="relative z-10">
           <RequestVoteButton
             requestId={request.id}
             voteCount={voteCount}
@@ -131,7 +114,14 @@ export const RequestCard = memo(function RequestCard({
         className="mb-2 text-lg font-semibold leading-tight"
         style={{ color: "var(--text-primary)" }}
       >
-        {request.title}
+        <a
+          href={request.github_issue_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="after:absolute after:inset-0 after:rounded-xl"
+        >
+          {request.title}
+        </a>
       </h3>
 
       {/* Description */}
@@ -178,8 +168,7 @@ export const RequestCard = memo(function RequestCard({
           {request.status === "completed" && request.fulfilled_tool_id && (
             <a
               href={`/tools/${request.fulfilled_tool_id}`}
-              onClick={(e) => e.stopPropagation()}
-              className="inline-flex items-center gap-1.5 text-xs font-medium transition-colors hover:opacity-80"
+              className="relative z-10 inline-flex items-center gap-1.5 text-xs font-medium transition-colors hover:opacity-80"
               style={{ color: "var(--signal-success)" }}
             >
               <svg
@@ -215,6 +204,6 @@ export const RequestCard = memo(function RequestCard({
           </span>
         </div>
       </div>
-    </motion.div>
+    </motion.article>
   );
 });

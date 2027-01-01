@@ -3,22 +3,27 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Turnstile } from "@marsidev/react-turnstile";
-import { env } from "~/env";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { CATEGORIES, TYPES } from "~/lib/constants";
 import { CollapsibleSection } from "./CollapsibleSection";
 import { trackFormSubmission } from "~/lib/plausible";
 import { useTheme } from "~/hooks/useTheme";
+import { isSubmissionUrl } from "~/lib/schemas/tool-submission";
 
-// Mirrors the server-side Zod schema: z.string().url() accepts any value the
-// URL constructor can parse
-function isValidUrl(value: string): boolean {
-  try {
-    new URL(value);
-    return true;
-  } catch {
-    return false;
-  }
+const profileFields = [
+  { field: "githubUrl", label: "GitHub" },
+  { field: "linkedinUrl", label: "LinkedIn" },
+  { field: "xUrl", label: "X/Twitter" },
+] as const;
+
+function profileError(
+  value: string,
+  { field, label }: (typeof profileFields)[number],
+) {
+  const url = value.trim();
+  return url && !isSubmissionUrl(url, field)
+    ? `Enter a valid HTTPS ${label} profile URL.`
+    : undefined;
 }
 
 // Extract owner/repo from a github.com repository URL
@@ -151,6 +156,7 @@ export function ToolSubmitForm() {
   const [message, setMessage] = useState("");
   const [issueUrl, setIssueUrl] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
+  const challenge = useRef<TurnstileInstance>(null);
   const [errors, setErrors] = useState<FormErrors>({});
   const [githubPrefilled, setGithubPrefilled] = useState(false);
   const lastFetchedRepoRef = useRef("");
@@ -189,13 +195,10 @@ export function ToolSubmitForm() {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
       return false;
     }
-    if (!isValidUrl(trimmed)) {
+    if (!isSubmissionUrl(trimmed)) {
       setErrors((prev) => ({
         ...prev,
-        [field]:
-          field === "repoUrl"
-            ? "Please enter a valid URL"
-            : "Must be a valid URL",
+        [field]: "Enter a valid HTTPS URL.",
       }));
       return false;
     }
@@ -304,6 +307,12 @@ export function ToolSubmitForm() {
 
   const removeAuthor = (index: number) => {
     if (formData.authors.length > 1) {
+      // Removing an author changes the indices used by subsequent fields.
+      setErrors((prev) =>
+        Object.fromEntries(
+          Object.entries(prev).filter(([key]) => !key.startsWith("author_")),
+        ),
+      );
       setFormData((prev) => ({
         ...prev,
         authors: prev.authors.filter((_, i) => i !== index),
@@ -313,10 +322,10 @@ export function ToolSubmitForm() {
 
   // Real-time form validity check for submit button state
   const isFormValid =
-    formData.name.length >= 2 &&
-    formData.description.length >= 20 &&
+    formData.name.trim().length >= 2 &&
+    formData.description.trim().length >= 20 &&
     formData.authors.length > 0 &&
-    formData.authors.every((author) => author.name.length >= 2) &&
+    formData.authors.every((author) => author.name.trim().length >= 2) &&
     formData.repoUrl.length > 0 &&
     formData.category !== "" &&
     formData.type !== "" &&
@@ -326,35 +335,42 @@ export function ToolSubmitForm() {
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
 
-    if (!formData.name || formData.name.length < 2) {
+    if (!formData.name || formData.name.trim().length < 2) {
       newErrors.name = "Tool name must be at least 2 characters";
     }
-    if (!formData.description || formData.description.length < 20) {
+    if (!formData.description || formData.description.trim().length < 20) {
       newErrors.description = "Description must be at least 20 characters";
     }
     if (formData.authors.length === 0) {
       newErrors.authors = "At least one author is required";
     } else {
       formData.authors.forEach((author, index) => {
-        if (!author.name || author.name.length < 2) {
+        if (!author.name || author.name.trim().length < 2) {
           newErrors[`author_${index}_name`] =
             "Author name must be at least 2 characters";
+        }
+        for (const profile of profileFields) {
+          const error = profileError(author[profile.field], profile);
+          if (error) newErrors[`author_${index}_${profile.field}`] = error;
         }
       });
     }
     if (!formData.repoUrl) {
       newErrors.repoUrl = "Tool URL is required";
-    } else if (!isValidUrl(formData.repoUrl.trim())) {
-      newErrors.repoUrl = "Please enter a valid URL";
+    } else if (!isSubmissionUrl(formData.repoUrl.trim())) {
+      newErrors.repoUrl = "Enter a valid HTTPS URL.";
     }
     if (
       formData.downloadUrl.trim() &&
-      !isValidUrl(formData.downloadUrl.trim())
+      !isSubmissionUrl(formData.downloadUrl.trim())
     ) {
-      newErrors.downloadUrl = "Must be a valid URL";
+      newErrors.downloadUrl = "Enter a valid HTTPS URL.";
     }
-    if (formData.websiteUrl.trim() && !isValidUrl(formData.websiteUrl.trim())) {
-      newErrors.websiteUrl = "Must be a valid URL";
+    if (
+      formData.websiteUrl.trim() &&
+      !isSubmissionUrl(formData.websiteUrl.trim())
+    ) {
+      newErrors.websiteUrl = "Enter a valid HTTPS URL.";
     }
     if (!formData.category) {
       newErrors.category = "Please select a category";
@@ -376,7 +392,7 @@ export function ToolSubmitForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!validateForm()) {
+    if (state === "loading" || !validateForm()) {
       return;
     }
 
@@ -414,6 +430,10 @@ export function ToolSubmitForm() {
     } catch {
       setState("error");
       setMessage("Failed to submit. Please try again.");
+    } finally {
+      // Turnstile tokens are single-use, including when a later operation fails.
+      setTurnstileToken("");
+      challenge.current?.reset();
     }
   };
 
@@ -614,7 +634,7 @@ export function ToolSubmitForm() {
                 color:
                   formData.description.length > 500
                     ? "var(--signal-error)"
-                    : formData.description.length < 20
+                    : formData.description.trim().length < 20
                       ? "var(--text-tertiary)"
                       : "var(--signal-success)",
               }}
@@ -684,6 +704,7 @@ export function ToolSubmitForm() {
                   {formData.authors.length > 1 && (
                     <button
                       type="button"
+                      aria-label={`Remove author ${index + 1}`}
                       onClick={() => removeAuthor(index)}
                       className="flex items-center gap-1 rounded px-2 py-1 text-xs transition-colors hover:bg-[var(--surface-hover)]"
                       style={{ color: "var(--signal-error)" }}
@@ -709,6 +730,8 @@ export function ToolSubmitForm() {
                   <div>
                     <input
                       type="text"
+                      aria-label={`Author ${index + 1} name`}
+                      maxLength={50}
                       value={author.name}
                       onChange={(e) =>
                         updateAuthor(index, "name", e.target.value)
@@ -728,43 +751,50 @@ export function ToolSubmitForm() {
                   </div>
                   {/* Author Social Links */}
                   <div className="grid gap-3 sm:grid-cols-3">
-                    <input
-                      type="url"
-                      value={author.githubUrl}
-                      onChange={(e) =>
-                        updateAuthor(index, "githubUrl", e.target.value)
-                      }
-                      placeholder="GitHub URL (optional)"
-                      className="input text-sm"
-                      disabled={state === "loading"}
-                    />
-                    <input
-                      type="url"
-                      value={author.linkedinUrl}
-                      onChange={(e) =>
-                        updateAuthor(index, "linkedinUrl", e.target.value)
-                      }
-                      placeholder="LinkedIn URL (optional)"
-                      className="input text-sm"
-                      disabled={state === "loading"}
-                    />
-                    <input
-                      type="url"
-                      value={author.xUrl}
-                      onChange={(e) =>
-                        updateAuthor(index, "xUrl", e.target.value)
-                      }
-                      placeholder="X/Twitter URL (optional)"
-                      className="input text-sm"
-                      disabled={state === "loading"}
-                    />
+                    {profileFields.map((profile) => {
+                      const { field, label } = profile;
+                      const key = `author_${index}_${field}`;
+                      return (
+                        <div key={field}>
+                          <input
+                            type="url"
+                            aria-label={`Author ${index + 1} ${label} URL (optional)`}
+                            aria-invalid={Boolean(errors[key])}
+                            aria-describedby={errors[key] ? key : undefined}
+                            value={author[field]}
+                            onChange={(event) =>
+                              updateAuthor(index, field, event.target.value)
+                            }
+                            onBlur={(event) => {
+                              const error = profileError(
+                                event.target.value,
+                                profile,
+                              );
+                              setErrors((prev) => ({ ...prev, [key]: error }));
+                            }}
+                            placeholder={`${label} URL (optional)`}
+                            className="input text-sm"
+                            disabled={state === "loading"}
+                          />
+                          {errors[key] && (
+                            <p
+                              id={key}
+                              className="mt-1 text-xs text-[var(--signal-error)]"
+                            >
+                              {errors[key]}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
             ))}
           </div>
           <p className="mt-2 text-xs" style={{ color: "var(--text-tertiary)" }}>
-            Add up to 5 authors. Profile pictures are derived from GitHub URLs.
+            Add up to 5 authors. Use HTTPS profile links. GitHub profiles supply
+            author pictures.
           </p>
         </div>
 
@@ -780,7 +810,7 @@ export function ToolSubmitForm() {
               className="ml-2 font-normal"
               style={{ color: "var(--text-tertiary)" }}
             >
-              (GitHub recommended)
+              (HTTPS required, GitHub recommended)
             </span>
           </label>
           <div className="relative">
@@ -808,7 +838,7 @@ export function ToolSubmitForm() {
               value={formData.repoUrl}
               onChange={(e) => updateField("repoUrl", e.target.value)}
               onBlur={handleRepoUrlBlur}
-              placeholder="https://github.com/username/repo or any valid URL"
+              placeholder="https://github.com/username/repo"
               className="input pl-10"
               disabled={state === "loading"}
             />
@@ -1000,16 +1030,21 @@ export function ToolSubmitForm() {
 
       {/* Turnstile CAPTCHA */}
       <motion.div variants={itemVariants} className="mt-8">
-        <Turnstile
-          key={theme}
-          siteKey={env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
-          onSuccess={setTurnstileToken}
-          onError={() => setTurnstileToken("")}
-          onExpire={() => setTurnstileToken("")}
-          options={{
-            theme,
-          }}
-        />
+        {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? (
+          <Turnstile
+            ref={challenge}
+            key={theme}
+            siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+            onSuccess={setTurnstileToken}
+            onError={() => setTurnstileToken("")}
+            onExpire={() => setTurnstileToken("")}
+            options={{
+              theme,
+            }}
+          />
+        ) : (
+          <p role="status">Verification is unavailable. Please try again later.</p>
+        )}
         {errors.turnstile && (
           <p className="mt-2 text-xs" style={{ color: "var(--signal-error)" }}>
             {errors.turnstile}

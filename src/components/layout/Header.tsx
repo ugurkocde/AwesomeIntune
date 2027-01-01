@@ -80,7 +80,8 @@ const navItems = [
 export function Header({ newsletter = false }: { newsletter?: boolean }) {
   const mainUrl = newsletter ? SITE_CONFIG.url : "";
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  // Keep the server-rendered toggle disabled until React can handle clicks.
+  const [mobileOpen, setMobileOpen] = useState<boolean | null>(null);
 
   useEffect(() => setMobileOpen(false), [pathname]);
   useEffect(() => {
@@ -248,10 +249,11 @@ export function Header({ newsletter = false }: { newsletter?: boolean }) {
             </Link>
             <button
               type="button"
+              disabled={mobileOpen === null}
               onClick={() => setMobileOpen((value) => !value)}
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-50"
               aria-label="Toggle navigation menu"
-              aria-expanded={mobileOpen}
+              aria-expanded={mobileOpen ?? false}
             >
               <svg
                 width="20"

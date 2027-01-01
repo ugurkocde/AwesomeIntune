@@ -37,13 +37,13 @@ const VIEW_STORAGE_KEY = "awesome-intune-view-mode";
 // Validate category from URL
 function isValidCategory(value: string | null): value is ToolCategory {
   if (!value) return false;
-  return value in CATEGORY_CONFIG;
+  return Object.hasOwn(CATEGORY_CONFIG, value);
 }
 
 // Validate type from URL
 function isValidType(value: string | null): value is ToolType {
   if (!value) return false;
-  return value in TYPE_CONFIG;
+  return Object.hasOwn(TYPE_CONFIG, value);
 }
 
 // Validate sort option from URL
@@ -59,9 +59,9 @@ function isValidViewMode(value: string | null): value is ViewMode {
 // Validate and parse worksWith from URL (comma-separated)
 function parseWorksWith(value: string | null): WorksWithTag[] {
   if (!value) return [];
-  return value
-    .split(",")
-    .filter((tag): tag is WorksWithTag => tag in WORKS_WITH_CONFIG);
+  return [...new Set(value.split(","))].filter(
+    (tag): tag is WorksWithTag => Object.hasOwn(WORKS_WITH_CONFIG, tag),
+  );
 }
 
 export function useUrlFilters(): UseUrlFiltersReturn {
@@ -79,7 +79,10 @@ export function useUrlFilters(): UseUrlFiltersReturn {
   // Parse URL values with validation
   const selectedCategory = isValidCategory(categoryParam) ? categoryParam : null;
   const selectedType = isValidType(typeParam) ? typeParam : null;
-  const selectedWorksWith = parseWorksWith(worksWithParam);
+  const selectedWorksWith = useMemo(
+    () => parseWorksWith(worksWithParam),
+    [worksWithParam],
+  );
   const sortBy: SortOption = isValidSort(sortParam) ? sortParam : "newest";
   const searchQuery = queryParam ?? "";
 

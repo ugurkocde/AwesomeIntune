@@ -17,7 +17,7 @@ import { useVoting } from "~/hooks/useVoting";
 import { useAiSearch } from "~/hooks/useAiSearch";
 import { shouldUseAiSearch } from "~/lib/aiSearch";
 import { filterTools } from "~/lib/tools";
-import { CATEGORY_CONFIG } from "~/lib/constants";
+import { CATEGORY_CONFIG, TYPE_CONFIG, WORKS_WITH_CONFIG } from "~/lib/constants";
 import { FilterDrawer } from "./FilterSidebar";
 import { ViewToggle } from "./ViewToggle";
 import { ToolCard } from "./ToolCard";
@@ -40,22 +40,23 @@ interface ScrollState {
 }
 
 function saveScrollState(state: ScrollState) {
-  if (typeof window !== "undefined") {
+  try {
     sessionStorage.setItem(SCROLL_STATE_KEY, JSON.stringify(state));
+  } catch {
+    // Navigation must still work when storage is disabled.
   }
 }
 
 function getScrollState(): ScrollState | null {
-  if (typeof window === "undefined") return null;
-
-  const saved = sessionStorage.getItem(SCROLL_STATE_KEY);
-  if (saved) {
+  try {
+    const saved = sessionStorage.getItem(SCROLL_STATE_KEY);
+    if (!saved) return null;
     sessionStorage.removeItem(SCROLL_STATE_KEY);
-    try {
-      return JSON.parse(saved) as ScrollState;
-    } catch {
-      return null;
-    }
+    const state = JSON.parse(saved) as ScrollState;
+    if (Number.isFinite(state.scrollPosition) && Number.isInteger(state.displayCount) &&
+        state.displayCount >= INITIAL_LOAD) return state;
+  } catch {
+    // Ignore blocked storage and invalid saved state.
   }
   return null;
 }
@@ -82,6 +83,7 @@ export function BrowseToolsSection({ tools }: BrowseToolsSectionProps) {
     setSortBy,
     setViewMode,
     setSearchQuery,
+    clearAllFilters,
     hasActiveFilters,
     activeFilterCount,
   } = useUrlFilters();
@@ -115,11 +117,8 @@ export function BrowseToolsSection({ tools }: BrowseToolsSectionProps) {
   const handleClearAll = useCallback(() => {
     clearAiSearch();
     setLocalSearchQuery("");
-    setSearchQuery("");
-    setCategory(null);
-    setType(null);
-    setSortBy("newest");
-  }, [clearAiSearch, setSearchQuery, setCategory, setType, setSortBy]);
+    clearAllFilters();
+  }, [clearAiSearch, clearAllFilters]);
 
   // Clear just search (used when removing search filter pill)
   const handleClearSearch = useCallback(() => {
@@ -179,7 +178,7 @@ export function BrowseToolsSection({ tools }: BrowseToolsSectionProps) {
       return;
     }
     setDisplayCount(INITIAL_LOAD);
-  }, [selectedCategory, selectedType, sortBy, effectiveSearchQuery]);
+  }, [selectedCategory, selectedType, selectedWorksWith, sortBy, effectiveSearchQuery]);
 
   // Keyword-filtered list — always populated, never gated on AI
   const keywordTools = useMemo(() => {
@@ -424,6 +423,7 @@ export function BrowseToolsSection({ tools }: BrowseToolsSectionProps) {
 
           <div className="flex flex-wrap items-center gap-2">
             <button
+              aria-haspopup="dialog"
               onClick={() => setIsFilterDrawerOpen(true)}
               className="flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors hover:border-[color:var(--border-accent)] hover:text-[var(--accent-primary)]"
               style={{
@@ -507,10 +507,18 @@ export function BrowseToolsSection({ tools }: BrowseToolsSectionProps) {
                   )}
                   {selectedType && (
                     <FilterPill
-                      label={selectedType}
+                      label={TYPE_CONFIG[selectedType].label}
                       onRemove={() => setType(null)}
                     />
                   )}
+                  {selectedWorksWith.map((tag) => (
+                    <FilterPill
+                      key={tag}
+                      label={WORKS_WITH_CONFIG[tag].label}
+                      color={WORKS_WITH_CONFIG[tag].color}
+                      onRemove={() => toggleWorksWith(tag)}
+                    />
+                  ))}
                   {effectiveSearchQuery && (
                     <FilterPill
                       label={`"${effectiveSearchQuery}"`}
@@ -652,17 +660,18 @@ function FilterPill({ label, color, onRemove }: FilterPillProps) {
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.9 }}
+      aria-label={`Remove ${label} filter`}
       onClick={onRemove}
-      className="group flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors"
+      className="group flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors"
       style={{
         background: color ? `${color}15` : "var(--surface-hover)",
         border: color
           ? `1px solid ${color}30`
           : "1px solid var(--border-medium)",
-        color: color ?? "var(--text-secondary)",
+        color: "var(--text-secondary)",
       }}
     >
-      {label}
+      <span className="truncate">{label}</span>
       <svg
         width="12"
         height="12"
@@ -670,7 +679,7 @@ function FilterPill({ label, color, onRemove }: FilterPillProps) {
         fill="none"
         stroke="currentColor"
         strokeWidth="2"
-        className="opacity-60 transition-opacity group-hover:opacity-100"
+        className="shrink-0 opacity-60 transition-opacity group-hover:opacity-100"
         aria-hidden="true"
       >
         <line x1="18" y1="6" x2="6" y2="18" />

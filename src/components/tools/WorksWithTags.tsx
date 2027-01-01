@@ -29,7 +29,7 @@ export function WorksWithTags({
             className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium"
             style={{
               background: `${config.color}12`,
-              color: config.color,
+              color: "var(--text-primary)",
               border: `1px solid ${config.color}20`,
             }}
           >

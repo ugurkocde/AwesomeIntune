@@ -86,7 +86,7 @@ function HeroSearchInner() {
       onSubmit={handleSubmit}
       inputId="hero-search"
       ariaControls="tool-search-results"
-      placeholder="Describe your problem, e.g. “devices not syncing”…"
+      placeholder="Describe your problem or search by name…"
       isAiMode={shouldUseAiSearch(value)}
     />
   );
@@ -102,7 +102,7 @@ function HeroSearch() {
           onSubmit={() => undefined}
           inputId="hero-search"
           ariaControls="tool-search-results"
-          placeholder="Describe your problem, e.g. “devices not syncing”…"
+          placeholder="Describe your problem or search by name…"
         />
       }
     >
@@ -142,16 +142,15 @@ export function Hero({
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-[rgba(0,120,212,0.2)] bg-[rgba(0,120,212,0.08)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-primary)]">
             <ShieldCheckIcon className="h-3.5 w-3.5" />
-            Every tool security-scanned or hand-vetted
+            Community-reviewed Intune tools
           </span>
 
           <h1 className="font-display mt-5 max-w-3xl text-[clamp(3rem,6vw,3.875rem)] leading-[1.03] font-extrabold tracking-[-0.03em] text-balance text-[var(--text-primary)]">
             Every Intune tool worth knowing.
           </h1>
           <p className="mt-[18px] max-w-[520px] text-base leading-[1.65] text-[var(--text-secondary)] sm:text-lg">
-            {toolCount}+ free tools, scripts and modules, curated by the
-            community, scanned for security, and searchable by the problem you
-            are facing.
+            Search {toolCount}+ free tools, scripts and modules by the problem
+            you face, with security scan results where available.
           </p>
 
           <div className="mt-[30px] max-w-[540px]">
@@ -181,15 +180,15 @@ export function Hero({
             </div>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-stretch gap-5 sm:gap-7">
+          <div className="mt-8 grid grid-cols-[0.8fr_1.2fr_1fr] items-stretch gap-3 sm:flex sm:gap-7">
             <Stat value={`${toolCount}+`} label="free tools" />
             <Divider />
             <Stat
               value={String(verifiedCount)}
-              label="passed all 6 security checks"
+              label="passed 6 checks on scanned files"
             />
             <Divider />
-            <Stat value={`${authorCount}+`} label="community contributors" />
+            <Stat value={`${authorCount}+`} label="contributors" />
           </div>
         </div>
 
@@ -254,7 +253,7 @@ export function Hero({
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="max-w-[150px]">
+    <div className="max-w-[150px] min-w-0">
       <div className="font-display text-[26px] leading-none font-extrabold text-[var(--text-primary)]">
         {value}
       </div>
@@ -266,7 +265,12 @@ function Stat({ value, label }: { value: string; label: string }) {
 }
 
 function Divider() {
-  return <span className="w-px bg-[var(--border-subtle)]" aria-hidden="true" />;
+  return (
+    <span
+      className="hidden w-px bg-[var(--border-subtle)] sm:block"
+      aria-hidden="true"
+    />
+  );
 }
 
 function ShieldCheckIcon({ className }: { className?: string }) {

@@ -37,7 +37,7 @@ jobs:
       - name: Install OpenAI SDK
         # Keep tracked dependency files untouched so a rejected concurrent push
         # can rebase and retry cleanly in the commit step below.
-        run: npm install --no-save --package-lock=false openai
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Run security backfill
         id: backfill
@@ -96,7 +96,7 @@ jobs:
               }
 
               // Skip if already has recent security check (unless force rescan)
-              if (!forceRescan && tool.securityCheck?.lastChecked) {
+              if (!forceRescan && tool.securityCheck?.lastChecked && tool.securityCheck.status !== 'scan_error') {
                 const lastChecked = new Date(tool.securityCheck.lastChecked);
                 const daysSince = (Date.now() - lastChecked.getTime()) / (1000 * 60 * 60 * 24);
                 if (daysSince < 30) {
@@ -115,6 +115,13 @@ jobs:
                   openaiApiKey: process.env.OPENAI_API_KEY,
                 });
 
+                // A failed download says nothing about the previous findings.
+                // Keep their original date so the scheduled job will retry.
+                if (results.status === 'scan_error' && tool.securityCheck?.filesScanned > 0) {
+                  core.warning('Could not read ' + tool.id + '. Preserving the previous scan.');
+                  errors++;
+                  continue;
+                }
                 const today = new Date().toISOString().split('T')[0];
                 // Preserve a maintainer force-approval across re-scans.
                 const wasForceApproved = tool.securityCheck?.forceApproved === true;
@@ -122,6 +129,7 @@ jobs:
                   passed: results.passed,
                   total: results.total,
                   filesScanned: results.filesScanned,
+                  coverage: results.coverage,
                   lastChecked: today,
                   forceApproved: wasForceApproved && results.status === 'failed',
                   status: results.status,
@@ -173,6 +181,7 @@ jobs:
       - name: Commit and push changes
         if: steps.backfill.outputs.updated != '0'
         run: |
+          node scripts/validate-tools.mjs
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add data/tools/
@@ -189,6 +198,7 @@ jobs:
             echo "Push rejected (attempt ${attempt}); rebasing onto origin/${GITHUB_REF_NAME}"
             git fetch origin "${GITHUB_REF_NAME}"
             git rebase "origin/${GITHUB_REF_NAME}" || { git rebase --abort; echo "rebase conflict"; exit 1; }
+            node scripts/validate-tools.mjs
             sleep 3
           done
           echo "Failed to push after 5 attempts"

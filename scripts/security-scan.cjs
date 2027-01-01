@@ -67,9 +67,16 @@ function ghHeaders(token) {
 }
 
 function parseRepo(repoUrl) {
-  const match = repoUrl.match(/github\.com\/([^/]+)\/([^/]+)/);
-  if (!match) return null;
-  return { owner: match[1], repo: match[2].replace(/\.git$/, "") };
+  try {
+    const url = new URL(repoUrl);
+    if (url.protocol !== "https:" || !["github.com", "www.github.com"].includes(url.host)) return null;
+    const [, owner, name] = url.pathname.split("/");
+    const repo = name?.replace(/\.git$/, "");
+    if (!/^[a-z0-9-]+$/i.test(owner || "") || !/^[a-z0-9_.-]+$/i.test(repo || "")) return null;
+    return { owner, repo };
+  } catch {
+    return null;
+  }
 }
 
 async function fetchRepoMetadata(repoUrl, token) {
@@ -99,83 +106,63 @@ async function fetchRepoMetadata(repoUrl, token) {
   return null;
 }
 
-/**
- * Fetch scannable file contents from a repo.
- *
- * Returns { files, branch, treeFetched }:
- * - treeFetched=false means NO candidate branch's tree could be read (network /
- *   rate limit / bad repo) -> caller should treat as scan_error.
- * - treeFetched=true with files=[] means the tree was read but had no scannable
- *   code -> caller should treat as not_applicable.
- */
+// A failed tree fetch or unreadable files must not look like an empty repository.
 async function fetchRepoFiles(repoUrl, { token, defaultBranch, maxFiles = 50 } = {}) {
+  const unavailable = { files: [], branch: null, treeFetched: false, filesFound: 0, treeTruncated: false };
   const parsed = parseRepo(repoUrl);
-  if (!parsed) return { files: [], branch: null, treeFetched: false };
+  if (!parsed) return unavailable;
   const { owner, repo } = parsed;
-
   const files = [];
-  let usedBranch = null;
-  let treeFetched = false;
-  // True once we've seen a tree that genuinely contains scannable code, so the
-  // caller can tell "no code to scan" (not_applicable) apart from "code exists
-  // but downloads failed" (transient -> scan_error, retried next run).
-  let sawScannable = false;
+  // Never substitute a different branch when the default branch is unavailable.
+  const branch = defaultBranch || "HEAD";
+  try {
+    const treeRes = await fetch(
+      "https://api.github.com/repos/" + owner + "/" + repo + "/git/trees/" + encodeURIComponent(branch) + "?recursive=1",
+      { headers: ghHeaders(token) }
+    );
+    if (!treeRes.ok) return unavailable;
+    const tree = await treeRes.json();
+    if (!Array.isArray(tree.tree)) return unavailable;
+    const treeTruncated = tree.truncated === true;
 
-  // Try the real default branch first, then common fallbacks. Dedup + drop empties.
-  const candidates = [...new Set([defaultBranch, "main", "master", "develop"].filter(Boolean))];
+    const candidatesInTree = tree.tree
+      .filter((f) => f.type === "blob")
+      .filter((f) => SCAN_EXTENSIONS.some((ext) => f.path.toLowerCase().endsWith(ext)))
+      .filter((f) => !isSkippedPath(f.path));
+    const filesFound = candidatesInTree.length;
+    const scannableFiles = candidatesInTree
+      .filter((f) => (f.size || 0) < 500000)
+      // Deterministic order by path (do NOT sort smallest-first; that skips
+      // large entrypoints once the cap is hit).
+      .sort((a, b) => a.path.localeCompare(b.path));
 
-  for (const branch of candidates) {
-    try {
-      const treeRes = await fetch(
-        "https://api.github.com/repos/" + owner + "/" + repo + "/git/trees/" + branch + "?recursive=1",
-        { headers: ghHeaders(token) }
+    if (scannableFiles.length > maxFiles) {
+      console.log(
+        "  Note: " + scannableFiles.length + " scannable files, scanning first " + maxFiles
       );
-      if (!treeRes.ok) continue;
-
-      treeFetched = true;
-      const tree = await treeRes.json();
-      usedBranch = branch;
-
-      const scannableFiles = (tree.tree || [])
-        .filter((f) => f.type === "blob")
-        .filter((f) => SCAN_EXTENSIONS.some((ext) => f.path.toLowerCase().endsWith(ext)))
-        .filter((f) => !isSkippedPath(f.path))
-        .filter((f) => (f.size || 0) < 500000)
-        // Deterministic order by path (do NOT sort smallest-first; that skips
-        // large entrypoints once the cap is hit).
-        .sort((a, b) => a.path.localeCompare(b.path));
-
-      if (scannableFiles.length > 0) sawScannable = true;
-      if (scannableFiles.length > maxFiles) {
-        console.log(
-          "  Note: " + scannableFiles.length + " scannable files, scanning first " + maxFiles
-        );
-      }
-
-      for (const file of scannableFiles.slice(0, maxFiles)) {
-        try {
-          const contentRes = await fetch(
-            "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + branch + "/" + file.path,
-            { headers: { "User-Agent": "AwesomeIntune-SecurityScanner/1.0" } }
-          );
-          if (contentRes.ok) {
-            const content = await contentRes.text();
-            files.push({ path: file.path, content, size: content.length });
-            console.log("  - " + file.path + " (" + Math.round((content.length / 1024) * 10) / 10 + " KB)");
-          }
-          await new Promise((r) => setTimeout(r, 50));
-        } catch {
-          /* skip individual file fetch errors */
-        }
-      }
-
-      if (files.length > 0) break;
-    } catch {
-      /* try next candidate branch */
     }
-  }
 
-  return { files, branch: usedBranch, treeFetched, sawScannable };
+    for (const file of scannableFiles.slice(0, maxFiles)) {
+      try {
+        const contentRes = await fetch(
+          "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + branch.split("/").map(encodeURIComponent).join("/") + "/" + file.path.split("/").map(encodeURIComponent).join("/"),
+          { headers: { "User-Agent": "AwesomeIntune-SecurityScanner/1.0" } }
+        );
+        if (contentRes.ok) {
+          const content = await contentRes.text();
+          files.push({ path: file.path, content, size: content.length });
+          console.log("  - " + file.path + " (" + Math.round((content.length / 1024) * 10) / 10 + " KB)");
+        }
+        await new Promise((r) => setTimeout(r, 50));
+      } catch {
+        /* skip individual file fetch errors */
+      }
+    }
+
+    return { files, branch, treeFetched: true, filesFound, treeTruncated };
+  } catch {
+    return unavailable;
+  }
 }
 
 function emptyChecks() {
@@ -335,7 +322,8 @@ function runPatternChecks(files, repoInfo = {}) {
  * file that crosses the limit is truncated rather than dropped, so a large first
  * file can't leave the prompt without any code.
  */
-function buildCodeContext(files, maxSize = 30000) {
+const AI_CODE_LIMIT = 30000;
+function buildCodeContext(files, maxSize = AI_CODE_LIMIT) {
   let context = "";
   let remaining = maxSize;
   for (const file of files) {
@@ -389,7 +377,14 @@ async function runAISecurityCheck(files, toolName, openaiApiKey) {
       ],
     });
     console.log("AI security check completed");
-    return JSON.parse(response.choices[0]?.message?.content || "{}");
+    const result = JSON.parse(response.choices[0]?.message?.content || "{}");
+    if (!Array.isArray(result?.findings) || typeof result.summary !== "string") return null;
+    const valid = result.findings.every((item) =>
+      ["obfuscation", "remote_exec", "cred_theft", "exfiltration", "malicious", "secrets"].includes(item?.type) &&
+      ["high", "medium", "low"].includes(item.severity) &&
+      typeof item.file === "string" && typeof item.description === "string"
+    );
+    return valid ? result : null;
   } catch (e) {
     console.log("AI security check failed: " + e.message);
     return null;
@@ -432,18 +427,19 @@ async function performSecurityScan(repoUrl, toolName, options = {}) {
     console.log("Repository: " + repoMeta.stars + " stars, default branch: " + (repoMeta.defaultBranch || "unknown") + ", archived: " + repoMeta.archived);
   }
 
-  const { files, branch, treeFetched, sawScannable } = await fetchRepoFiles(repoUrl, {
+  const { files, branch, treeFetched, filesFound, treeTruncated } = await fetchRepoFiles(repoUrl, {
     token: githubToken,
     defaultBranch: repoMeta?.defaultBranch,
   });
   repoInfo.branch = branch;
-  console.log("Scanned " + files.length + " files from branch: " + (branch || "n/a") + " (treeFetched=" + treeFetched + ", sawScannable=" + sawScannable + ")");
+  const coverage = { filesFound, treeTruncated, aiStatus: "skipped" };
+  console.log("Scanned " + files.length + " of " + filesFound + " eligible files from " + (branch || "n/a"));
 
   if (files.length === 0) {
     // No files scanned. Never report this as a pass. Only "not_applicable" when the
     // tree genuinely had no scannable code; if it had code but downloads failed,
     // that's a transient scan_error to retry, not a permanent "Curated".
-    const status = treeFetched && !sawScannable ? "not_applicable" : "scan_error";
+    const status = treeFetched && !treeTruncated && filesFound === 0 ? "not_applicable" : "scan_error";
     return {
       checks: emptyChecks(),
       notes: [],
@@ -451,6 +447,7 @@ async function performSecurityScan(repoUrl, toolName, options = {}) {
       passed: 0,
       total: 6,
       filesScanned: 0,
+      coverage,
       status,
       branch,
       repoMetadata: repoMeta,
@@ -465,6 +462,12 @@ async function performSecurityScan(repoUrl, toolName, options = {}) {
   const { checks: patternResults, notes } = runPatternChecks(files, repoInfo);
 
   const aiResults = await runAISecurityCheck(files, toolName, openaiApiKey);
+  if (aiResults) {
+    const codeLength = files.reduce((total, file) => total + file.content.length, 0);
+    coverage.aiStatus = codeLength > AI_CODE_LIMIT ? "truncated" : "completed";
+  } else if (openaiApiKey) {
+    coverage.aiStatus = "failed";
+  }
   if (aiResults?.findings?.length > 0) {
     const typeMap = {
       obfuscation: "noObfuscatedCode",
@@ -495,6 +498,7 @@ async function performSecurityScan(repoUrl, toolName, options = {}) {
     passed,
     total,
     filesScanned: files.length,
+    coverage,
     status: passed === total ? "passed" : "failed",
     branch,
     repoMetadata: repoMeta,
@@ -503,6 +507,7 @@ async function performSecurityScan(repoUrl, toolName, options = {}) {
 }
 
 module.exports = {
+  parseRepo,
   performSecurityScan,
   fetchRepoMetadata,
   fetchRepoFiles,

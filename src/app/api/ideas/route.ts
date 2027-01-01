@@ -31,21 +31,19 @@ const CACHE_DURATION_MS = 30 * 1000; // 30 seconds cache
 
 // GET - Fetch all tool requests with vote counts
 export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
+  const status = searchParams.get("status");
+  const category = searchParams.get("category");
+  const sort = searchParams.get("sort") ?? "votes";
+  const useDefaultCache = !category && !status && sort === "votes";
   try {
-    const { searchParams } = new URL(request.url);
-    const status = searchParams.get("status");
-    const category = searchParams.get("category");
-    const sort = searchParams.get("sort") ?? "votes"; // 'votes' or 'newest'
-
     const now = Date.now();
 
     // Return cached value if still valid and no specific filters
     if (
       cachedRequests !== null &&
       now - cacheTimestamp < CACHE_DURATION_MS &&
-      !status &&
-      !category &&
-      sort === "votes"
+      useDefaultCache
     ) {
       return NextResponse.json(
         { requests: cachedRequests, total: cachedRequests.length },
@@ -63,19 +61,14 @@ export async function GET(request: NextRequest) {
     );
 
     // Apply filters
-    if (status) {
+    if (status && status !== "open" && status !== "closed") {
       query = query.eq("status", status);
     }
     if (category) {
       query = query.eq("category", category);
     }
 
-    // Apply sorting
-    if (sort === "newest") {
-      query = query.order("created_at", { ascending: false });
-    } else {
-      query = query.order("created_at", { ascending: false });
-    }
+    query = query.order("created_at", { ascending: false });
 
     const { data: requests, error: requestsError } = await query;
 
@@ -127,9 +120,7 @@ export async function GET(request: NextRequest) {
       .from("tool_request_vote_counts")
       .select("request_id, vote_count");
 
-    if (voteError) {
-      console.error("Error fetching vote counts:", voteError);
-    }
+    if (voteError) throw voteError;
 
     // Create vote count map
     const voteCountMap: Record<string, number> = {};
@@ -138,12 +129,12 @@ export async function GET(request: NextRequest) {
     }
 
     // Combine requests with vote counts
-    const requestsWithVotes: ToolRequestWithVotes[] = (
-      (requests as ToolRequestRow[]) ?? []
-    ).map((req) => ({
-      ...req,
-      vote_count: voteCountMap[req.id] ?? 0,
-    }));
+    const requestsWithVotes: ToolRequestWithVotes[] = requestsList
+      .filter((req) => !status || req.status === status)
+      .map((req) => ({
+        ...req,
+        vote_count: voteCountMap[req.id] ?? 0,
+      }));
 
     // Sort by votes if requested
     if (sort === "votes") {
@@ -151,7 +142,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Update cache if no filters
-    if (!status && !category && sort === "votes") {
+    if (useDefaultCache) {
       cachedRequests = requestsWithVotes;
       cacheTimestamp = now;
     }
@@ -168,7 +159,7 @@ export async function GET(request: NextRequest) {
     console.error("Error in GET /api/ideas:", error);
 
     // Return cached data if available, even if stale
-    if (cachedRequests !== null) {
+    if (useDefaultCache && cachedRequests !== null) {
       return NextResponse.json(
         { requests: cachedRequests, total: cachedRequests.length },
         {

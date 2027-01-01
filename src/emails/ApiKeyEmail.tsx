@@ -41,7 +41,7 @@ export function ApiKeyEmail({ name, apiKey }: ApiKeyEmailProps) {
 
           <Text style={warningText}>
             Keep this key secure and do not share it publicly. If compromised,
-            you can request a new key from the developer portal.
+            contact support@ugurlabs.com to revoke and replace it.
           </Text>
 
           <Section style={usageSection}>

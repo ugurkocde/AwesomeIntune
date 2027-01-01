@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const communityUrl = "https://www.linkedin.com/groups/14802021/";
 const repositoryUrl = "https://github.com/ugurkocde/awesomeintune";
+const tabletViewport = { width: 1024, height: 768 };
 
 async function preparePage(page: Page) {
   await page.route("**/api/subscriber-count", async (route) => {
@@ -30,6 +31,40 @@ async function preparePage(page: Page) {
   );
   await page.goto("/");
 }
+
+function menuToggle(page: Page) {
+  return page.getByRole("button", { name: "Toggle navigation menu" });
+}
+
+async function openNavigation(page: Page) {
+  const toggle = menuToggle(page);
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  const communityLink = page.getByRole("link", {
+    name: /Community Join the official LinkedIn group/,
+  });
+  await expect(communityLink).toBeVisible();
+  return communityLink;
+}
+
+test.describe("server-rendered navigation", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("disables the menu toggle before hydration", async ({
+    page,
+  }, testInfo) => {
+    if (testInfo.project.name.startsWith("desktop")) {
+      await page.setViewportSize(tabletViewport);
+    }
+    await page.goto("/");
+    const toggle = menuToggle(page);
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toBeDisabled();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  });
+});
 
 test("places Community in the desktop navigation and official group in the footer", async ({
   page,
@@ -85,11 +120,7 @@ test("presents the community as a touch-friendly mobile menu destination", async
   );
   await preparePage(page);
 
-  await page.getByRole("button", { name: "Toggle navigation menu" }).click();
-  const communityLink = page.getByRole("link", {
-    name: /Community Join the official LinkedIn group/,
-  });
-  await expect(communityLink).toBeVisible();
+  const communityLink = await openNavigation(page);
   await expect(communityLink).toHaveAttribute("href", communityUrl);
   await expect(communityLink).toHaveAttribute("target", "_blank");
 
@@ -105,18 +136,9 @@ test("keeps the community destination uncluttered at tablet widths", async ({
     !testInfo.project.name.startsWith("desktop"),
     "Tablet breakpoint uses the desktop browser project",
   );
-  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.setViewportSize(tabletViewport);
   await preparePage(page);
-
-  await expect(
-    page.getByRole("button", { name: "Toggle navigation menu" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Toggle navigation menu" }).click();
-  await expect(
-    page.getByRole("link", {
-      name: /Community Join the official LinkedIn group/,
-    }),
-  ).toBeVisible();
+  await openNavigation(page);
 
   const viewport = await page.evaluate(() => ({
     clientWidth: document.documentElement.clientWidth,

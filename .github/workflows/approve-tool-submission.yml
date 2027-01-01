@@ -7,7 +7,6 @@ on:
 permissions:
   contents: write
   issues: write
-  actions: write
 
 jobs:
   approve-tool:
@@ -41,10 +40,8 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Install OpenAI SDK
-        # Keep tracked dependency files untouched so a rejected concurrent push
-        # can rebase and retry cleanly in the commit step below.
-        run: npm install --no-save --package-lock=false openai
+      - name: Install locked dependencies
+        run: npm ci --omit=dev --ignore-scripts
 
       - name: Process tool submission
         id: process
@@ -92,6 +89,7 @@ jobs:
                 const currentOrder = steps[step].order;
                 if (status === 'error' && stepKey === step) return ':x:';
                 if (status === 'warning' && stepKey === step) return ':warning:';
+                if (stepKey === 'security' && securityData) return describeScan(securityData);
                 if (stepOrder < currentOrder) return ':white_check_mark:';
                 if (stepOrder === currentOrder) return ':hourglass_flowing_sand:';
                 return ':white_circle:';
@@ -100,6 +98,8 @@ jobs:
               let body = '## Adding Your Tool\n\n';
               if (toolName) {
                 body += 'Adding **' + toolName + '** to the catalog...\n\n';
+                body += 'Source: `' + fields.repoUrl.replaceAll('`', '%60') + '`\n\n';
+                body += 'Category: ' + fields.category + ' · Type: ' + fields.type + '\n\n';
               } else {
                 body += 'Processing your submission...\n\n';
               }
@@ -111,7 +111,7 @@ jobs:
               body += '| ' + steps.save.label + ' | ' + getIcon('save') + ' |';
 
               // Add security check details if available
-              if (securityData) {
+              if (securityData?.filesScanned > 0) {
                 body += '\n\n---\n\n### Security Check Results\n\n';
                 body += '| Check | Status | Description |\n|:------|:------:|:------------|\n';
 
@@ -151,56 +151,15 @@ jobs:
                 comment_id: commentId,
                 body: body
               });
+              // Keep a specific validation error visible if this step then fails.
+              if (status === 'error') core.setOutput('failure_reported', 'true');
             }
 
             // Security scanning lives in scripts/security-scan.cjs (shared with the
             // backfill workflow), required by absolute workspace path.
-            const { performSecurityScan } = require(path.join(process.env.GITHUB_WORKSPACE, 'scripts', 'security-scan.cjs'));
+            const { parseRepo, performSecurityScan } = require(path.join(process.env.GITHUB_WORKSPACE, 'scripts', 'security-scan.cjs'));
 
-            function toKebabCase(name) {
-              return name.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
-            }
-
-            function normalizeCategory(category) {
-              const normalized = category.toLowerCase().trim();
-              const valid = ['reporting', 'automation', 'packaging', 'troubleshooting', 'security', 'configuration', 'monitoring', 'migration', 'other'];
-              return valid.includes(normalized) ? normalized : 'other';
-            }
-
-            function normalizeType(type) {
-              const mapping = {
-                'powershell module': 'powershell-module',
-                'powershell script': 'powershell-script',
-                'web app': 'web-app',
-                'desktop app': 'desktop-app',
-                'browser extension': 'browser-extension',
-                'cli tool': 'cli-tool',
-                'api wrapper': 'api-wrapper',
-                'documentation': 'documentation',
-                'other': 'other'
-              };
-              return mapping[type.toLowerCase().trim()] || 'other';
-            }
-
-            function isValidUrl(str) {
-              try { new URL(str); return true; } catch { return false; }
-            }
-
-            function isGitHubRepoUrl(str) {
-              try {
-                const url = new URL(str);
-                const parts = url.pathname.split('/').filter(Boolean);
-                return ['github.com', 'www.github.com'].includes(url.hostname.toLowerCase()) && parts.length >= 2;
-              } catch {
-                return false;
-              }
-            }
-
-            function extractRepoName(repoUrl) {
-              const match = repoUrl.match(/github\.com\/[^/]+\/([^/]+)/);
-              if (!match) return null;
-              return match[1].replace(/\.git$/, '');
-            }
+            const { parseSubmission, toolIdForName, describeScan } = require(path.join(process.env.GITHUB_WORKSPACE, 'scripts', 'approval.mjs'));
 
             function formatRepoNameAsTitle(repoName) {
               // Convert kebab-case or snake_case to Title Case
@@ -211,11 +170,7 @@ jobs:
 
             const MAX_TOOL_NAME_LENGTH = 50;
 
-            async function fetchReadme(repoUrl, preferredBranch) {
-              const match = repoUrl.match(/github\.com\/([^/]+)\/([^/]+)/);
-              if (!match) return null;
-              const owner = match[1];
-              const repo = match[2].replace(/\.git$/, '');
+            async function fetchReadme({ owner, repo }, preferredBranch) {
               const branches = [...new Set([preferredBranch, 'main', 'master'].filter(Boolean))];
               for (const branch of branches) {
                 for (const name of ['README.md', 'readme.md', 'Readme.md']) {
@@ -228,18 +183,7 @@ jobs:
               return null;
             }
 
-            async function fetchWebsite(url) {
-              try {
-                const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; AwesomeIntune/1.0)' } });
-                if (res.ok) {
-                  const html = await res.text();
-                  return html.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().substring(0, 5000);
-                }
-              } catch {}
-              return null;
-            }
-
-            async function enhanceWithAI(toolName, description, readme, website) {
+            async function enhanceWithAI(toolName, description, readme) {
               if (!process.env.OPENAI_API_KEY) {
                 return { description: description, keywords: [] };
               }
@@ -247,11 +191,7 @@ jobs:
               const OpenAI = require('openai');
               const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-              const parts = [];
-              if (readme) parts.push('README:\n' + readme.substring(0, 10000));
-              if (website) parts.push('Website:\n' + website);
-
-              const ctx = parts.length > 0 ? parts.join('\n\n') : 'Description: ' + description;
+              const ctx = readme ? 'README:\n' + readme.substring(0, 10000) : 'Description: ' + description;
 
               const prompt = 'Create a catalog entry for this Microsoft Intune tool.\n\n' +
                 'Tool: ' + toolName + '\n\n' + ctx + '\n\n' +
@@ -280,119 +220,34 @@ jobs:
             // STEP 1: Validate submission
             await updateProgress('validate', 'working');
 
-            const body = context.payload.issue.body;
-            const fields = {};
-            const authors = [];
-
-            // Parse standard fields with - **Label:** value format
-            const fieldPattern = /- \*\*([^:*]+):\*\*\s*(.+?)(?=\n|$)/g;
-            let match;
-            while ((match = fieldPattern.exec(body)) !== null) {
-              const label = match[1].trim().toLowerCase();
-              const value = match[2].trim();
-              const mapping = {
-                'name': 'name', 'description': 'description', 'author': 'author',
-                'repository url': 'repoUrl', 'category': 'category', 'type': 'type',
-                'github': 'githubUrl', 'avatar': 'authorPicture', 'linkedin': 'linkedinUrl',
-                'x/twitter': 'xUrl', 'website url': 'websiteUrl', 'download url': 'downloadUrl'
-              };
-              const ignoredValues = ['not provided', 'n/a', 'none', '-', ''];
-              if (mapping[label] && value && !ignoredValues.includes(value.toLowerCase())) fields[mapping[label]] = value;
-            }
-
-            // Fallback: parse GitHub issue form template format: ### Label\n\nValue
-            // (issues opened via .github/ISSUE_TEMPLATE/tool-submission.yml)
-            const formFieldMapping = {
-              'tool name': 'name', 'description': 'description', 'author name': 'author',
-              'repository url': 'repoUrl', 'category': 'category', 'type': 'type',
-              'author url (optional)': 'githubUrl', 'download url (optional)': 'downloadUrl',
-              'website url (optional)': 'websiteUrl'
-            };
-            const formPattern = /### ([^\n]+)\n\n([\s\S]*?)(?=\n### |\n---|\s*$)/g;
-            while ((match = formPattern.exec(body)) !== null) {
-              const label = match[1].trim().toLowerCase();
-              const value = match[2].trim();
-              const mapped = formFieldMapping[label];
-              const ignoredValues = ['not provided', 'n/a', 'none', '-', '', '_no response_'];
-              if (mapped && value && !ignoredValues.includes(value.toLowerCase()) && !fields[mapped]) {
-                fields[mapped] = value;
-              }
-            }
-
-            // Parse multi-author format from website submissions: #### Author N: Name
-            const authorSectionMatch = body.match(/### Authors\s*([\s\S]*?)(?=\n### [^#]|$)/);
-            if (authorSectionMatch) {
-              const authorSection = authorSectionMatch[1];
-              const authorBlocks = authorSection.split(/(?=#### Author \d+:)/);
-
-              for (const block of authorBlocks) {
-                const headerMatch = block.match(/#### Author \d+:\s*(.+?)(?=\n|$)/);
-                if (headerMatch) {
-                  const authorName = headerMatch[1].trim();
-                  const authorData = { name: authorName };
-
-                  // Extract author's social links from the block
-                  const githubMatch = block.match(/- \*\*GitHub:\*\*\s*(.+?)(?=\n|$)/);
-                  const avatarMatch = block.match(/- \*\*Avatar:\*\*\s*(.+?)(?=\n|$)/);
-                  const linkedinMatch = block.match(/- \*\*LinkedIn:\*\*\s*(.+?)(?=\n|$)/);
-                  const xMatch = block.match(/- \*\*X\/Twitter:\*\*\s*(.+?)(?=\n|$)/);
-
-                  if (githubMatch && githubMatch[1].trim()) authorData.githubUrl = githubMatch[1].trim();
-                  if (avatarMatch && avatarMatch[1].trim()) authorData.picture = avatarMatch[1].trim();
-                  if (linkedinMatch && linkedinMatch[1].trim()) authorData.linkedinUrl = linkedinMatch[1].trim();
-                  if (xMatch && xMatch[1].trim()) authorData.xUrl = xMatch[1].trim();
-
-                  authors.push(authorData);
-                }
-              }
-
-              // Use first author for backwards compatibility with single-author fields
-              if (authors.length > 0 && !fields.author) {
-                fields.author = authors[0].name;
-                if (authors[0].githubUrl && !fields.githubUrl) fields.githubUrl = authors[0].githubUrl;
-                if (authors[0].picture && !fields.authorPicture) fields.authorPicture = authors[0].picture;
-                if (authors[0].linkedinUrl && !fields.linkedinUrl) fields.linkedinUrl = authors[0].linkedinUrl;
-                if (authors[0].xUrl && !fields.xUrl) fields.xUrl = authors[0].xUrl;
-              }
-            }
-
-            const required = ['name', 'description', 'author', 'repoUrl', 'category', 'type'];
-            const missing = required.filter(f => !fields[f]);
-            if (missing.length > 0) {
-              await updateProgress('validate', 'error', 'Missing required fields: ' + missing.join(', '));
-              core.setOutput('success', 'false');
+            let fields, authors;
+            try {
+              ({ fields, authors } = parseSubmission(context.payload.issue.body));
+            } catch (error) {
+              await updateProgress('validate', 'error', error.message);
+              core.setFailed(error.message);
               return;
             }
 
-            const urlFields = ['repoUrl', 'githubUrl', 'linkedinUrl', 'xUrl', 'websiteUrl', 'downloadUrl'];
-            for (const f of urlFields) {
-              if (fields[f] && !isValidUrl(fields[f])) {
-                await updateProgress('validate', 'error', 'Invalid URL format for ' + f);
-                core.setOutput('success', 'false');
-                return;
-              }
-            }
-
-            // Determine final tool name: override > submission name (with length fallback)
-            let finalToolName = fields.name;
-            if (nameOverride) {
-              // Use the name override from /approve -name "..." command
-              console.log('Using name override: ' + nameOverride);
-              finalToolName = nameOverride;
-            } else if (fields.name.length > MAX_TOOL_NAME_LENGTH && fields.repoUrl) {
-              // Handle long tool names by using the repo name instead
-              const repoName = extractRepoName(fields.repoUrl);
-              if (repoName) {
-                const formattedRepoName = formatRepoNameAsTitle(repoName);
-                if (formattedRepoName.length <= MAX_TOOL_NAME_LENGTH) {
-                  console.log('Tool name too long (' + fields.name.length + ' chars). Using repo name: ' + formattedRepoName);
-                  finalToolName = formattedRepoName;
-                }
+            // The README, name fallback and scanner must refer to the same repository.
+            const githubRepo = parseRepo(fields.repoUrl);
+            let finalToolName = nameOverride || fields.name;
+            if (!nameOverride && finalToolName.length > MAX_TOOL_NAME_LENGTH && githubRepo) {
+              const formattedRepoName = formatRepoNameAsTitle(githubRepo.repo);
+              if (formattedRepoName.length <= MAX_TOOL_NAME_LENGTH) {
+                finalToolName = formattedRepoName;
               }
             }
 
             toolName = finalToolName;
-            const toolId = toKebabCase(finalToolName);
+            let toolId;
+            try {
+              toolId = toolIdForName(finalToolName);
+            } catch (error) {
+              await updateProgress('validate', 'error', error.message);
+              core.setFailed(error.message);
+              return;
+            }
             const toolPath = path.join('data', 'tools', toolId + '.json');
 
             if (fs.existsSync(toolPath)) {
@@ -404,7 +259,8 @@ jobs:
             // STEP 2: Security scan
             await updateProgress('security', 'working');
 
-            securityResults = await performSecurityScan(fields.repoUrl, finalToolName, {
+            const catalogRepoUrl = githubRepo ? fields.repoUrl : '';
+            securityResults = await performSecurityScan(catalogRepoUrl, finalToolName, {
               githubToken: process.env.GITHUB_TOKEN,
               openaiApiKey: process.env.OPENAI_API_KEY,
             });
@@ -425,16 +281,14 @@ jobs:
 
             // STEP 3: Create catalog entry
 
-            const hasGitHubRepo = isGitHubRepoUrl(fields.repoUrl);
-            const catalogRepoUrl = hasGitHubRepo ? fields.repoUrl : '';
-            const catalogWebsiteUrl = fields.websiteUrl || (!hasGitHubRepo ? fields.repoUrl : '');
-            const readmeContent = hasGitHubRepo ? await fetchReadme(fields.repoUrl, securityResults.branch) : null;
-            const websiteContent = catalogWebsiteUrl ? await fetchWebsite(catalogWebsiteUrl) : null;
+            const catalogWebsiteUrl = fields.websiteUrl || (!githubRepo ? fields.repoUrl : '');
+            // Only fetch content hosted on GitHub in this privileged job.
+            const readmeContent = githubRepo ? await fetchReadme(githubRepo, securityResults.branch) : null;
 
             let enhancedDescription = fields.description;
             let keywords = [];
-            if (process.env.OPENAI_API_KEY && (readmeContent || websiteContent)) {
-              const enhanced = await enhanceWithAI(fields.name, fields.description, readmeContent, websiteContent);
+            if (process.env.OPENAI_API_KEY) {
+              const enhanced = await enhanceWithAI(finalToolName, fields.description, readmeContent);
               if (enhanced.description) enhancedDescription = enhanced.description;
               if (enhanced.keywords?.length > 0) keywords = enhanced.keywords;
             }
@@ -453,13 +307,14 @@ jobs:
               repoUrl: catalogRepoUrl,
               downloadUrl: fields.downloadUrl || '',
               websiteUrl: catalogWebsiteUrl,
-              category: normalizeCategory(fields.category),
-              type: normalizeType(fields.type),
+              category: fields.category,
+              type: fields.type,
               dateAdded: today,
               securityCheck: {
                 passed: securityResults.passed,
                 total: securityResults.total,
                 filesScanned: securityResults.filesScanned,
+                coverage: securityResults.coverage,
                 lastChecked: today,
                 forceApproved: forceApprove && securityResults.status === 'failed',
                 status: securityResults.status,
@@ -495,18 +350,22 @@ jobs:
 
             core.setOutput('success', 'true');
             core.setOutput('tool_id', toolId);
-            core.setOutput('tool_name', fields.name);
+            core.setOutput('tool_name', finalToolName);
             core.setOutput('tool_path', toolPath);
             core.setOutput('description', enhancedDescription);
 
       - name: Commit and push tool JSON
         if: steps.process.outputs.success == 'true'
         id: commit
+        env:
+          TOOL_NAME: ${{ steps.process.outputs.tool_name }}
+          TOOL_PATH: ${{ steps.process.outputs.tool_path }}
         run: |
+          node scripts/validate-tools.mjs
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add data/tools/
-          git commit -m "Add tool: ${{ steps.process.outputs.tool_name }}"
+          git add -- "$TOOL_PATH"
+          git commit -m "Add tool: $TOOL_NAME"
           # Rebase-and-retry so a concurrent push to main can't drop this commit.
           pushed=false
           for attempt in 1 2 3 4 5; do
@@ -518,10 +377,25 @@ jobs:
             echo "Push rejected (attempt ${attempt}); rebasing onto origin/${GITHUB_REF_NAME}"
             git fetch origin "${GITHUB_REF_NAME}"
             git rebase "origin/${GITHUB_REF_NAME}" || { git rebase --abort; echo "rebase conflict"; exit 1; }
+            node scripts/validate-tools.mjs
             sleep 3
           done
           [ "$pushed" = true ] || { echo "Failed to push after 5 attempts"; exit 1; }
-          echo "committed=true" >> $GITHUB_OUTPUT
+          echo "committed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Report unsuccessful approval
+        if: failure() && steps.create_comment.outputs.result != '' && steps.process.outputs.failure_reported != 'true' && steps.commit.outputs.committed != 'true'
+        uses: actions/github-script@v9
+        env:
+          COMMENT_ID: ${{ steps.create_comment.outputs.result }}
+        with:
+          script: |
+            const runUrl = context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId;
+            await github.rest.issues.updateComment({
+              ...context.repo,
+              comment_id: Number(process.env.COMMENT_ID),
+              body: '## Approval failed\n\nThe catalog update was not confirmed. Please review the [workflow run](' + runUrl + ') before retrying.'
+            });
 
       - name: Final success update
         if: steps.process.outputs.success == 'true' && steps.commit.outputs.committed == 'true'
@@ -544,12 +418,15 @@ jobs:
 
             // Read the tool JSON to get security results
             const toolPath = path.join('data', 'tools', toolId + '.json');
+            const { describeScan } = require(path.join(process.env.GITHUB_WORKSPACE, 'scripts', 'approval.mjs'));
+            let scanLabel = 'Scan details unavailable';
             let securityInfo = '';
 
             try {
               const toolData = JSON.parse(fs.readFileSync(toolPath, 'utf8'));
               if (toolData.securityCheck) {
                 const sc = toolData.securityCheck;
+                scanLabel = describeScan(sc);
                 const checkLabels = {
                   noObfuscatedCode: 'No Obfuscated Code',
                   noRemoteExecution: 'No Remote Execution',
@@ -560,9 +437,9 @@ jobs:
                 };
 
                 securityInfo = '\n---\n\n### Security Check Results\n\n';
-                securityInfo += '| Check | Status |\n|:------|:------:|\n';
+                if (sc.filesScanned > 0) securityInfo += '| Check | Status |\n|:------|:------:|\n';
 
-                for (const [key, label] of Object.entries(checkLabels)) {
+                for (const [key, label] of Object.entries(sc.filesScanned ? checkLabels : {})) {
                   const passed = sc.checks[key]?.passed;
                   securityInfo += '| ' + label + ' | ' + (passed ? ':white_check_mark:' : ':x:') + ' |\n';
                 }
@@ -614,7 +491,7 @@ jobs:
               '| Step | Status |',
               '|:-----|:------:|',
               '| Validating submission | :white_check_mark: |',
-              '| Security scan | :white_check_mark: |',
+              '| Security scan | ' + scanLabel + ' |',
               '| Creating catalog entry | :white_check_mark: |',
               '| Saving to repository | :white_check_mark: |',
               securityInfo,

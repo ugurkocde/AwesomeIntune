@@ -8,7 +8,7 @@ interface RequestVoteButtonProps {
   voteCount: number;
   hasVoted: boolean;
   isPending: boolean;
-  onVote: (requestId: string) => Promise<boolean>;
+  onVote: (requestId: string, count: number) => Promise<boolean>;
 }
 
 export const RequestVoteButton = memo(function RequestVoteButton({
@@ -35,7 +35,7 @@ export const RequestVoteButton = memo(function RequestVoteButton({
 
     if (isPending) return;
     setShowError(false);
-    const success = await onVote(requestId);
+    const success = await onVote(requestId, voteCount);
     if (!success) {
       setShowError(true);
       if (errorTimeoutRef.current) {
@@ -102,14 +102,14 @@ export const RequestVoteButton = memo(function RequestVoteButton({
       {showError && (
         <span
           role="status"
-          className="absolute left-0 top-full z-10 mt-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs"
+          className="absolute right-0 top-full z-10 mt-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs"
           style={{
             background: "var(--bg-tertiary)",
             border: "1px solid var(--border-medium)",
             color: "var(--signal-warning)",
           }}
         >
-          Could not record your vote - try again
+          Vote failed. Try again.
         </span>
       )}
     </span>

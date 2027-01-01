@@ -6,7 +6,7 @@ import { TrustStrip } from "~/components/TrustStrip";
 import { AuthorSpotlight } from "~/components/AuthorSpotlight";
 import { ToolCard } from "~/components/tools/ToolCard";
 import type { Tool } from "~/types/tool";
-import { isVerified } from "~/lib/tools";
+import { passedChecks } from "~/lib/tools";
 import {
   getAllTools,
   getAuthorsForSpotlight,
@@ -46,7 +46,7 @@ export default function HomePage() {
   const authors = getAuthorsForSpotlight();
   const toolCount = tools.length;
   const authorCount = getUniqueAuthorsCount(tools);
-  const verifiedCount = tools.filter(isVerified).length;
+  const verifiedCount = tools.filter(passedChecks).length;
 
   const itemListSchema = generateItemListStructuredData(tools);
   const faqSchema = generateHomepageFAQStructuredData(toolCount);

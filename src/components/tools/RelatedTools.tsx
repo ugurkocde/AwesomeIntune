@@ -66,7 +66,7 @@ export function RelatedTools({ tools, currentToolId }: RelatedToolsProps) {
                   className="mb-3 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold uppercase tracking-wider"
                   style={{
                     background: `${typeConfig.color}15`,
-                    color: typeConfig.color,
+                    color: "var(--text-primary)",
                     border: `1px solid ${typeConfig.color}25`,
                   }}
                 >
@@ -104,7 +104,7 @@ export function RelatedTools({ tools, currentToolId }: RelatedToolsProps) {
                       className="flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold"
                       style={{
                         background: `${categoryConfig.color}30`,
-                        color: categoryConfig.color,
+                        color: "var(--text-primary)",
                       }}
                     >
                       {primaryAuthor?.name.charAt(0).toUpperCase()}

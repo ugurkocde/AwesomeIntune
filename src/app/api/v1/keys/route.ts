@@ -13,11 +13,11 @@ import { ApiKeyEmail } from "~/emails/ApiKeyEmail";
 
 // Consistent response message to prevent email enumeration
 const SUCCESS_MESSAGE =
-  "If this email is valid, you will receive your API key shortly.";
+  "If this address is eligible, check your inbox for your API key. If no email arrives, retry or contact support.";
 
 export async function POST(request: NextRequest) {
   try {
-    const body = (await request.json()) as unknown;
+    const body: unknown = await request.json().catch(() => null);
 
     // Validate the request data
     const result = apiKeyRegistrationSchema.safeParse(body);
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
             message: result.error.issues[0]?.message ?? "Invalid request",
           },
         },
-        { status: 400, headers: API_SECURITY_HEADERS }
+        { status: 400, headers: API_SECURITY_HEADERS },
       );
     }
 
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
             message: "Name contains invalid characters",
           },
         },
-        { status: 400, headers: API_SECURITY_HEADERS }
+        { status: 400, headers: API_SECURITY_HEADERS },
       );
     }
 
@@ -61,76 +61,63 @@ export async function POST(request: NextRequest) {
             message: "CAPTCHA verification failed. Please try again.",
           },
         },
-        { status: 400, headers: API_SECURITY_HEADERS }
+        { status: 400, headers: API_SECURITY_HEADERS },
       );
     }
 
-    // Check if email already has an active API key
-    // We do NOT resend existing keys for security - user must regenerate
-    const { data: existing } = await supabase
-      .from("api_keys")
-      .select("id")
-      .eq("email", email)
-      .eq("is_active", true)
-      .single();
-
-    if (existing) {
-      // Return same success message to prevent email enumeration
-      // But don't create a new key or send email
-      return NextResponse.json(
-        { success: true, message: SUCCESS_MESSAGE },
-        { headers: API_SECURITY_HEADERS }
-      );
-    }
-
-    // Generate new API key
     const apiKey = generateApiKey();
-
-    // Hash the key for secure storage
     const keyHash = await hashApiKey(apiKey);
-    const keyPrefix = getApiKeyPrefix(apiKey);
-
-    // Insert hashed key into database (plaintext key is never stored)
-    const { error: insertError } = await supabase.from("api_keys").insert({
-      key_hash: keyHash,
-      key_prefix: keyPrefix,
-      name: sanitizedName,
-      email,
+    // Reserve atomically so concurrent signups never send different keys.
+    // The database stores only the digest and a short display prefix.
+    const reservation = await supabase.rpc("reserve_api_key", {
+      p_email: email,
+      p_name: sanitizedName,
+      p_key_hash: keyHash,
+      p_key_prefix: getApiKeyPrefix(apiKey),
     });
-
-    if (insertError) {
-      console.error("API key creation failed");
+    if (reservation.error || typeof reservation.data !== "boolean") {
       return NextResponse.json(
         {
           error: {
-            code: "CREATE_FAILED",
-            message: "Failed to create API key. Please try again.",
+            code: "SERVICE_UNAVAILABLE",
+            message:
+              "Registration is temporarily unavailable. Please try again.",
           },
         },
-        { status: 500, headers: API_SECURITY_HEADERS }
+        { status: 503, headers: API_SECURITY_HEADERS },
       );
     }
 
-    // Send API key via email (only time the plaintext key is transmitted)
-    const { error: emailError } = await resend.emails.send({
-      from: EMAIL_FROM,
-      to: email,
-      subject: "Your Awesome Intune API Key",
-      react: ApiKeyEmail({ name: sanitizedName, apiKey }),
-    });
-
-    if (emailError) {
-      console.error("API key email failed");
-      // Key was created but email failed - still return success
-      // User can request regeneration if needed
+    if (reservation.data) {
+      try {
+        const delivery = await resend.emails.send({
+          from: EMAIL_FROM,
+          to: email,
+          subject: "Your Awesome Intune API Key",
+          react: ApiKeyEmail({ name: sanitizedName, apiKey }),
+        });
+        if (delivery.error || !delivery.data?.id)
+          throw new Error("Email failed");
+      } catch {
+        // A rejected or ambiguous send must not strand the only copy of a
+        // key. Revoke this issuance alone. Never touch another user's key or
+        // reveal whether an address already had a registration.
+        const cleanup = await supabase
+          .from("api_keys")
+          .delete()
+          .eq("key_hash", keyHash);
+        console.error(
+          cleanup.error ? "API key cleanup failed" : "API key email failed",
+        );
+      }
     }
 
     return NextResponse.json(
       { success: true, message: SUCCESS_MESSAGE },
-      { headers: API_SECURITY_HEADERS }
+      { headers: API_SECURITY_HEADERS },
     );
-  } catch (error) {
-    console.error("API key registration error:", error);
+  } catch {
+    console.error("API key registration error");
     return NextResponse.json(
       {
         error: {
@@ -138,7 +125,7 @@ export async function POST(request: NextRequest) {
           message: "An unexpected error occurred. Please try again.",
         },
       },
-      { status: 500, headers: API_SECURITY_HEADERS }
+      { status: 500, headers: API_SECURITY_HEADERS },
     );
   }
 }

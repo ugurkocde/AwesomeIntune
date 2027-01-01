@@ -90,6 +90,11 @@ export interface SecurityCheck {
   passed: number;
   total: number;
   filesScanned: number;
+  coverage?: {
+    filesFound: number;
+    treeTruncated: boolean;
+    aiStatus: "completed" | "truncated" | "failed" | "skipped";
+  };
   lastChecked: string;
   forceApproved: boolean;
   aiSummary?: string | null;

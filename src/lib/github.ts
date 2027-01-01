@@ -1,7 +1,7 @@
 import { env } from "~/env";
 import type { ToolSubmissionData } from "~/lib/schemas/tool-submission";
 import { deriveAvatarUrl } from "~/lib/schemas/tool-submission";
-import { CATEGORY_CONFIG, TYPE_CONFIG } from "~/lib/constants";
+import { CATEGORY_CONFIG } from "~/lib/constants";
 import type { ToolRequestData } from "~/lib/schemas/tool-request";
 
 const GITHUB_OWNER = "ugurkocde";
@@ -68,7 +68,8 @@ export async function createToolSubmissionIssue(
   data: Omit<ToolSubmissionData, "turnstileToken" | "acceptTerms">
 ): Promise<GitHubIssueResponse> {
   const categoryLabel = CATEGORY_CONFIG[data.category].label;
-  const typeLabel = TYPE_CONFIG[data.type].label;
+  // Indent continuation lines so they cannot become issue fields or headings.
+  const description = data.description.replace(/\r\n?|[\n\u2028\u2029]/g, "\n  ");
 
   // Format authors section
   const authorsSection = data.authors
@@ -90,10 +91,10 @@ export async function createToolSubmissionIssue(
 
 ### Tool Information
 - **Name:** ${data.name}
-- **Description:** ${data.description}
+- **Description:** ${description}
 - **Repository URL:** ${data.repoUrl}
 - **Category:** ${categoryLabel}
-- **Type:** ${typeLabel}
+- **Type:** ${data.type}
 
 ### Authors
 ${authorsSection}

@@ -5,7 +5,7 @@ import {
   STATIC_PAGES_LAST_MODIFIED,
   UGUR_LINKEDIN_URL,
 } from "./constants";
-import { getToolAuthors, getToolSlug } from "./tools";
+import { getToolLinks, getToolAuthors, getToolSlug } from "./tools";
 
 /**
  * Generate JSON-LD structured data for a tool (SoftwareApplication schema)
@@ -13,6 +13,7 @@ import { getToolAuthors, getToolSlug } from "./tools";
  */
 export function generateToolStructuredData(tool: Tool) {
   const authors = getToolAuthors(tool);
+  const { repoUrl } = getToolLinks(tool);
   const categoryLabel = CATEGORY_CONFIG[tool.category]?.label ?? tool.category;
 
   // Calculate rating based on GitHub stars (scale 1-5)
@@ -34,7 +35,7 @@ export function generateToolStructuredData(tool: Tool) {
     applicationCategory: "DeveloperApplication",
     applicationSubCategory: categoryLabel,
     operatingSystem: getOperatingSystem(tool.type),
-    ...(tool.repoUrl && { codeRepository: tool.repoUrl }),
+    ...(repoUrl && { codeRepository: repoUrl }),
     ...(tool.downloadUrl && { downloadUrl: tool.downloadUrl }),
     ...(tool.websiteUrl && { url: tool.websiteUrl }),
     datePublished: tool.dateAdded,
@@ -225,7 +226,7 @@ export function getHomepageFAQItems(toolCount: number): HomepageFAQItem[] {
     {
       question: "What does the Verified badge mean on Awesome Intune?",
       answer:
-        "The Verified badge indicates that a tool's source code has been automatically scanned by our AI-powered security system and passed all 6 security checks. These checks look for obfuscated code, remote execution risks, credential theft patterns, data exfiltration, malicious patterns, and hardcoded secrets. A Verified badge gives you confidence that the code follows security best practices.",
+        "Verified means all six checks passed on every eligible file found and AI review completed without truncation. Scans cover supported source files only. Older scans may lack coverage data. Always review code before running it.",
     },
     {
       question: "What does the Curated badge mean on Awesome Intune?",
@@ -245,7 +246,7 @@ export function getHomepageFAQItems(toolCount: number): HomepageFAQItem[] {
     {
       question: "What security checks are performed on Intune tools?",
       answer:
-        "Our automated security scanner checks for 6 potential issues: obfuscated or encoded code, remote code execution patterns, credential harvesting attempts, data exfiltration risks, known malicious patterns, and hardcoded secrets or API keys. Tools that pass all checks receive the Verified badge.",
+        "Our automated security scanner checks for 6 potential issues: obfuscated or encoded code, remote code execution patterns, credential harvesting attempts, data exfiltration risks, known malicious patterns, and hardcoded secrets or API keys. The scanner examines up to 50 eligible files. AI review covers up to 30,000 characters of code. The tool page shows coverage when available.",
     },
     {
       question: "What are the best tools for backing up Intune configurations?",
@@ -405,6 +406,7 @@ export function generateCategoryFAQStructuredData(category: ToolCategory) {
  */
 export function generateToolFAQStructuredData(tool: Tool) {
   const authors = getToolAuthors(tool);
+  const { repoUrl } = getToolLinks(tool);
   const authorNames = authors.map((a) => a.name).join(", ");
   const categoryLabel = CATEGORY_CONFIG[tool.category]?.label ?? tool.category;
 
@@ -444,14 +446,14 @@ export function generateToolFAQStructuredData(tool: Tool) {
           text: `${tool.name} is a ${categoryLabel.toLowerCase()} tool for Microsoft Intune. Browse more ${categoryLabel.toLowerCase()} tools at awesomeintune.com/tools/category/${tool.category}.`,
         },
       },
-      ...(tool.repoUrl
+      ...(repoUrl
         ? [
             {
               "@type": "Question",
               name: `Where can I download ${tool.name}?`,
               acceptedAnswer: {
                 "@type": "Answer",
-                text: `${tool.name} is available on GitHub at ${tool.repoUrl}. Visit the repository to download the latest version and view the documentation.`,
+                text: `${tool.name} is available on GitHub at ${repoUrl}. Visit the repository to download the latest version and view the documentation.`,
               },
             },
           ]

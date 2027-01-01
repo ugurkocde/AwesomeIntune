@@ -74,3 +74,67 @@ test("AI context always contains code and respects the limit", () => {
   assert.ok(partial.includes("b".repeat(10)));
   assert.ok(!partial.includes("b".repeat(11)));
 });
+
+test("coverage distinguishes sampled, failed and complete security reviews", async (t) => {
+  const { performSecurityScan, fetchRepoFiles } = createRequire(import.meta.url)("./security-scan.cjs");
+  const { getApiSecurityStatus, isVerified } = await import("../src/lib/tools.ts");
+  const repoUrl = "https://github.com/example/example";
+  const tree = [{ path: "a.ps1", type: "blob" }, { path: "b.ps1", type: "blob" }];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    if (url.includes("/git/trees/")) return Response.json({ tree });
+    if (url.includes("raw.githubusercontent.com")) return new Response("Write-Output 1");
+    return Response.json({ default_branch: "main" });
+  });
+  const sample = await fetchRepoFiles(repoUrl, { maxFiles: 1 });
+  assert.equal(sample.filesFound, 2);
+  assert.equal(sample.files.length, 1);
+  const securityCheck = await performSecurityScan(repoUrl, "Example");
+  const tool = { repoUrl, securityCheck };
+  assert.equal(securityCheck.coverage.aiStatus, "skipped");
+  assert.equal(getApiSecurityStatus(tool), "partial");
+  const coverage = securityCheck.coverage;
+  for (const aiStatus of ["failed", "truncated", "skipped"]) {
+    coverage.aiStatus = aiStatus;
+    assert.equal(isVerified(tool), false);
+  }
+  coverage.aiStatus = "completed";
+  assert.equal(isVerified(tool), true);
+  coverage.filesFound++;
+  assert.equal(isVerified(tool), false);
+  coverage.filesFound--;
+  coverage.treeTruncated = true;
+  assert.equal(isVerified(tool), false);
+  delete securityCheck.coverage;
+  assert.equal(isVerified(tool), false);
+  securityCheck.status = "scan_error";
+  assert.equal(getApiSecurityStatus(tool), "pending");
+});
+
+test("incomplete downloads keep the original branch and count omitted sources", async (t) => {
+  const { performSecurityScan } = createRequire(import.meta.url)("./security-scan.cjs");
+  t.mock.method(globalThis, "fetch", async (url) => {
+    if (url.includes("/git/trees/")) return Response.json({
+      truncated: true,
+      tree: [{ type: "blob", path: "source.ps1" }, { type: "blob", path: "large.ts", size: 600000 }],
+    });
+    if (url.includes("raw.githubusercontent.com")) return new Response("", { status: 503 });
+    return Response.json({ default_branch: "stable" });
+  });
+  const result = await performSecurityScan("https://github.com/example/example", "Example");
+  assert.equal(result.status, "scan_error");
+  assert.equal(result.branch, "stable");
+  assert.deepEqual(result.coverage, { filesFound: 2, treeTruncated: true, aiStatus: "skipped" });
+});
+
+test("an unavailable default branch cannot be verified using another branch", async (t) => {
+  const { performSecurityScan } = createRequire(import.meta.url)("./security-scan.cjs");
+  const branches = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    if (!url.includes("/git/trees/")) return Response.json({ default_branch: "stable" });
+    branches.push(new URL(url).pathname.split("/").at(-1));
+    return new Response("", { status: 503 });
+  });
+  const result = await performSecurityScan("https://github.com/example/example", "Example");
+  assert.equal(result.status, "scan_error");
+  assert.deepEqual(branches, ["stable"]);
+});

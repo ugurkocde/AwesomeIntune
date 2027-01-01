@@ -9,6 +9,8 @@ export default defineConfig({
   reporter: "line",
   use: { baseURL },
   webServer: {
+    // Next.js writes TypeScript diagnostics to stdout during the build.
+    stdout: "pipe",
     command:
       "npm run build && npm run start -- --hostname 127.0.0.1 --port 3101",
     env: {

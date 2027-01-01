@@ -5,6 +5,8 @@ import { getAllTools } from "~/lib/tools.server";
 import { enforceDurableRateLimit } from "~/lib/rate-limit.server";
 import { z } from "zod";
 
+const SearchInput = z.object({ query: z.string().trim().min(3).max(500) });
+
 const SearchResultSchema = z.object({
   results: z.array(
     z.object({
@@ -111,16 +113,18 @@ export async function POST(request: NextRequest) {
     );
     if (limited) return limited;
 
-    const body = (await request.json()) as { query?: string };
-    const query = body.query?.trim();
-
-    if (!query || query.length < 3) {
+    const input = SearchInput.safeParse(await request.json().catch(() => null));
+    if (!input.success) {
       return NextResponse.json(
-        { error: "Query must be at least 3 characters" },
+        { error: "Query must be a string between 3 and 500 characters" },
         { status: 400 }
       );
     }
+    if (!openai) {
+      return NextResponse.json({ error: "AI search unavailable", results: [] }, { status: 503 });
+    }
 
+    const { query } = input.data;
     const cacheKey = normalizeQuery(query);
     const cached = readCachedResult(cacheKey);
     if (cached) {
@@ -169,11 +173,11 @@ Identify which tools can help solve this problem and explain why. Respond with J
       writeCachedResult(cacheKey, result);
       return NextResponse.json(result);
     } catch {
-      console.error("Failed to parse AI response:", content);
-      return NextResponse.json({ results: [] });
+      console.error("Invalid AI search response");
+      return NextResponse.json({ error: "AI search failed", results: [] }, { status: 502 });
     }
   } catch (error) {
-    console.error("AI search error:", error);
+    console.error("AI search error:", error instanceof Error ? error.name : "Unknown");
     return NextResponse.json(
       { error: "AI search failed", results: [] },
       { status: 500 }

@@ -1,10 +1,10 @@
 "use client";
 
+import { getVoterId, readVotes, saveVotes } from "~/lib/vote-storage";
 import { useState, useEffect, useCallback, useRef } from "react";
 
 export type RequestVoteCounts = Record<string, number>;
 
-const VOTER_ID_KEY = "awesomeintune_voter_id";
 const VOTED_REQUESTS_KEY = "awesomeintune_voted_requests";
 
 // Base poll interval with jitter to prevent thundering herd
@@ -14,53 +14,6 @@ const POLL_JITTER = 15000; // +/- 15 seconds random jitter
 // Get a randomized poll interval to spread out requests
 function getJitteredInterval(): number {
   return BASE_POLL_INTERVAL + Math.random() * POLL_JITTER * 2 - POLL_JITTER;
-}
-
-// Generate a UUID v4
-function generateUUID(): string {
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    const v = c === "x" ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
-}
-
-// Get or create voter ID from localStorage
-function getVoterId(): string {
-  if (typeof window === "undefined") return "";
-
-  let voterId = localStorage.getItem(VOTER_ID_KEY);
-  if (!voterId) {
-    voterId = generateUUID();
-    localStorage.setItem(VOTER_ID_KEY, voterId);
-  }
-  return voterId;
-}
-
-// Get voted requests from localStorage
-function getVotedRequests(): Set<string> {
-  if (typeof window === "undefined") return new Set();
-
-  try {
-    const stored = localStorage.getItem(VOTED_REQUESTS_KEY);
-    if (stored) {
-      const parsed = JSON.parse(stored) as string[];
-      return new Set(parsed);
-    }
-  } catch {
-    // Invalid JSON, reset
-    localStorage.removeItem(VOTED_REQUESTS_KEY);
-  }
-  return new Set();
-}
-
-// Save voted requests to localStorage
-function saveVotedRequests(requests: Set<string>): void {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(
-    VOTED_REQUESTS_KEY,
-    JSON.stringify(Array.from(requests))
-  );
 }
 
 export function useRequestVoting() {
@@ -74,7 +27,7 @@ export function useRequestVoting() {
   // Initialize voter ID and voted requests from localStorage
   useEffect(() => {
     voterIdRef.current = getVoterId();
-    setVotedRequests(getVotedRequests());
+    setVotedRequests(readVotes(VOTED_REQUESTS_KEY));
   }, []);
 
   // Fetch vote counts with jittered polling
@@ -161,7 +114,7 @@ export function useRequestVoting() {
 
   // Record or remove a vote for a request (toggles)
   const vote = useCallback(
-    async (requestId: string): Promise<boolean> => {
+    async (requestId: string, displayedCount: number): Promise<boolean> => {
       // Skip if a request is already in flight
       if (pendingVotes.has(requestId)) {
         return false;
@@ -186,12 +139,19 @@ export function useRequestVoting() {
         } else {
           newSet.add(requestId);
         }
-        saveVotedRequests(newSet);
+        saveVotes(VOTED_REQUESTS_KEY, newSet);
         return newSet;
       });
+      // The ideas feed supplies a count even if polling /votes failed.
+      const optimisticCount = Math.max(displayedCount + (removing ? -1 : 1), 0);
+      const rollbackCount = () => setVoteCounts((prev) =>
+        prev[requestId] === optimisticCount
+          ? { ...prev, [requestId]: displayedCount }
+          : prev,
+      );
       setVoteCounts((prev) => ({
         ...prev,
-        [requestId]: Math.max((prev[requestId] ?? 0) + (removing ? -1 : 1), 0),
+        [requestId]: optimisticCount,
       }));
 
       try {
@@ -209,7 +169,10 @@ export function useRequestVoting() {
           throw new Error("Failed to record vote");
         }
 
-        await response.json();
+        const data = (await response.json()) as { result?: string };
+        if (data.result === "already_voted" || data.result === "not_voted") {
+          rollbackCount();
+        }
         return true;
       } catch (error) {
         console.error("Failed to record vote:", error);
@@ -222,13 +185,10 @@ export function useRequestVoting() {
           } else {
             newSet.delete(requestId);
           }
-          saveVotedRequests(newSet);
+          saveVotes(VOTED_REQUESTS_KEY, newSet);
           return newSet;
         });
-        setVoteCounts((prev) => ({
-          ...prev,
-          [requestId]: Math.max((prev[requestId] ?? 0) + (removing ? 1 : -1), 0),
-        }));
+        rollbackCount();
 
         return false;
       } finally {

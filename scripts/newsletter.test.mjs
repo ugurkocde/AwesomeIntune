@@ -664,3 +664,47 @@ test("the publisher revision command and sender agree on the checked-out issue",
     /Missing required Supabase or Resend environment variables/,
   );
 });
+
+test("tool alerts exclude older tools and suppress only a definite recipient rejection", async () => {
+  const subscriber = {
+    ...audience[0],
+    unsubscribe_token: "fixture",
+    tool_alerts_opted_in_at: "2026-10-12T12:00:00Z",
+  };
+  const pendingTools = [
+    { id: "older", dateAdded: "2026-10-11", category: "other", name: "Older" },
+    { id: "new", dateAdded: "2026-10-12", category: "other", name: "New" },
+  ];
+  const subscribers = [subscriber];
+  const delivered = new Map();
+  const plan = planDeliveries(pendingTools, subscribers, delivered);
+  assert.deepEqual(plan[0].tools.map(({ id }) => id), ["new"]);
+  const completed = [];
+  const db = {
+    from(table) {
+      if (table === "sent_notifications") {
+        return { insert(row) { completed.push(row); return { error: null }; } };
+      }
+      const query = mockSubscribers(subscribers).from(table);
+      query.update = (values) => {
+        Object.assign(subscriber, values);
+        return query;
+      };
+      return query;
+    },
+  };
+  const error = { name: "validation_error", statusCode: 422, message: "Invalid sender" };
+  const resend = { emails: { send: async () => ({ error }) } };
+  const run = () => sendToolAlerts(db, resend, { pendingTools, subscribers, delivered, plan });
+  await assert.rejects(run, /will retry/);
+  assert.equal(subscriber.tool_alerts_rejected_at, undefined);
+  assert.deepEqual(completed, [{ tool_id: "older", recipient_count: 0 }]);
+  pendingTools.shift();
+  error.message = "Invalid `to` field";
+  await run();
+  assert.ok(subscriber.tool_alerts_rejected_at);
+  assert.deepEqual(await getToolSubscribers(db), []);
+  assert.equal(subscriber.tool_alerts, true);
+  assert.equal(delivered.size, 0);
+  assert.deepEqual(completed.at(-1), { tool_id: "new", recipient_count: 0 });
+});

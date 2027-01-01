@@ -7,14 +7,15 @@ import { SubscribeForm } from "~/components/newsletter/SubscribeForm";
 import { trackSponsorClick } from "~/lib/plausible";
 
 export function Footer({
+  currentYear,
   newsletter = false,
   subscriptionPage = false,
 }: {
+  currentYear: number;
   newsletter?: boolean;
   subscriptionPage?: boolean;
 }) {
   const mainUrl = newsletter ? SITE_CONFIG.url : "";
-  const currentYear = new Date().getFullYear();
 
   return (
     <footer

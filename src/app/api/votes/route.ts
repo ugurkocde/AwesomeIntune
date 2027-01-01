@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { supabase } from "~/lib/supabase";
-import { enforceRateLimit } from "~/lib/rate-limit";
+import { enforceDurableRateLimit } from "~/lib/rate-limit.server";
+import { getToolById } from "~/lib/tools.server";
+
 import { getVoterIdentity, voterCookieHeader } from "~/lib/voter-identity";
 
 interface ToolVoteCountRow {
@@ -80,10 +82,10 @@ export async function GET() {
 // POST - Record or remove a vote for a tool (action: "remove" toggles off)
 export async function POST(request: Request) {
   try {
-    const limited = enforceRateLimit(request, "votes", 30, 60 * 1000);
+    const limited = await enforceDurableRateLimit(request, "votes", 30, 60 * 1000);
     if (limited) return limited;
 
-    const body = (await request.json()) as {
+    const body = ((await request.json().catch(() => null)) ?? {}) as {
       toolId?: string;
       voterId?: string;
       action?: string;
@@ -96,6 +98,10 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+    if (!getToolById(toolId)) {
+      return NextResponse.json({ error: "Tool not found" }, { status: 404 });
+    }
+
 
     if (!voterId || typeof voterId !== "string") {
       return NextResponse.json(
@@ -112,6 +118,9 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    const perTool = await enforceDurableRateLimit(request, "votes:" + toolId, 10, 60_000);
+    if (perTool) return perTool;
 
     // Bind the vote to a signed httpOnly cookie identity so repeat votes
     // from the same browser dedupe server-side, regardless of the

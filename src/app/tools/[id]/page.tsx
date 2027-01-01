@@ -7,7 +7,7 @@ import {
   getAllToolSlugs,
   getRelatedTools,
 } from "~/lib/tools.server";
-import { getToolAuthors, generateAuthorSlug, getToolSlug } from "~/lib/tools";
+import { getToolLinks, getToolAuthors, generateAuthorSlug, getToolSlug } from "~/lib/tools";
 import { TYPE_CONFIG, CATEGORY_CONFIG, SITE_CONFIG } from "~/lib/constants";
 import {
   generateToolStructuredData,
@@ -181,6 +181,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
   const screenshots = tool.screenshots ?? [];
   const relatedTools = getRelatedTools(tool, 4);
   const authors = getToolAuthors(tool);
+  const { repoUrl } = getToolLinks(tool);
   const hasActions = [tool.repoUrl, tool.downloadUrl, tool.websiteUrl].some(
     Boolean,
   );
@@ -218,7 +219,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqData) }}
       />
 
-      <main className="relative min-h-screen overflow-hidden">
+      <div className="relative min-h-screen overflow-hidden">
         {/* Atmospheric Background Glow */}
         <div
           className="pointer-events-none absolute inset-0"
@@ -272,7 +273,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
             </ol>
           </nav>
 
-          <RepoStatsProvider repoUrl={tool.repoUrl}>
+          <RepoStatsProvider repoUrl={repoUrl}>
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
               {/* Main Column */}
               <div className="space-y-6 lg:col-span-2">
@@ -297,7 +298,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
                         className="inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold tracking-wider uppercase"
                         style={{
                           background: `${typeConfig.color}18`,
-                          color: typeConfig.color,
+                          color: "var(--text-primary)",
                           border: `1px solid ${typeConfig.color}30`,
                         }}
                       >
@@ -307,7 +308,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
                       <SecurityBadge
                         securityCheck={tool.securityCheck}
                         variant="compact"
-                        hasSourceCode={!!tool.repoUrl}
+                        hasSourceCode={!!repoUrl}
                       />
                       {tool.repoStats?.lastUpdated && (
                         <span
@@ -408,7 +409,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
                     <SecurityBadge
                       securityCheck={tool.securityCheck}
                       variant="full"
-                      hasSourceCode={!!tool.repoUrl}
+                      hasSourceCode={!!repoUrl}
                     />
                     {tool.securityCheck.filesScanned > 0 && (
                       <div className="mt-6">
@@ -433,7 +434,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
                   )}
 
                   {/* Repository stats */}
-                  {tool.repoUrl && (
+                  {repoUrl && (
                     <div className="rounded-2xl p-5" style={cardStyle}>
                       <h2
                         className="mb-4 text-xs font-semibold tracking-widest uppercase"
@@ -467,7 +468,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
                           className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold tracking-wider uppercase transition-transform hover:scale-105"
                           style={{
                             background: `${categoryConfig.color}15`,
-                            color: categoryConfig.color,
+                            color: "var(--text-primary)",
                             border: `1px solid ${categoryConfig.color}25`,
                           }}
                         >
@@ -533,7 +534,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
                               ) : (
                                 <span
                                   className="text-lg font-bold"
-                                  style={{ color: categoryConfig.color }}
+                                  style={{ color: "var(--text-primary)" }}
                                 >
                                   {author.name.charAt(0).toUpperCase()}
                                 </span>
@@ -663,7 +664,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
             </section>
           )}
         </div>
-      </main>
+      </div>
     </>
   );
 }

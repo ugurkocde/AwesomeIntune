@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Turnstile } from "@marsidev/react-turnstile";
-import { env } from "~/env";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { CATEGORIES } from "~/lib/constants";
 import { trackFormSubmission } from "~/lib/plausible";
 import { useTheme } from "~/hooks/useTheme";
@@ -62,6 +61,7 @@ export function RequestSubmitForm({ isOpen }: RequestSubmitFormProps) {
   const [message, setMessage] = useState("");
   const [issueUrl, setIssueUrl] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
+  const challenge = useRef<TurnstileInstance>(null);
   const [errors, setErrors] = useState<FormErrors>({});
 
   const [formData, setFormData] = useState<FormData>({
@@ -127,7 +127,7 @@ export function RequestSubmitForm({ isOpen }: RequestSubmitFormProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!validateForm()) {
+    if (state === "loading" || !validateForm()) {
       return;
     }
 
@@ -165,6 +165,10 @@ export function RequestSubmitForm({ isOpen }: RequestSubmitFormProps) {
     } catch {
       setState("error");
       setMessage("Failed to submit. Please try again.");
+    } finally {
+      // Turnstile tokens are single-use, including when a later operation fails.
+      setTurnstileToken("");
+      challenge.current?.reset();
     }
   };
 
@@ -403,16 +407,21 @@ export function RequestSubmitForm({ isOpen }: RequestSubmitFormProps) {
 
       {/* Turnstile CAPTCHA */}
       <motion.div variants={itemVariants}>
-        <Turnstile
-          key={theme}
-          siteKey={env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
-          onSuccess={setTurnstileToken}
-          onError={() => setTurnstileToken("")}
-          onExpire={() => setTurnstileToken("")}
-          options={{
-            theme,
-          }}
-        />
+        {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? (
+          <Turnstile
+            ref={challenge}
+            key={theme}
+            siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+            onSuccess={setTurnstileToken}
+            onError={() => setTurnstileToken("")}
+            onExpire={() => setTurnstileToken("")}
+            options={{
+              theme,
+            }}
+          />
+        ) : (
+          <p role="status">Verification is unavailable. Please try again later.</p>
+        )}
         {errors.turnstile && (
           <p className="mt-2 text-xs" style={{ color: "var(--signal-error)" }}>
             {errors.turnstile}

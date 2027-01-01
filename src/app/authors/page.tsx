@@ -31,7 +31,7 @@ export default function AuthorsPage() {
   ]);
 
   return (
-    <main className="min-h-screen pb-20 pt-24 sm:pb-32 sm:pt-28">
+    <div className="min-h-screen pb-20 pt-24 sm:pb-32 sm:pt-28">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbData) }}
@@ -136,6 +136,6 @@ export default function AuthorsPage() {
           ))}
         </div>
       </div>
-    </main>
+    </div>
   );
 }

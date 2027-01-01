@@ -20,8 +20,26 @@ import {
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const TOOLS_DIR = join(__dirname, "..", "data", "tools");
 
-export function getToolSubscribers(supabase) {
-  return getConfirmedSubscribers(supabase, "tool_alerts");
+export async function getToolSubscribers(supabase) {
+  const subscribers = await getConfirmedSubscribers(supabase, "tool_alerts");
+  return subscribers.filter((subscriber) => !subscriber.tool_alerts_rejected_at);
+}
+
+// Catalog dates have day precision. Include same-day opt-ins and exclude
+// older tools on retries, even if a different subscriber could not be reached.
+function eligibleForTool(subscriber, tool) {
+  const optedIn = subscriber.tool_alerts_opted_in_at;
+  return !optedIn || new Date(optedIn).toISOString().slice(0, 10) <= tool.dateAdded;
+}
+
+function isRejectedRecipient(error) {
+  // A generic 422 can also indicate a sender, template or payload problem.
+  return error.statusCode === 422 && (
+    error.name === "invalid_recipient" ||
+    error.name === "invalid_to_address" ||
+    (error.name === "validation_error" &&
+      /invalid (?:`?to`? (?:field|address)|recipient(?: email)? address)/i.test(error.message ?? ""))
+  );
 }
 
 async function getAllTools() {
@@ -66,7 +84,9 @@ export function planDeliveries(
   const plan = [];
   for (const subscriber of subscribers) {
     const delivered = deliveredBySubscriber.get(subscriber.id) ?? new Set();
-    const tools = pendingTools.filter((tool) => !delivered.has(tool.id));
+    const tools = pendingTools.filter(
+      (tool) => eligibleForTool(subscriber, tool) && !delivered.has(tool.id),
+    );
     if (tools.length) plan.push({ subscriber, tools });
   }
   return plan;
@@ -133,7 +153,7 @@ function generateEmailHtml(tools, unsubscribeUrl) {
         </tr>
       </table>
       <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #2a2a2a;">
-        <a href="${SITE_URL}/tools/${encodeURIComponent(tool.id)}" style="color: #00d4ff; font-size: 14px; font-weight: 500; text-decoration: none;">View Details &rarr;</a>
+        <a href="${SITE_URL}/tools/${encodeURIComponent(tool.slug ?? tool.id)}" style="color: #00d4ff; font-size: 14px; font-weight: 500; text-decoration: none;">View Details &rarr;</a>
       </div>
     </div>
   `,
@@ -205,17 +225,18 @@ function generateEmailHtml(tools, unsubscribeUrl) {
 `;
 }
 
-async function canSendToolAlerts(supabase, subscriberId) {
+async function canSendToolAlerts(supabase, subscriber) {
   const { data, error } = await supabase
     .from("subscribers")
     .select("id")
-    .eq("id", subscriberId)
+    .eq("id", subscriber.id)
+    .eq("unsubscribe_token", subscriber.unsubscribe_token)
     .eq("confirmed", true)
     .eq("tool_alerts", true)
     .maybeSingle();
   if (error) {
     throw new Error(
-      `Failed to check tool alert consent for subscriber ${subscriberId}: ${error.message}`,
+      `Failed to check tool alert consent for subscriber ${subscriber.id}: ${error.message}`,
     );
   }
   return data !== null;
@@ -266,11 +287,11 @@ export async function sendToolAlerts(
       headers,
     };
 
-    const { error: failure, skipped: optedOut } = await sendWithRetry(
+    const { error: failure, skipped: optedOut, uncertain } = await sendWithRetry(
       resend,
       payload,
       { idempotencyKey: notificationKey(subscriber, payload) },
-      { canSend: () => canSendToolAlerts(supabase, subscriber.id) },
+      { canSend: () => canSendToolAlerts(supabase, subscriber) },
     );
 
     if (optedOut) {
@@ -278,7 +299,17 @@ export async function sendToolAlerts(
       continue;
     }
 
-    if (failure) {
+    if (failure && !uncertain && isRejectedRecipient(failure)) {
+      // Only suppress this consent record. Leave newsletter consent alone and
+      // never count a rejected address as a successful delivery.
+      const { error } = await supabase.from("subscribers")
+        .update({ tool_alerts_rejected_at: new Date().toISOString() })
+        .eq("id", subscriber.id)
+        .eq("unsubscribe_token", subscriber.unsubscribe_token);
+      if (error) throw new Error("Could not record tool alert recipient rejection");
+      skipped.add(subscriber.id);
+      console.warn("Tool alert address rejected for subscriber", subscriber.id);
+    } else if (failure) {
       console.error(
         `Failed to send tool alert to subscriber ${subscriber.id}:`,
         failure.name ?? "Unknown error",
@@ -305,15 +336,17 @@ export async function sendToolAlerts(
   }
 
   const eligible = subscribers.filter(({ id }) => !skipped.has(id));
-  const fullyDelivered = pendingTools.filter((tool) =>
-    eligible.every(({ id }) => delivered.get(id)?.has(tool.id)),
-  );
-  for (const tool of fullyDelivered) {
-    await recordSentNotification(supabase, tool.id, eligible.length);
+  let completed = 0;
+  for (const tool of pendingTools) {
+    const audience = eligible.filter((subscriber) => eligibleForTool(subscriber, tool));
+    if (audience.every(({ id }) => delivered.get(id)?.has(tool.id))) {
+      await recordSentNotification(supabase, tool.id, audience.length);
+      completed++;
+    }
   }
 
   console.log(
-    `Recorded ${fullyDelivered.length} fully delivered tool(s); ${succeeded} email(s) sent, ${failed} failed, ${skipped.size} skipped.`,
+    `Recorded ${completed} completed tool(s); ${succeeded} email(s) sent, ${failed} failed, ${skipped.size} skipped.`,
   );
   if (failed > 0) {
     throw new Error(

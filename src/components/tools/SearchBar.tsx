@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { useIsMobile } from "~/hooks/useIsMobile";
 
 interface SearchBarProps {
   value: string;
@@ -28,17 +29,12 @@ export function SearchBar({
   submitLabel = "Search",
 }: SearchBarProps) {
   const prefersReducedMotion = useReducedMotion();
+  const { isMobile } = useIsMobile();
   return (
-    <motion.form
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={
-        prefersReducedMotion
-          ? { duration: 0 }
-          : { duration: 0.5, ease: [0.22, 1, 0.36, 1] }
-      }
+    <form
       className="group relative w-full"
       role="search"
+      aria-label={inputId === "hero-search" ? "Find tools" : "Search directory"}
       aria-busy={isAiSearching || undefined}
       onSubmit={(event) => {
         event.preventDefault();
@@ -53,7 +49,7 @@ export function SearchBar({
         }}
         aria-hidden="true"
       >
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false} mode="wait">
           {isAiSearching ? (
             <motion.div
               key="loading"
@@ -148,14 +144,15 @@ export function SearchBar({
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
+        placeholder={isMobile ? "Find a tool…" : placeholder}
         aria-label="Search tools"
         aria-controls={ariaControls}
+        maxLength={500}
         name="tool-search"
         autoComplete="off"
         spellCheck={false}
         enterKeyHint="search"
-        className="input input-lg w-full shadow-[0_8px_24px_rgba(15,23,42,0.06)]"
+        className="input input-lg w-full text-ellipsis shadow-[0_8px_24px_rgba(15,23,42,0.06)]"
         style={{
           height: "56px",
           fontSize: "1rem",
@@ -167,7 +164,7 @@ export function SearchBar({
       />
 
       {/* Clear Button */}
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {value && (
           <motion.button
             type="button"
@@ -216,6 +213,6 @@ export function SearchBar({
           boxShadow: "0 0 0 4px var(--accent-glow)",
         }}
       />
-    </motion.form>
+    </form>
   );
 }

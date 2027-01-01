@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { supabase } from "~/lib/supabase";
 
 export interface ApiKeyValidationResult {
   valid: boolean;
-  errorCode?: "INVALID_KEY" | "KEY_DISABLED" | "RATE_LIMIT_EXCEEDED";
+  errorCode?:
+    | "INVALID_KEY"
+    | "KEY_DISABLED"
+    | "RATE_LIMIT_EXCEEDED"
+    | "SERVICE_UNAVAILABLE";
   errorMessage?: string;
   remainingRequests?: number;
 }
@@ -15,11 +20,23 @@ export interface ApiErrorResponse {
   };
 }
 
-interface UseApiKeyResult {
-  is_valid: boolean;
-  error_code: string | null;
-  remaining_requests: number;
-}
+const keyUsage = z
+  .array(
+    z.object({
+      is_valid: z.boolean(),
+      error_code: z
+        .enum(["INVALID_KEY", "KEY_DISABLED", "RATE_LIMIT_EXCEEDED"])
+        .nullable(),
+      remaining_requests: z.number().int().nonnegative().nullable(),
+    }),
+  )
+  .length(1);
+
+const unavailable = {
+  valid: false,
+  errorCode: "SERVICE_UNAVAILABLE",
+  errorMessage: "API key validation is temporarily unavailable.",
+} as const;
 
 // Strict UUID v4 format validation for API keys
 const API_KEY_REGEX =
@@ -41,7 +58,7 @@ export async function hashApiKey(key: string): Promise<string> {
  * Uses the use_api_key_hash RPC function for atomic operations.
  */
 export async function validateApiKey(
-  key: string | null
+  key: string | null,
 ): Promise<ApiKeyValidationResult> {
   if (!key) {
     return {
@@ -60,45 +77,31 @@ export async function validateApiKey(
     };
   }
 
-  // Hash the key for lookup
-  const keyHash = await hashApiKey(key);
+  try {
+    const usage = await supabase.rpc("use_api_key_hash", {
+      p_key_hash: await hashApiKey(key),
+    });
+    if (usage.error) return unavailable;
+    const parsed = keyUsage.safeParse(usage.data);
+    const result = parsed.data?.[0];
+    if (!result) return unavailable;
 
-  const response = await supabase.rpc("use_api_key_hash", {
-    p_key_hash: keyHash,
-  });
+    if (!result.is_valid) {
+      const messages = {
+        INVALID_KEY: "Invalid API key.",
+        KEY_DISABLED: "This API key has been disabled.",
+        RATE_LIMIT_EXCEEDED:
+          "Rate limit exceeded. Limit resets at midnight UTC.",
+      };
+      const errorCode = result.error_code ?? "INVALID_KEY";
+      return { valid: false, errorCode, errorMessage: messages[errorCode] };
+    }
 
-  if (response.error) {
-    console.error("API key validation error");
-    return {
-      valid: false,
-      errorCode: "INVALID_KEY",
-      errorMessage: "Failed to validate API key.",
-    };
+    if (result.remaining_requests === null) return unavailable;
+    return { valid: true, remainingRequests: result.remaining_requests };
+  } catch {
+    return unavailable;
   }
-
-  const results = response.data as UseApiKeyResult[] | null;
-  const result = results?.[0];
-
-  if (!result?.is_valid) {
-    const errorCode = result?.error_code as ApiKeyValidationResult["errorCode"];
-    const messages: Record<string, string> = {
-      INVALID_KEY: "Invalid API key.",
-      KEY_DISABLED: "This API key has been disabled.",
-      RATE_LIMIT_EXCEEDED:
-        "Rate limit exceeded. Limit resets at midnight UTC.",
-    };
-
-    return {
-      valid: false,
-      errorCode,
-      errorMessage: messages[errorCode ?? "INVALID_KEY"],
-    };
-  }
-
-  return {
-    valid: true,
-    remainingRequests: result.remaining_requests,
-  };
 }
 
 /**
@@ -107,7 +110,7 @@ export async function validateApiKey(
 export const API_SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
-  "Cache-Control": "no-store",
+  "Cache-Control": "private, no-store",
   "Content-Security-Policy": "default-src 'none'",
 } as const;
 
@@ -115,12 +118,13 @@ export const API_SECURITY_HEADERS = {
  * Creates an error response for API authentication failures.
  */
 export function createApiErrorResponse(
-  result: ApiKeyValidationResult
+  result: ApiKeyValidationResult,
 ): NextResponse<ApiErrorResponse> {
   const statusCodes: Record<string, number> = {
     INVALID_KEY: 401,
     KEY_DISABLED: 403,
     RATE_LIMIT_EXCEEDED: 429,
+    SERVICE_UNAVAILABLE: 503,
   };
 
   return NextResponse.json(
@@ -133,7 +137,7 @@ export function createApiErrorResponse(
     {
       status: statusCodes[result.errorCode ?? "INVALID_KEY"] ?? 401,
       headers: API_SECURITY_HEADERS,
-    }
+    },
   );
 }
 
@@ -141,7 +145,14 @@ export function createApiErrorResponse(
  * Extracts API key from request headers.
  */
 export function getApiKeyFromRequest(request: Request): string | null {
-  return request.headers.get("X-API-Key");
+  const header = request.headers.get("X-API-Key");
+  if (header !== null) return header;
+  // The legacy plugin manifest supports only standard HTTP authentication.
+  return (
+    /^Bearer +([^ ]+)$/i.exec(
+      request.headers.get("Authorization") ?? "",
+    )?.[1] ?? null
+  );
 }
 
 /**

@@ -1,10 +1,10 @@
 "use client";
 
+import { getVoterId, readVotes, saveVotes } from "~/lib/vote-storage";
 import { useState, useEffect, useCallback, useRef } from "react";
 
 export type VoteCounts = Record<string, number>;
 
-const VOTER_ID_KEY = "awesomeintune_voter_id";
 const VOTED_TOOLS_KEY = "awesomeintune_voted_tools";
 
 // Base poll interval with jitter to prevent thundering herd
@@ -14,50 +14,6 @@ const POLL_JITTER = 15000; // +/- 15 seconds random jitter
 // Get a randomized poll interval to spread out requests
 function getJitteredInterval(): number {
   return BASE_POLL_INTERVAL + Math.random() * POLL_JITTER * 2 - POLL_JITTER;
-}
-
-// Generate a UUID v4
-function generateUUID(): string {
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    const v = c === "x" ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
-}
-
-// Get or create voter ID from localStorage
-function getVoterId(): string {
-  if (typeof window === "undefined") return "";
-
-  let voterId = localStorage.getItem(VOTER_ID_KEY);
-  if (!voterId) {
-    voterId = generateUUID();
-    localStorage.setItem(VOTER_ID_KEY, voterId);
-  }
-  return voterId;
-}
-
-// Get voted tools from localStorage
-function getVotedTools(): Set<string> {
-  if (typeof window === "undefined") return new Set();
-
-  try {
-    const stored = localStorage.getItem(VOTED_TOOLS_KEY);
-    if (stored) {
-      const parsed = JSON.parse(stored) as string[];
-      return new Set(parsed);
-    }
-  } catch {
-    // Invalid JSON, reset
-    localStorage.removeItem(VOTED_TOOLS_KEY);
-  }
-  return new Set();
-}
-
-// Save voted tools to localStorage
-function saveVotedTools(tools: Set<string>): void {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(VOTED_TOOLS_KEY, JSON.stringify(Array.from(tools)));
 }
 
 export function useVoting() {
@@ -71,7 +27,7 @@ export function useVoting() {
   // Initialize voter ID and voted tools from localStorage
   useEffect(() => {
     voterIdRef.current = getVoterId();
-    setVotedTools(getVotedTools());
+    setVotedTools(readVotes(VOTED_TOOLS_KEY));
   }, []);
 
   // Fetch vote counts with jittered polling
@@ -147,8 +103,9 @@ export function useVoting() {
 
   // Check if a vote is currently pending
   const isVotePending = useCallback((toolId: string): boolean => {
-    return pendingVotes.has(toolId);
-  }, [pendingVotes]);
+    // Load the starting count before allowing an optimistic change.
+    return isLoading || pendingVotes.has(toolId);
+  }, [isLoading, pendingVotes]);
 
   // Record or remove a vote for a tool (toggles)
   const vote = useCallback(async (toolId: string): Promise<boolean> => {
@@ -176,12 +133,21 @@ export function useVoting() {
       } else {
         newSet.add(toolId);
       }
-      saveVotedTools(newSet);
+      saveVotes(VOTED_TOOLS_KEY, newSet);
       return newSet;
     });
+    // At zero, a removal has no numerical effect. Reversing it with +1
+    // would invent a vote if the browser remembered an expired identity.
+    const previousCount = voteCounts[toolId] ?? 0;
+    const optimisticCount = Math.max(previousCount + (removing ? -1 : 1), 0);
+    const rollbackCount = () => setVoteCounts((prev) =>
+      prev[toolId] === optimisticCount
+        ? { ...prev, [toolId]: previousCount }
+        : prev,
+    );
     setVoteCounts((prev) => ({
       ...prev,
-      [toolId]: Math.max((prev[toolId] ?? 0) + (removing ? -1 : 1), 0),
+      [toolId]: optimisticCount,
     }));
 
     try {
@@ -197,7 +163,10 @@ export function useVoting() {
         throw new Error("Failed to record vote");
       }
 
-      await response.json();
+      const data = (await response.json()) as { result?: string };
+      if (data.result === "already_voted" || data.result === "not_voted") {
+        rollbackCount();
+      }
       return true;
     } catch (error) {
       console.error("Failed to record vote:", error);
@@ -210,13 +179,10 @@ export function useVoting() {
         } else {
           newSet.delete(toolId);
         }
-        saveVotedTools(newSet);
+        saveVotes(VOTED_TOOLS_KEY, newSet);
         return newSet;
       });
-      setVoteCounts((prev) => ({
-        ...prev,
-        [toolId]: Math.max((prev[toolId] ?? 0) + (removing ? 1 : -1), 0),
-      }));
+      rollbackCount();
 
       return false;
     } finally {
@@ -227,7 +193,7 @@ export function useVoting() {
         return newSet;
       });
     }
-  }, [votedTools, pendingVotes]);
+  }, [votedTools, pendingVotes, voteCounts]);
 
   return {
     voteCounts,
