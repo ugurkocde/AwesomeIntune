@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "build": "next build",
     "check": "node scripts/validate-tools.mjs && eslint . && tsc --noEmit",
